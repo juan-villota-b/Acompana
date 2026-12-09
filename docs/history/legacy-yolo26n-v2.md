@@ -1,7 +1,8 @@
 # Ficha del modelo — YOLO26n v2
 
-> Ficha del detector de siete clases que hoy se usa como respaldo. El pipeline
-> vigente de dos etapas está en [`../models.md`](../models.md).
+> Ficha histórica del detector de siete clases, retirado de la aplicación. Se
+> conserva solo como evidencia de la comparación que motivó el pipeline de dos
+> etapas. El catálogo vigente está en [`../models.md`](../models.md).
 
 ## Resumen
 

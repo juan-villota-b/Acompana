@@ -11,9 +11,25 @@ import numpy as np
 import onnxruntime as ort
 
 from . import config
-from .vision import VisionError, YOLO26Detector
+from .vision import VisionError
 
 BORDER_FRACTION = 0.03
+
+
+def letterbox(image: np.ndarray) -> tuple[np.ndarray, float, int, int]:
+    """Resize to 640x640 with gray padding and return the RGB float tensor."""
+    height, width = image.shape[:2]
+    scale = min(640 / width, 640 / height)
+    resized_w = max(1, min(640, int(round(width * scale))))
+    resized_h = max(1, min(640, int(round(height * scale))))
+    resized = cv2.resize(image, (resized_w, resized_h), interpolation=cv2.INTER_LINEAR)
+    canvas = np.full((640, 640, 3), 114, dtype=np.uint8)
+    pad_x = (640 - resized_w) // 2
+    pad_y = (640 - resized_h) // 2
+    canvas[pad_y : pad_y + resized_h, pad_x : pad_x + resized_w] = resized
+    rgb = cv2.cvtColor(canvas, cv2.COLOR_BGR2RGB)
+    tensor = rgb.transpose(2, 0, 1)[None].astype(np.float32) / 255.0
+    return np.ascontiguousarray(tensor), scale, pad_x, pad_y
 
 
 class OneClassBoxDetector:
@@ -73,7 +89,7 @@ class OneClassBoxDetector:
         padded = cv2.copyMakeBorder(
             image, border, border, border, border, cv2.BORDER_CONSTANT, value=(114, 114, 114)
         )
-        tensor, scale, pad_x, pad_y = YOLO26Detector._letterbox(padded)
+        tensor, scale, pad_x, pad_y = letterbox(padded)
         started = time.perf_counter()
         with self._lock:
             output = self.session.run(None, {self.input_name: tensor})[0]

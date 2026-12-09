@@ -29,7 +29,7 @@ from .spanish_time import spoken_datetime, until_sentence
 from .temporal import FrameState, TemporalAnnouncer
 from .tools import system_time
 from .two_stage import TwoStageDetector
-from .vision import VisionError, YOLO26Detector
+from .vision import VisionError
 from .voice import PiperService, VoskService
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
@@ -63,10 +63,8 @@ class MetricsEventRequest(BaseModel):
 
 
 def _build_vision():
-    """Use the two-stage pipeline when the classifier is present."""
-    if config.CLASSIFIER_MODEL.is_file() and os.getenv("ACOMPANA_TWO_STAGE", "1") != "0":
-        return TwoStageDetector()
-    return YOLO26Detector()
+    """Load the two-stage pipeline; fail loudly if an artifact is missing."""
+    return TwoStageDetector()
 
 
 def _llama_running() -> bool:
@@ -256,13 +254,7 @@ async def health(request: Request):
         "uptime_s": round(time.time() - request.app.state.started_at, 1),
         "vision": {
             "ready": vision is not None,
-            "model": (
-                "YOLO26n 1 clase + clasificador"
-                if isinstance(vision, TwoStageDetector) and config.DETECTOR_MODEL.is_file()
-                else "YOLO26n + clasificador"
-                if isinstance(vision, TwoStageDetector)
-                else "YOLO26n"
-            ),
+            "model": "YOLO26n 1 clase + clasificador" if vision is not None else None,
             "classes": 7,
             "threshold": settings["confidence_threshold"],
             "camera_fps": settings["camera_fps"],

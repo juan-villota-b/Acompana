@@ -1,5 +1,9 @@
 # Detector de cajas de una sola clase — Acompaña
 
+> **Nota de archivo:** el detector de siete clases fue retirado de la aplicación.
+> Las rutas `models/vision/billetes_yolo26n.onnx` de este informe son históricas
+> y ya no existen en el proyecto; se conservan como evidencia de la comparación.
+
 **Estado:** completado. Entrenamiento de 50 épocas en 2,822 h; `best.pt` (época 46)
 y ONNX verificados. La evaluación estándar de val/test/rotados terminó en Kaggle;
 el recall por subconjunto se reprodujo localmente en CPU y está en la sección 6.4.

@@ -51,8 +51,8 @@ requiere internet.
   COP.
 - La visión usa dos etapas: un detector YOLO26n de una clase (mAP50-95 0,9552)
   y un clasificador de recortes de 224 px con cuatro rotaciones (exactitud de
-  test 0,9959; vertical 0,9975). El detector de siete clases queda como respaldo
-  cuando faltan los artefactos nuevos.
+  test 0,9959; vertical 0,9975). Ambos artefactos son obligatorios: si falta
+  uno, la visión no arranca y la app lo reporta.
 - Las cajas y la voz solo se emiten con confianza combinada **≥ 0,90**. Por
   debajo del umbral, la app pide acercarse; nunca afirma una denominación. Las
   cajas menores de 120 px no se anuncian.
@@ -72,11 +72,10 @@ requiere internet.
 - **Detección de actividad de voz:** un filtro pasa-altos de 120 Hz y un VAD con
   piso de ruido adaptativo separan voz de ruido, muestran Voz/Ruido, cierran la
   orden tras ~0,9 s de silencio o 6 s máximo y limpian el reconocedor tras 7 s
-  sin habla. Cada orden empieza con “Acompaña”; después de la orden el micrófono
-  se cierra, la respuesta se dice y el micrófono se reabre solo para la próxima
-  palabra clave. “Termina de escuchar” procesa la orden pendiente en vez de
-  mandar esa frase al agente. El TTS suena mientras manos libres sigue
-  escuchando.
+  sin habla. Cada orden empieza con “Acompaña”; el micrófono sigue escuchando,
+  la orden se procesa al detectar silencio y la respuesta se dice en voz alta.
+  Para otra orden volvés a decir “Acompaña”. “Termina de escuchar” procesa la
+  orden pendiente en vez de mandar esa frase al agente.
 - **Modo conteo:** B activa/desactiva y Enter o “Contar este” suma el billete que
   está delante, incluidos dos billetes iguales seguidos. Los billetes iguales
   también cuentan tras una ausencia corta de 0,6 s.

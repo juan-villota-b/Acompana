@@ -3,48 +3,37 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from app.vision import YOLO26Detector
+from app.box_detector import letterbox
+from app.classifier import crop_normalized, square_pad_resize
 
 SAMPLE = Path(__file__).resolve().parents[1] / "assets" / "samples" / "20000.jpg"
 TWO = Path(__file__).resolve().parents[1] / "assets" / "samples" / "dos-billetes.jpg"
 TEN = Path(__file__).resolve().parents[1] / "assets" / "samples" / "10000.jpg"
 
 
-def test_projection_threshold_class_and_normalization():
-    rows = np.array(
-        [
-            [-10, -20, 660, 700, 0.91, 5],
-            [0, 0, 640, 640, 0.89, 0],
-            [0, 0, 640, 640, 0.99, 99],
-        ],
-        dtype=np.float32,
-    )
-    detections = YOLO26Detector._project(rows, 640, 640, 1.0, 0, 0, 0.90)
-    assert len(detections) == 1
-    detection = detections[0]
-    assert detection.denomination == 20_000
-    assert detection.class_id == 5
-    assert detection.box == (0.0, 0.0, 1.0, 1.0)
+def test_crop_normalized_clips_to_image_bounds():
+    image = np.zeros((100, 200, 3), dtype=np.uint8)
+    crop = crop_normalized(image, (0.0, 0.0, 1.0, 1.0), pad=0.15)
+    assert crop.shape == (100, 200, 3)
 
 
-@pytest.mark.integration
-def test_real_model_detects_twenty_thousand_sample():
-    detector = YOLO26Detector()
-    result = detector.detect(SAMPLE.read_bytes())
-    assert result["status"] == "single"
-    assert result["detections"][0]["denomination"] == 20_000
-    assert result["detections"][0]["confidence"] >= 0.90
-    assert result["inference_ms"] > 0
+def test_square_pad_resize_keeps_aspect_and_gray_padding():
+    crop = np.full((50, 100, 3), 200, dtype=np.uint8)
+    square = square_pad_resize(crop, size=256)
+    assert square.shape == (256, 256, 3)
+    assert tuple(square[0, 0]) == (114, 114, 114)
+    assert tuple(square[128, 128]) == (200, 200, 200)
 
 
-@pytest.mark.integration
-def test_low_confidence_detection_becomes_a_candidate():
-    detector = YOLO26Detector()
-    result = detector.detect(SAMPLE.read_bytes(), threshold=0.99)
-    assert result["detections"] == []
-    assert result["candidates"]
-    assert result["candidates"][0]["denomination"] == 20_000
-    assert 0.55 <= result["candidates"][0]["confidence"] < 0.99
+def test_letterbox_returns_normalized_chw_tensor():
+    image = np.zeros((100, 200, 3), dtype=np.uint8)
+    tensor, scale, pad_x, pad_y = letterbox(image)
+    assert tensor.shape == (1, 3, 640, 640)
+    assert tensor.dtype == np.float32
+    assert 0.0 <= float(tensor.min()) <= float(tensor.max()) <= 1.0
+    assert scale == pytest.approx(3.2)
+    assert pad_x == 0
+    assert pad_y == 160
 
 
 @pytest.mark.integration

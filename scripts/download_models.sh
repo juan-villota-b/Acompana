@@ -26,26 +26,25 @@ if [ "$(stat -c %s models/llm/LFM2.5-1.2B-Instruct-Q4_0.gguf 2>/dev/null || prin
   curl -fL --retry 3 'https://huggingface.co/LiquidAI/LFM2.5-1.2B-Instruct-GGUF/resolve/main/LFM2.5-1.2B-Instruct-Q4_0.gguf' -o models/llm/LFM2.5-1.2B-Instruct-Q4_0.gguf
 fi
 
-if [ ! -f models/vision/billetes_yolo26n.onnx ]; then
-  source_model="${ACOMPANA_YOLO_ONNX:-}"
-  if [ -n "$source_model" ] && [ -f "$source_model" ]; then
-    cp "$source_model" models/vision/billetes_yolo26n.onnx
-  else
-    printf 'Place the trained YOLO26n ONNX at models/vision/billetes_yolo26n.onnx or set ACOMPANA_YOLO_ONNX.\n' >&2
-    exit 1
+# Two-stage vision artifacts produced by the Kaggle training lanes.
+for artifact in training/detector/artifacts/billetes_detector.onnx training/classifier/artifacts/billetes_classifier.onnx; do
+  target="models/vision/$(basename "$artifact")"
+  if [ ! -f "$target" ] && [ -f "$artifact" ]; then
+    cp "$artifact" "$target"
   fi
-fi
+done
 
-# Optional two-stage artifacts produced by the Kaggle training lanes.
-for artifact in training/classifier/artifacts/billetes_classifier.onnx training/detector/artifacts/billetes_detector.onnx; do
-  if [ -f "$artifact" ]; then
-    cp "$artifact" "models/vision/$(basename "$artifact")"
+for artifact in models/vision/billetes_detector.onnx models/vision/billetes_classifier.onnx; do
+  if [ ! -f "$artifact" ]; then
+    printf 'Missing %s. Place the trained ONNX there or generate it with the training lanes.\n' "$artifact" >&2
+    exit 1
   fi
 done
 
 printf 'Model files ready:\n'
 stat -c '%n %s bytes' \
-  models/vision/billetes_yolo26n.onnx \
+  models/vision/billetes_detector.onnx \
+  models/vision/billetes_classifier.onnx \
   models/llm/LFM2.5-1.2B-Instruct-Q4_0.gguf \
   models/ocr/spa.traineddata \
   models/voice/vits-piper-es_MX-ald-medium/es_MX-ald-medium.onnx \

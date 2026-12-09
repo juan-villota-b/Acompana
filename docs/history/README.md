@@ -9,6 +9,7 @@ por qué se tomaron ciertas decisiones y para reproducir mediciones antiguas.
 | [`orange-pi-4a-hardware.md`](orange-pi-4a-hardware.md) | Inventario observado de la Orange Pi 4A. |
 | [`orange-pi-4a-runbook.md`](orange-pi-4a-runbook.md) | Acceso SSH, servicios y estado de esa placa. |
 | [`llm-candidates.md`](llm-candidates.md) | Comparativa de modelos candidatos para 4 GB de RAM. |
+| [`legacy-yolo26n-v2.md`](legacy-yolo26n-v2.md) | Ficha del detector de siete clases retirado de la app. |
 | [`optimization/README.md`](optimization/README.md) | Índice de la optimización de llama.cpp en la Orange Pi 4A. |
 
 ## Por qué está separado

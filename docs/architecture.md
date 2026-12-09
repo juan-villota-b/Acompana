@@ -54,7 +54,7 @@ y presenta estados.
 | `app/two_stage.py` | Detector de cajas + clasificador, recorte adaptativo y guardias. |
 | `app/box_detector.py` | Detector YOLO26n de una clase con borde del 3 %. |
 | `app/classifier.py` | Preprocesado del recorte, cuatro rotaciones y softmax de 7 clases. |
-| `app/vision.py` | Contrato del detector de 7 clases de respaldo. |
+| `app/vision.py` | Error compartido y contrato básico de visión. |
 | `app/voice.py` | Vosk (ASR) y Piper (TTS). |
 | `app/ocr.py` | Tesseract sobre el frame actual. |
 | `app/agent.py` | Rutas determinísticas + conversación LFM + redacción de la hora con el resultado de la herramienta. |
@@ -98,8 +98,8 @@ la ambigüedad 5.000/10.000/20.000 se convierten en “acércate”.
 La voz pasa por un filtro pasa-altos de 120 Hz y un VAD de energía con piso de
 ruido por percentil móvil. Cada orden empieza con “Acompaña”. La orden se cierra
 a los ~0,9 s de silencio, a los 6 s de audio o al pulsar el botón. Al terminar,
-el micrófono se cierra, el agente responde y el micrófono se reabre solo para
-escuchar la próxima palabra clave. Si la sala queda en silencio 7 s, se limpia
+el micrófono sigue escuchando, el agente responde y queda a la espera de la
+próxima palabra clave. Si la sala queda en silencio 7 s, se limpia
 el reconocedor para no seguir traduciendo ruido. El TTS suena con el micrófono
 cerrado; el worklet deja de enviar audio mientras habla Piper.
 
@@ -120,7 +120,6 @@ con variables de entorno:
 | `VISION_CONFIDENCE` | `0.90` | Umbral inicial de anuncio. |
 | `VISION_THREADS` | `2` | Hilos de ONNX Runtime. |
 | `LLM_BASE_URL` | `http://127.0.0.1:8080/v1` | Servidor llama.cpp. |
-| `ACOMPANA_TWO_STAGE` | `1` | `0` fuerza el detector de siete clases. |
 
 ## Datos locales
 

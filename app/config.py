@@ -9,7 +9,6 @@ MODELS = ROOT / "models"
 WEB = ROOT / "src" / "web"
 DATA = Path(os.getenv("ACOMPANA_DATA", str(ROOT / "data")))
 
-VISION_MODEL = MODELS / "vision" / "billetes_yolo26n.onnx"
 DETECTOR_MODEL = MODELS / "vision" / "billetes_detector.onnx"
 CLASSIFIER_MODEL = MODELS / "vision" / "billetes_classifier.onnx"
 _VOSK_ENV = os.getenv("VOSK_MODEL", "").strip()

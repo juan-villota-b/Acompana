@@ -76,7 +76,6 @@ def _model_files() -> list[dict]:
     for path in (
         config.DETECTOR_MODEL,
         config.CLASSIFIER_MODEL,
-        config.VISION_MODEL,
         config.VOSK_MODEL,
         config.PIPER_MODEL / "es_MX-ald-medium.onnx",
         config.LLM_MODEL,

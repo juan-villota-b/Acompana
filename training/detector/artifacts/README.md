@@ -28,5 +28,6 @@ output output0    float32 [1, 300, 6]
 row    x1, y1, x2, y2, score, class_id   (píxeles de la entrada 640)
 ```
 
-El ONNX no es reemplazo directo del modelo de 7 clases en `app/vision.py`:
-`names` es `{0: 'billete'}` y falta el clasificador de denominación de la etapa 2.
+Este ONNX es la **etapa 1** del pipeline de dos etapas: `names` es
+`{0: 'billete'}` y la denominación la decide el clasificador de la etapa 2. El
+detector antiguo de 7 clases ya no forma parte de la aplicación.

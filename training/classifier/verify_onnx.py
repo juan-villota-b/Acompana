@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Verify the exported banknote classifier ONNX on a real sample.
 
-The script runs the existing YOLO26n detector to obtain a box, crops it with the
-same 15 % padding used during training, and classifies the crop in the real
+The script runs the one-class detector to obtain a box, crops it with the same
+15 % padding used during training, and classifies the crop in the real
 orientation and rotated 90/270 degrees.
 
 Run with the project environment (onnxruntime + OpenCV are already required):
@@ -90,7 +90,7 @@ def classify(bgr: np.ndarray, session, input_name: str, input_size: int):
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--onnx", default=str(PROJECT_ROOT / "training/classifier/artifacts/billetes_classifier.onnx"))
-    parser.add_argument("--detector", default=str(PROJECT_ROOT / "models/vision/billetes_yolo26n.onnx"))
+    parser.add_argument("--detector", default=str(PROJECT_ROOT / "models/vision/billetes_detector.onnx"))
     parser.add_argument("--image", default=str(PROJECT_ROOT / "assets/samples/20000.jpg"))
     parser.add_argument("--out-dir", default=str(PROJECT_ROOT / "training/classifier/artifacts"))
     parser.add_argument("--pad", type=float, default=0.15)
@@ -113,9 +113,9 @@ def main() -> int:
         raise RuntimeError(f"no se pudo leer {image_path}")
 
     # --- Detector: caja real, no una caja inventada. ---
-    from app.vision import YOLO26Detector
+    from app.box_detector import OneClassBoxDetector
 
-    detector = YOLO26Detector(model_path=detector_path)
+    detector = OneClassBoxDetector(model_path=detector_path)
     detection = detector.detect(image_path.read_bytes(), threshold=0.25)
     if detection["detections"]:
         best = detection["detections"][0]
@@ -123,7 +123,6 @@ def main() -> int:
         detector_info = {
             "status": detection["status"],
             "class_id": best["class_id"],
-            "denomination": best["denomination"],
             "confidence": best["confidence"],
             "box_normalized": box,
         }

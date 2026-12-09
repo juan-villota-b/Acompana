@@ -1,8 +1,4 @@
-"""Two-stage banknote pipeline: one-class boxes + crop classifier.
-
-The box stage may be the legacy seven-class detector (its class label is
-ignored) or the retrained one-class detector once its ONNX is available.
-"""
+"""Two-stage banknote pipeline: one-class boxes + crop classifier."""
 from __future__ import annotations
 
 import threading
@@ -15,17 +11,12 @@ import numpy as np
 from . import config
 from .box_detector import OneClassBoxDetector
 from .classifier import CLASS_ORDER, CropClassifier, crop_normalized
-from .vision import VisionError, YOLO26Detector
+from .vision import VisionError
 
 
 class TwoStageDetector:
-    def __init__(self, box_model=None, classifier_model=None, threads=config.VISION_THREADS) -> None:
-        if box_model is not None:
-            self.boxes = YOLO26Detector(box_model, threads=threads)
-        elif config.DETECTOR_MODEL.is_file():
-            self.boxes = OneClassBoxDetector(threads=threads)
-        else:
-            self.boxes = YOLO26Detector(threads=threads)
+    def __init__(self, classifier_model=None, threads=config.VISION_THREADS) -> None:
+        self.boxes = OneClassBoxDetector(threads=threads)
         self.classifier = CropClassifier(classifier_model or config.CLASSIFIER_MODEL, threads=threads)
         self._lock = threading.Lock()
         self._timings: deque[float] = deque(maxlen=30)

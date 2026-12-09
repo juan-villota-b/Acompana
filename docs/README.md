@@ -13,7 +13,6 @@ histórico de investigación. Si buscás cómo funciona la app, empezá a leer p
 | [`accessibility.md`](accessibility.md) | Diseño para baja visión, teclado, lector de pantalla, voz y checklist. |
 | [`metrics.md`](metrics.md) | Qué se mide, cómo se exporta y cómo evaluar el producto. |
 | [`embedded.md`](embedded.md) | Orange Pi/Raspberry Pi, systemd, quiosco, audio y HTTPS. |
-| [`model-cards/yolo26n-v2.md`](model-cards/yolo26n-v2.md) | Ficha del detector de siete clases de respaldo. |
 | [`qa-results/`](qa-results/) | Evidencia de las sesiones de control de calidad. |
 
 ## Material histórico
@@ -27,6 +26,7 @@ conservan como evidencia, pero **no describen el estado actual del producto**.
 | [`history/orange-pi-4a-hardware.md`](history/orange-pi-4a-hardware.md) | Inventario de la Orange Pi 4A usada en la optimización. |
 | [`history/orange-pi-4a-runbook.md`](history/orange-pi-4a-runbook.md) | Acceso y operación de esa placa. |
 | [`history/llm-candidates.md`](history/llm-candidates.md) | Comparativa de modelos candidatos para 4 GB de RAM. |
+| [`history/legacy-yolo26n-v2.md`](history/legacy-yolo26n-v2.md) | Ficha histórica del detector de siete clases retirado. |
 | [`history/optimization/`](history/optimization/) | Mediciones de llama.cpp en la Orange Pi 4A. |
 
 ## Reportes de entrenamiento

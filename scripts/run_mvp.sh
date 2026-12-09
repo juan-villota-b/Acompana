@@ -2,8 +2,10 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-if [ ! -x .venv/bin/python ] || [ ! -f models/vision/billetes_yolo26n.onnx ]; then
-  printf 'Run make install && make models first.\n' >&2
+if [ ! -x .venv/bin/python ] \
+  || [ ! -f models/vision/billetes_detector.onnx ] \
+  || [ ! -f models/vision/billetes_classifier.onnx ]; then
+  printf 'Run make install && make models first (two-stage vision artifacts required).\n' >&2
   exit 1
 fi
 

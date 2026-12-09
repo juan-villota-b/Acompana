@@ -31,8 +31,7 @@ recuperación, y también se puede recorrer con teclado y lector de pantalla.
 
 - **Visión en dos etapas:** un detector YOLO26n de una clase localiza las cajas
   y un clasificador de recortes decide entre **1.000, 2.000, 5.000, 10.000,
-  20.000, 50.000 y 100.000 COP**. Si faltan los artefactos nuevos, vuelve al
-  detector de siete clases.
+  20.000, 50.000 y 100.000 COP**. Ambos artefactos son obligatorios.
 - **Anuncio con confianza combinada ≥ 0,90.** Si la caja mide menos de 120 px,
   si el clasificador duda entre 5.000 y 10.000/20.000, o si la confianza no
   alcanza, no se anuncia una denominación: se pide acercar el billete o mejorar
@@ -43,9 +42,10 @@ recuperación, y también se puede recorrer con teclado y lector de pantalla.
   `es_MX-ald-medium`; **OCR** con Tesseract 5 sobre el frame actual, sin
   guardarlo en disco.
 - **Manos libres con VAD:** filtro pasa-altos de 120 Hz, piso de ruido por
-  percentil móvil, cierre por ~0,9 s de silencio o 6 s máximo. Cada orden
-  empieza con **“Acompaña”**; al terminar, el micrófono se cierra, la respuesta
-  se dice y el micrófono se reabre para la próxima palabra clave.
+  percentil móvil, cierre de la orden por ~0,9 s de silencio o 6 s máximo. Cada
+  orden empieza con **“Acompaña”**; el micrófono sigue escuchando, la orden se
+  procesa al detectar silencio y la respuesta se dice en voz alta. Para otra
+  orden volvés a decir “Acompaña”.
 - **Agente local LFM2.5-1.2B-Instruct** con rutas determinísticas para lo
   crítico: denominaciones, conteo, vueltas, gastos, recordatorios, alarmas,
   temporizadores, hora, navegación y ajustes. El LLM no puede inventar un
@@ -165,8 +165,8 @@ la ambigüedad 5.000/10.000/20.000 se convierten en “acércate”.
 La voz pasa por un filtro pasa-altos de 120 Hz y un VAD de energía con piso de
 ruido por percentil móvil. Cada orden empieza con “Acompaña”. La orden se cierra
 a los ~0,9 s de silencio, a los 6 s de audio o al pulsar el botón. Al terminar,
-el micrófono se cierra, el agente responde y el micrófono se reabre solo para
-escuchar la próxima palabra clave. Si la sala queda en silencio 7 s, se limpia
+el micrófono sigue escuchando, el agente responde y queda a la espera de la
+próxima palabra clave. Si la sala queda en silencio 7 s, se limpia
 el reconocedor para no seguir traduciendo ruido. El TTS suena con el micrófono
 cerrado; el worklet deja de enviar audio mientras habla Piper.
 
@@ -230,15 +230,14 @@ La navegación usa pestañas ARIA, flechas, `Home`, `End`, foco visible y region
 ## Modelos
 
 La app usa seis funciones locales: detección, clasificación, voz a texto,
-texto a voz, OCR y conversación. La tabla incluye además el detector de respaldo.
-El catálogo completo, con contratos, preprocesado, métricas y licencias, está en
+texto a voz, OCR y conversación. El catálogo completo, con contratos,
+preprocesado, métricas y licencias, está en
 [`docs/models.md`](docs/models.md).
 
 | Función | Modelo | Ruta | Entrada → salida |
 |---|---|---|---|
 | Detectar cajas | YOLO26n 1 clase `billete` | `models/vision/billetes_detector.onnx` | `[1,3,640,640]` → `[1,300,6]` |
 | Clasificar | YOLO26n-cls 7 clases | `models/vision/billetes_classifier.onnx` | `[1,3,224,224]` → `[1,7]` |
-| Respaldo | YOLO26n 7 clases | `models/vision/billetes_yolo26n.onnx` | `[1,3,640,640]` → `[1,300,6]` |
 | Voz a texto | Vosk español 0.42 | `models/voice/vosk-model-*/` | PCM16 16 kHz → texto |
 | Texto a voz | Piper `es_MX-ald-medium` | `models/voice/vits-piper-es_MX-ald-medium/` | texto → WAV 22,05 kHz |
 | OCR | Tesseract 5 `spa` | `models/ocr/spa.traineddata` | JPEG → texto |
@@ -295,7 +294,7 @@ Tesseract y cámara/micrófono compatibles con el navegador.
 
 ```bash
 make install       # entorno Python y dependencias
-make models        # descarga y verifica los artefactos locales
+make models        # descarga voz/OCR/LLM y copia los ONNX de visión
 make build-llama   # compila llama-server, solo la primera vez
 make run           # abre http://127.0.0.1:8010
 ```
@@ -380,13 +379,13 @@ Los ajustes se guardan en `data/settings.json` y se validan en el servidor:
 | `text_scale` | 1,0 / 1,15 / 1,3 | Tamaño del texto. |
 
 Variables de entorno útiles: `ACOMPANA_HOST`, `ACOMPANA_PORT`,
-`ACOMPANA_DATA`, `VOSK_MODEL`, `VISION_CONFIDENCE`, `VISION_THREADS`,
-`LLM_BASE_URL` y `ACOMPANA_TWO_STAGE` (`0` fuerza el detector de siete clases).
+`ACOMPANA_DATA`, `VOSK_MODEL`, `VISION_CONFIDENCE`, `VISION_THREADS` y
+`LLM_BASE_URL`.
 
 ## Verificación
 
 ```bash
-make test    # 117 pruebas: números, horas, visión real, dos etapas, OCR,
+make test    # 120 pruebas: números, horas, visión real, dos etapas, OCR,
              # conteo, gastos, chats, métricas, ajustes, web, API, ASR y TTS
 make smoke   # además: Piper -> Vosk conserva "veinte mil pesos"
 ```
@@ -413,10 +412,9 @@ no se presentan como benchmarks de la Orange Pi.
 app/                 API, visión, voz, agente, chats, métricas y ajustes
 src/web/             index.html, styles.css, app.js, audio-worklet.js,
                      manifest.webmanifest, service-worker.js, fonts/
-tests/               117 pruebas unitarias e integración
+tests/               120 pruebas unitarias e integración
 docs/                arquitectura, modelos, accesibilidad, métricas, embebido
-docs/history/        material histórico de la Orange Pi 4A y optimización
-docs/model-cards/    ficha del detector de siete clases de respaldo
+docs/history/        material histórico: placa, optimización y detector retirado
 docs/qa-results/     capturas, self-test y reportes de control de calidad
 deploy/              systemd + kiosco Brave
 training/            carriles Kaggle, reportes y scripts de verificación

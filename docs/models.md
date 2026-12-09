@@ -11,21 +11,21 @@ entrenamiento y los protocolos de evaluación viven en `training/`.
 |---|---|---|---|---|
 | Detectar cajas de billetes | YOLO26n, 1 clase `billete` | `models/vision/billetes_detector.onnx` | ONNX Runtime CPU | 9,9 MB |
 | Clasificar la denominación | YOLO26n-cls, 7 clases | `models/vision/billetes_classifier.onnx` | ONNX Runtime CPU | 6,2 MB |
-| Respaldo de visión | YOLO26n, 7 clases | `models/vision/billetes_yolo26n.onnx` | ONNX Runtime CPU | 9,9 MB |
 | Voz a texto (ASR) | Vosk español 0.42 | `models/voice/vosk-model-small-es-0.42/` o `vosk-model-es-0.42/` | Vosk / Kaldi | 58 MB / 2,3 GB en disco |
 | Texto a voz (TTS) | Piper `es_MX-ald-medium` | `models/voice/vits-piper-es_MX-ald-medium/` | piper-tts | ~79 MB |
 | Leer texto impreso | Tesseract 5, español | `models/ocr/spa.traineddata` | Tesseract | ~2 MB |
 | Conversación | LFM2.5-1.2B-Instruct Q4_0 | `models/llm/LFM2.5-1.2B-Instruct-Q4_0.gguf` | llama.cpp | 696 MB |
 
-`models/` no se versiona: `make models` descarga los artefactos públicos y copia
-los ONNX de visión producidos por los carriles de `training/`.
+`models/` no se versiona: `make models` descarga voz, OCR y LLM, y copia los dos
+ONNX de visión producidos por los carriles de `training/`. Si falta uno de los
+dos, la app no levanta la visión y lo reporta en `/api/health`.
 
 ## Visión: detector de cajas + clasificador
 
-La app usa un pipeline de **dos etapas** cuando existe el clasificador. La
-primera etapa localiza; la segunda decide la denominación. Separar las tareas
-mejora el recall en billetes verticales, pequeños o rotados frente al detector
-de siete clases original.
+La app usa **siempre** un pipeline de dos etapas. La primera etapa localiza; la
+segunda decide la denominación. Separar las tareas mejora el recall en billetes
+verticales, pequeños o rotados frente al detector de siete clases que se usaba
+antes.
 
 ```text
 JPEG de la cámara
@@ -104,15 +104,10 @@ como **candidato** y la app pide acercar el billete o mejorar la luz. Nunca se
 adivina una denominación. La confirmación temporal y el antirrebote viven en
 `app/temporal.py`; la lógica de negocio del conteo, en `app/ledger.py`.
 
-### Respaldo de siete clases
-
-`models/vision/billetes_yolo26n.onnx` es el detector original de siete
-denominaciones. Se usa como respaldo si falta el clasificador o si se define
-`ACOMPANA_TWO_STAGE=0`. Tiene el mismo contrato `[1, 3, 640, 640]` →
-`[1, 300, 6]`, pero su recall a confianza ≥ 0,90 en el test nuevo es 0,7156,
-muy por debajo del pipeline de dos etapas (0,9373). La app lo mantiene para no
-quedar sin visión si un artefacto nuevo no está. La ficha completa está en
-[`model-cards/yolo26n-v2.md`](model-cards/yolo26n-v2.md).
+El detector antiguo de siete clases fue retirado de la aplicación: ya no se
+carga ni existe como respaldo. Su ficha queda en el archivo histórico,
+[`history/legacy-yolo26n-v2.md`](history/legacy-yolo26n-v2.md), solo como
+evidencia de la comparación que motivó el pipeline actual.
 
 ## Voz
 
