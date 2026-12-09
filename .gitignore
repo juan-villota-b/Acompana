@@ -1,0 +1,71 @@
+# Entornos virtuales y dependencias instaladas
+.venv/
+venv/
+env/
+node_modules/
+*.egg-info/
+.eggs/
+
+# Cachés de Python y herramientas
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+.coverage
+coverage.xml
+htmlcov/
+.ipynb_checkpoints/
+
+# Artefactos de ejecución y datos personales
+data/
+logs/
+*.log
+*.tmp
+*.bak
+
+# Evidencia histórica que sí se conserva
+!docs/history/optimization/kernel/*.log
+
+# Modelos, binarios y descargas (se regeneran con `make models`)
+models/
+vendor/
+*.onnx
+*.pt
+*.pth
+*.gguf
+*.safetensors
+*.bin
+*.traineddata
+*.zip
+*.tar.bz2
+*.wav
+
+# Temporales de entrenamiento y salidas de Kaggle
+training/tmp/
+training/**/artifacts/*.pt
+training/**/artifacts/*.onnx
+.kaggle/
+kaggle.json
+kernel_push.log
+
+# Estado de agentes y herramientas de desarrollo
+.slim/
+.impeccable/
+.agents/
+
+# Sistema operativo y editores
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.idea/
+.vscode/
+
+# Entornos y secretos
+.env
+.env.*
+!.env.example

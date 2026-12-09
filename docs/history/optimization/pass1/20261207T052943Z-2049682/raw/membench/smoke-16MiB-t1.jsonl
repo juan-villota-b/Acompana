@@ -1,0 +1,2 @@
+{"bench": "membench", "label": "smoke", "mode": "read", "size_mib": 16, "total_bytes": 16777216, "threads": 1, "rep": 1, "passes": 14, "bytes_moved": 234881024, "seconds": 0.050000, "gbps": 4.697617, "checksum": 2.944820834e+07}
+{"bench": "membench_summary", "label": "smoke", "mode": "read", "size_mib": 16, "total_bytes": 16777216, "threads": 1, "reps": 1, "passes": 14, "gbps_best": 4.697617, "gbps_median": 4.697617, "gbps_mean": 4.697617, "gbps_worst": 4.697617, "checksum": 2.944820834e+07}

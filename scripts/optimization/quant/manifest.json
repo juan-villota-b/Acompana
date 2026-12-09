@@ -1,0 +1,571 @@
+{
+  "schema": 1,
+  "generated": "2026-12-06",
+  "lane": "preparation-only",
+  "scope": {
+    "models": [
+      "LFM2.5-1.2B-Instruct",
+      "LFM2.5-350M"
+    ],
+    "remote_board": "david@orange-server (Orange Pi 4A, aarch64, 3.76 GiB RAM, ~15 GiB free on /)",
+    "forbidden": [
+      "requantizing from an already-quantized GGUF (Q4_0/Q4_K/...)",
+      "requantizing the QAD checkpoint to anything other than the released Q4_0",
+      "overwriting, deleting or relocating an existing model or result",
+      "building inside the read-only ~/llama.cpp source tree",
+      "writing anywhere outside ~/llama-opt/quant (models, logs, results) and ~/llama-opt/builds/tools (orchestrator build)",
+      "parallel quantization, benchmarks or servers on the board",
+      "launching a server outside the contained board runner",
+      "privilege escalation, cpufreq policy changes, process-name kills, reboot or any system/network service change",
+      "storing any admin credential anywhere in this repo"
+    ],
+    "remote_reads_allowed": [
+      "~/models",
+      "~/qa_bench.py",
+      "~/llama.cpp (sources, read-only)"
+    ]
+  },
+  "repos": [
+    {
+      "id": "lfm25-1.2b",
+      "repo": "LiquidAI/LFM2.5-1.2B-Instruct-GGUF",
+      "revision": "8ed288026e23958ad9dfa92d53ed773a8eee7125",
+      "license": "LFM Open License v1.0"
+    },
+    {
+      "id": "lfm25-350m",
+      "repo": "LiquidAI/LFM2.5-350M-GGUF",
+      "revision": "657e078c94084481950a2d555a941481f715536b",
+      "license": "LFM Open License v1.0"
+    }
+  ],
+  "files": [
+    {
+      "id": "src-1.2b-bf16",
+      "role": "quantize-source",
+      "model": "lfm25-1.2b",
+      "filename": "LFM2.5-1.2B-Instruct-BF16.gguf",
+      "bytes": 2343326528,
+      "sha256": "3d80914b903cd6f3cc041208cf20ec46a3224f840c732e5fd7698832b4743d1b",
+      "url": "https://huggingface.co/LiquidAI/LFM2.5-1.2B-Instruct-GGUF/resolve/8ed288026e23958ad9dfa92d53ed773a8eee7125/LFM2.5-1.2B-Instruct-BF16.gguf",
+      "board_path": "~/llama-opt/quant/models/sources/LFM2.5-1.2B-Instruct-BF16.gguf",
+      "note": "148 tensors, all BF16 weights + F32 norms, tied embeddings (no output.weight). Header inspected 2026-12-06."
+    },
+    {
+      "id": "src-350m-bf16",
+      "role": "quantize-source",
+      "model": "lfm25-350m",
+      "filename": "LFM2.5-350M-BF16.gguf",
+      "bytes": 711485152,
+      "sha256": "8da576155e67ae093f49e4ebf638c025a04c0d28d5ec42bd28617ca18a52539d",
+      "url": "https://huggingface.co/LiquidAI/LFM2.5-350M-GGUF/resolve/657e078c94084481950a2d555a941481f715536b/LFM2.5-350M-BF16.gguf",
+      "board_path": "~/llama-opt/quant/models/sources/LFM2.5-350M-BF16.gguf",
+      "note": "148 tensors, all BF16 weights + F32 norms, tied embeddings."
+    },
+    {
+      "id": "qad-1.2b",
+      "role": "official-candidate",
+      "model": "lfm25-1.2b",
+      "filename": "LFM2.5-1.2B-Instruct-QAD-Q4_0.gguf",
+      "bytes": 695755488,
+      "sha256": "bb741ebb106d543e9de114b843a3d3d73d51c74b5801e69da2abde821a0cb3e1",
+      "url": "https://huggingface.co/LiquidAI/LFM2.5-1.2B-Instruct-GGUF/resolve/8ed288026e23958ad9dfa92d53ed773a8eee7125/LFM2.5-1.2B-Instruct-QAD-Q4_0.gguf",
+      "board_path": "~/llama-opt/quant/models/official/LFM2.5-1.2B-Instruct-QAD-Q4_0.gguf",
+      "note": "Quantization-Aware Distillation checkpoint. qad/provenance.json pins the same sha256. FP32 QAD source exists upstream but is 4.68 GB and has no published quality results outside Q4_0: download only, never requantize. Header inspected 2026-12-06: 148 tensors, Q4_0=92, Q6_K=1, F32=55 — same layout as the official Q4_0, so quality deltas are purely weights, not graph or tensor types."
+    },
+    {
+      "id": "qad-350m",
+      "role": "official-candidate",
+      "model": "lfm25-350m",
+      "filename": "LFM2.5-350M-QAD-Q4_0.gguf",
+      "bytes": 219312832,
+      "sha256": "3d10b6ab8fc91a919534b9558e266255aca0bbc7f6d015963599aa9e74e05b1d",
+      "url": "https://huggingface.co/LiquidAI/LFM2.5-350M-GGUF/resolve/657e078c94084481950a2d555a941481f715536b/LFM2.5-350M-QAD-Q4_0.gguf",
+      "board_path": "~/llama-opt/quant/models/official/LFM2.5-350M-QAD-Q4_0.gguf",
+      "note": "Same policy as the 1.2B QAD file: download only. Header inspected 2026-12-06: 148 tensors, Q4_0=92, Q6_K=1, F32=55 — same layout as the official Q4_0, so quality deltas are purely weights, not graph or tensor types."
+    },
+    {
+      "id": "baseline-1.2b-q4_0",
+      "role": "existing-baseline",
+      "model": "lfm25-1.2b",
+      "filename": "LFM2.5-1.2B-Instruct-Q4_0.gguf",
+      "bytes": 695751488,
+      "sha256": "2ea801949d760cdf1a2cc04a54262c22c3c0c54f0769d57760c9adeb0e59233f",
+      "url": "https://huggingface.co/LiquidAI/LFM2.5-1.2B-Instruct-GGUF/resolve/8ed288026e23958ad9dfa92d53ed773a8eee7125/LFM2.5-1.2B-Instruct-Q4_0.gguf",
+      "board_path": "~/models/LFM2.5-1.2B-Instruct-Q4_0.gguf",
+      "note": "Already on the board (used for the 2026-12-06 QA/bench baselines). Verify-only; never re-download, never overwrite."
+    },
+    {
+      "id": "baseline-350m-q4_0",
+      "role": "existing-baseline",
+      "model": "lfm25-350m",
+      "filename": "LFM2.5-350M-Q4_0.gguf",
+      "bytes": 219309792,
+      "sha256": "85e32858daafad55b7bcd6b97a1343ee0661188e8036f9862d14d6b563142f50",
+      "url": "https://huggingface.co/LiquidAI/LFM2.5-350M-GGUF/resolve/657e078c94084481950a2d555a941481f715536b/LFM2.5-350M-Q4_0.gguf",
+      "board_path": "~/models/LFM2.5-350M-Q4_0.gguf",
+      "note": "Already on the board. Verify-only."
+    },
+    {
+      "id": "corpus-ppl",
+      "role": "quality-corpus",
+      "model": "shared",
+      "filename": "pg1342.txt",
+      "bytes": 772386,
+      "sha256": "3f6bb9d6f78e0293b56acd4714dd68cb7d6d1d293402031ce9d5a216bcaf9d75",
+      "url": "https://www.gutenberg.org/cache/epub/1342/pg1342.txt",
+      "board_path": "~/llama-opt/quant/corpus/pg1342.txt",
+      "note": "Project Gutenberg #1342 (Pride and Prejudice), public domain. Bytes pinned as served on 2026-12-06; download WITHOUT --compressed and with --fail, or the sha256 will not match. Used for perplexity and as long-context filler."
+    }
+  ],
+  "candidates": [
+    {
+      "id": "qad-q4_0",
+      "model": "lfm25-1.2b",
+      "kind": "official-download",
+      "file_id": "qad-1.2b",
+      "bytes": 695755488,
+      "rank": 1,
+      "hypothesis": "Best quality per byte at 4.5 bpw; the checkpoint was distilled while quantized, so it should beat every post-training quant here. Primary deployment candidate if the quality gate passes.",
+      "quality_risk": "low",
+      "speed_risk": "none (identical layout and types to Q4_0; Q6_K head keeps the repacked path)",
+      "tier": 1
+    },
+    {
+      "id": "qad-q4_0",
+      "model": "lfm25-350m",
+      "kind": "official-download",
+      "file_id": "qad-350m",
+      "bytes": 219312832,
+      "rank": 1,
+      "hypothesis": "Same reasoning as the 1.2B QAD file; the 350M baseline only scores 5/10, so QAD is the most likely way to recover quality at 4.5 bpw.",
+      "quality_risk": "low",
+      "speed_risk": "none",
+      "tier": 1
+    },
+    {
+      "id": "q4_0-hq6k",
+      "model": "lfm25-1.2b",
+      "kind": "local-quantize",
+      "source_id": "src-1.2b-bf16",
+      "output": "~/llama-opt/quant/out/LFM2.5-1.2B-Instruct-Q4_0-hq6k.gguf",
+      "argv": [
+        "{src}",
+        "{out}",
+        "Q4_0",
+        "4"
+      ],
+      "bytes": 695751488,
+      "rank": 2,
+      "hypothesis": "Control: reproduces the official Q4_0 recipe from BF16 with the default Q6_K tied head. If its sha256 equals the official Q4_0, the local pipeline is proven equivalent and every other delta is attributable to the quantization change.",
+      "quality_risk": "low",
+      "speed_risk": "none",
+      "tier": 1
+    },
+    {
+      "id": "q4_0-hq6k",
+      "model": "lfm25-350m",
+      "kind": "local-quantize",
+      "source_id": "src-350m-bf16",
+      "output": "~/llama-opt/quant/out/LFM2.5-350M-Q4_0-hq6k.gguf",
+      "argv": [
+        "{src}",
+        "{out}",
+        "Q4_0",
+        "4"
+      ],
+      "bytes": 219309792,
+      "rank": 2,
+      "hypothesis": "Same pipeline-equivalence control for the 350M.",
+      "quality_risk": "low",
+      "speed_risk": "none",
+      "tier": 1
+    },
+    {
+      "id": "q4_0-pure",
+      "model": "lfm25-1.2b",
+      "kind": "local-quantize",
+      "source_id": "src-1.2b-bf16",
+      "output": "~/llama-opt/quant/out/LFM2.5-1.2B-Instruct-Q4_0-pure.gguf",
+      "argv": [
+        "--pure",
+        "{src}",
+        "{out}",
+        "Q4_0",
+        "4"
+      ],
+      "bytes": 661148480,
+      "rank": 3,
+      "hypothesis": "Drops the Q6_K head (-34.7 MiB, -5.0% of the file). At 8K the head is ~16% of per-token traffic, so this is the cheapest real decode gain that stays on the repacked Q4_0 path. Quality risk is concentrated on rare tokens/embeddings.",
+      "quality_risk": "medium",
+      "speed_risk": "none (same kernel family, fewer bytes)",
+      "tier": 1
+    },
+    {
+      "id": "q4_0-pure",
+      "model": "lfm25-350m",
+      "kind": "local-quantize",
+      "source_id": "src-350m-bf16",
+      "output": "~/llama-opt/quant/out/LFM2.5-350M-Q4_0-pure.gguf",
+      "argv": [
+        "--pure",
+        "{src}",
+        "{out}",
+        "Q4_0",
+        "4"
+      ],
+      "bytes": 202008288,
+      "rank": 3,
+      "hypothesis": "Same trade for the 350M: -17.3 MiB (-7.9%). The head is ~25% of tensor traffic there, so the speed effect should be larger.",
+      "quality_risk": "medium",
+      "speed_risk": "none",
+      "tier": 1
+    },
+    {
+      "id": "iq4_nl-hq6k",
+      "model": "lfm25-1.2b",
+      "kind": "local-quantize",
+      "source_id": "src-1.2b-bf16",
+      "output": "~/llama-opt/quant/out/LFM2.5-1.2B-Instruct-IQ4_NL-hq6k.gguf",
+      "argv": [
+        "{src}",
+        "{out}",
+        "IQ4_NL",
+        "4"
+      ],
+      "bytes": 695751488,
+      "rank": 4,
+      "hypothesis": "Exactly the Q4_0 byte count (both 4.5 bpw) but a non-linear 16-entry codebook. If quality improves at identical size and the IQ4_NL repack path is selected on this CPU, it is a free upgrade over Q4_0. If it is not selected, decode will regress and the candidate is dropped.",
+      "quality_risk": "low",
+      "speed_risk": "medium (repack exists for IQ4_NL 4x4/8x8 in this commit; must be confirmed at runtime)",
+      "tier": 1
+    },
+    {
+      "id": "iq4_nl-hq6k",
+      "model": "lfm25-350m",
+      "kind": "local-quantize",
+      "source_id": "src-350m-bf16",
+      "output": "~/llama-opt/quant/out/LFM2.5-350M-IQ4_NL-hq6k.gguf",
+      "argv": [
+        "{src}",
+        "{out}",
+        "IQ4_NL",
+        "4"
+      ],
+      "bytes": 219309792,
+      "rank": 4,
+      "hypothesis": "Same A/B on the small model, where quality at 4.5 bpw is the bottleneck.",
+      "quality_risk": "low",
+      "speed_risk": "medium",
+      "tier": 1
+    },
+    {
+      "id": "mixed-ffn-q3k",
+      "model": "lfm25-1.2b",
+      "kind": "local-quantize",
+      "source_id": "src-1.2b-bf16",
+      "output": "~/llama-opt/quant/out/LFM2.5-1.2B-Instruct-Q4_0-ffn-Q3_K.gguf",
+      "argv": [
+        "--tensor-type",
+        "ffn_(gate|up|down)=Q3_K",
+        "{src}",
+        "{out}",
+        "Q4_0",
+        "4"
+      ],
+      "bytes": 588796736,
+      "rank": 5,
+      "hypothesis": "FFN is 65% of the 1.2B tensor bytes. Q3_K on ffn_gate/up/down keeps every other tensor at Q4_0 and the head at Q6_K: -107 MiB (-15.4%) of tensor traffic, mostly from the FFN. BUT this commit has no Q3_K repack, so the FFN GEMV may be slower per byte than Q4_0. The benchmark decides; do not assume a win.",
+      "quality_risk": "high",
+      "speed_risk": "high (generic vec_dot for 48 FFN tensors)",
+      "tier": 1
+    },
+    {
+      "id": "mixed-ffn-q3k",
+      "model": "lfm25-350m",
+      "kind": "local-quantize",
+      "source_id": "src-350m-bf16",
+      "output": "~/llama-opt/quant/out/LFM2.5-350M-Q4_0-ffn-Q3_K.gguf",
+      "argv": [
+        "--tensor-type",
+        "ffn_(gate|up|down)=Q3_K",
+        "{src}",
+        "{out}",
+        "Q4_0",
+        "4"
+      ],
+      "bytes": 189228768,
+      "rank": 5,
+      "hypothesis": "Same mixed-FFN experiment on the 350M (-30 MiB, -13.7%), where the FFN share is 59%.",
+      "quality_risk": "high",
+      "speed_risk": "high",
+      "tier": 1
+    },
+    {
+      "id": "q3_k_s-hq6k",
+      "model": "lfm25-1.2b",
+      "kind": "local-quantize",
+      "source_id": "src-1.2b-bf16",
+      "output": "~/llama-opt/quant/out/LFM2.5-1.2B-Instruct-Q3_K_S-hq6k.gguf",
+      "argv": [
+        "{src}",
+        "{out}",
+        "Q3_K_S",
+        "4"
+      ],
+      "bytes_range": [
+        550000000,
+        620000000
+      ],
+      "budget_bytes": 640000000,
+      "rank": 6,
+      "hypothesis": "Uniform 3.4 bpw with llama.cpp's own per-tensor upgrades (attn_v stays wider). Smallest credible 1.2B file (~-20%) and the most aggressive speed attempt. No Q3_K repack: likely a decode regression on this CPU despite fewer bytes.",
+      "quality_risk": "high",
+      "speed_risk": "high",
+      "tier": 2
+    },
+    {
+      "id": "q3_k_s-hq6k",
+      "model": "lfm25-350m",
+      "kind": "local-quantize",
+      "source_id": "src-350m-bf16",
+      "output": "~/llama-opt/quant/out/LFM2.5-350M-Q3_K_S-hq6k.gguf",
+      "argv": [
+        "{src}",
+        "{out}",
+        "Q3_K_S",
+        "4"
+      ],
+      "bytes_range": [
+        170000000,
+        195000000
+      ],
+      "budget_bytes": 205000000,
+      "rank": 6,
+      "hypothesis": "Smallest 350M variant; here quality is already marginal, so this is mostly a negative control.",
+      "quality_risk": "high",
+      "speed_risk": "high",
+      "tier": 2
+    },
+    {
+      "id": "q3_k_m-hq6k",
+      "model": "lfm25-1.2b",
+      "kind": "local-quantize",
+      "source_id": "src-1.2b-bf16",
+      "output": "~/llama-opt/quant/out/LFM2.5-1.2B-Instruct-Q3_K_M-hq6k.gguf",
+      "argv": [
+        "{src}",
+        "{out}",
+        "Q3_K_M",
+        "4"
+      ],
+      "bytes_range": [
+        600000000,
+        660000000
+      ],
+      "budget_bytes": 680000000,
+      "rank": 7,
+      "hypothesis": "Q3_K_M upgrades ffn_down and attention-v to Q4_K/Q5_K, trading ~30-60 MiB for a large quality recovery versus Q3_K_S. Expected sweet spot if the FFN mix helps. Still no Q3_K repack for the remaining Q3_K tensors.",
+      "quality_risk": "medium",
+      "speed_risk": "medium-high",
+      "tier": 2
+    },
+    {
+      "id": "q3_k_m-hq6k",
+      "model": "lfm25-350m",
+      "kind": "local-quantize",
+      "source_id": "src-350m-bf16",
+      "output": "~/llama-opt/quant/out/LFM2.5-350M-Q3_K_M-hq6k.gguf",
+      "argv": [
+        "{src}",
+        "{out}",
+        "Q3_K_M",
+        "4"
+      ],
+      "bytes_range": [
+        185000000,
+        210000000
+      ],
+      "budget_bytes": 219000000,
+      "rank": 7,
+      "hypothesis": "Same middle ground for the 350M.",
+      "quality_risk": "medium",
+      "speed_risk": "medium-high",
+      "tier": 2
+    }
+  ],
+  "expected_tensor_histograms": {
+    "q4_0-hq6k": {
+      "Q4_0": 92,
+      "Q6_K": 1,
+      "F32": 55
+    },
+    "q4_0-pure": {
+      "Q4_0": 93,
+      "F32": 55
+    },
+    "iq4_nl-hq6k": {
+      "IQ4_NL": 92,
+      "Q6_K": 1,
+      "F32": 55
+    },
+    "mixed-ffn-q3k": {
+      "Q4_0": 44,
+      "Q3_K": 48,
+      "Q6_K": 1,
+      "F32": 55
+    },
+    "q3_k_s-hq6k": {
+      "rule": "F32=55, Q6_K=1 head, no Q4_0; the remaining 92 are Q3_K/Q4_K/Q5_K per llama.cpp's Q3_K_S rules"
+    },
+    "q3_k_m-hq6k": {
+      "rule": "F32=55, Q6_K=1 head, no Q4_0; the remaining 92 are Q3_K/Q4_K/Q5_K per llama.cpp's Q3_K_M rules"
+    }
+  },
+  "quality_gates": {
+    "owner": "main orchestrator",
+    "reference_baselines_2026_12_06": {
+      "LFM2.5-1.2B-Instruct-Q4_0": {
+        "qa_pass": "8/10",
+        "failed": [
+          "math_train_time",
+          "language_haber"
+        ]
+      },
+      "LFM2.5-350M-Q4_0": {
+        "qa_pass": "5/10",
+        "failed": [
+          "science_photosynthesis",
+          "math_train_time",
+          "logic_syllogism",
+          "language_haber",
+          "factual_canberra"
+        ]
+      }
+    },
+    "rule": "Re-measure the official Q4_0 baseline in the same session before judging any candidate; the 2026-12-06 numbers are only a sanity reference.",
+    "qa": {
+      "harness": "~/qa_bench.py (10 fixed questions, temp 0, enables tool calling on case 9); board copy sha256 b704ae5c...",
+      "pass_1.2b": "no ERROR, passes >= baseline-1, and all of {format_json, tools_get_time, safety_account_access} PASS",
+      "pass_350m": "no ERROR, passes >= baseline-1, and at least 4 of {format_json, code_sum_even, summary_amazon, safety_account_access, tools_get_time} PASS",
+      "board_path": "~/qa_bench.py",
+      "sha256": "b704ae5c6a6fb20fb372c65d39a1b12a1ca994c726a733fc8bfdf5d4dbdb0b60",
+      "verified": "board copy is byte-identical to scripts/qa_bench.py on 2026-12-09; re-copy the harness before the next run"
+    },
+    "long_context": {
+      "harness": "longctx_check.py (needle retrieval, 4K and 8K, depths 10/50/90)",
+      "pass_1.2b": ">=5/6 probes and the 8K mid-depth probe PASS",
+      "pass_350m": "no more than 1 probe worse than the same-session baseline"
+    },
+    "perplexity": {
+      "harness": "llama-perplexity -f pg1342.txt -c 512 --chunks 8",
+      "pass": "delta <= +2.0% vs same-session Q4_0 baseline",
+      "review": "+2.0% to +5.0%: keep only if it also wins measurably on decode speed",
+      "reject": "> +5.0%",
+      "binary": "~/llama-opt/builds/tools/bin/llama-perplexity"
+    },
+    "speed": "Not gated in this lane. Record server timings opportunistically; the benchmark lane owns decode/prefill numbers.",
+    "abort_temp_millicelsius": 80000,
+    "server": {
+      "launch": "only through the common contained board runner (setsid + PID/PGID/starttime tracking); never a detached shell launch, never a bare background job",
+      "host": "127.0.0.1",
+      "port_policy": "runner-assigned loopback port (8093-8099), checked free before bind and verified as an owned listener after readiness",
+      "url_env": "LLAMA_OPT_BASE_URL",
+      "production_port": 8080,
+      "production_port_rule": "8080 belongs to the existing service; never probe it as a test target and never stop it",
+      "cleanup": "bounded PGID TERM, wait, then bounded KILL; no hot restart",
+      "on_oom": "abort and inspect; never fall back to a smaller context",
+      "on_corruption": "abort and inspect; never delete and retry"
+    },
+    "immutability": "original models (~/models) and recorded results are never modified, moved or deleted"
+  },
+  "disk_budget": {
+    "free_bytes_at_prep": 15339454464,
+    "reserve_bytes_during_run": 2147483648,
+    "sources_bytes": 3054811680,
+    "tier1_candidate_bytes": 4386373152,
+    "tier2_extra_bytes": 1744000000,
+    "tier1_total_bytes": 7441184832,
+    "tier2_total_bytes": 9185184832,
+    "tier1_margin_after_reserve": 5751121984,
+    "tier2_margin_after_reserve": 4007121984,
+    "note": "Reserve 2 GiB at all times. The runner aborts before any write that would breach it or the inode floor. Tier 2 is only added on top after evidence. Sources and results are never deleted by this package."
+  },
+  "artifacts": {
+    "runner": "scripts/optimization/quant/quant_runner.py",
+    "long_context_harness": "scripts/optimization/quant/longctx_check.py",
+    "quality_protocol": "scripts/optimization/quant/quality_gate.md",
+    "manifest": "scripts/optimization/quant/manifest.json",
+    "contained_runner": "provided by the main orchestrator; this package must never launch a server itself"
+  },
+  "tools": {
+    "source_tree_readonly": "~/llama.cpp",
+    "source_commit": "56354d9",
+    "source_flags_observed": "GGML_NATIVE=ON, GGML_OPENMP=ON, GGML_LTO=OFF, GGML_CPU_KLEIDIAI=OFF",
+    "build_dir": "~/llama-opt/builds/tools",
+    "binaries": {
+      "llama-quantize": "~/llama-opt/builds/tools/bin/llama-quantize",
+      "llama-perplexity": "~/llama-opt/builds/tools/bin/llama-perplexity"
+    },
+    "build_commands": [
+      "cmake -S ~/llama.cpp -B ~/llama-opt/builds/tools -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=ON -DGGML_OPENMP=ON -DGGML_LTO=OFF -DGGML_CPU_KLEIDIAI=OFF -DLLAMA_BUILD_TESTS=OFF",
+      "cmake --build ~/llama-opt/builds/tools --target llama-quantize llama-perplexity -j2"
+    ],
+    "owner": "main orchestrator",
+    "rule": "out-of-source build only. Never write inside ~/llama.cpp. The source tree is read-only input.",
+    "verified_quantize_semantics": {
+      "tensor_type_flag": "--tensor-type NAME_REGEX=GGML_TYPE (std::regex_search on the lowercased tensor name; first match wins)",
+      "pure_flag": "--pure disables the k-quant/head mixture rules, so --pure Q4_0 also puts the tied head at Q4_0",
+      "default_tied_head": "Without --pure, llama-quantize bumps the tied token_embd/output tensor to Q6_K for Q4_0, IQ4_NL and Q3_K_* (matches the official files)",
+      "dry_run_output": "stderr line 'llama_model_quantize_impl: quant size  =   <X> MiB (<Y> BPW)'",
+      "max_buffer_size": "--max-buffer-size MiB caps rows kept in RAM per tensor; default 8192 MiB is unsafe on a 4 GB board",
+      "board_arm_repack": "ggml-cpu/repack.cpp exposes repacked GEMV for Q4_0, Q4_K, Q5_K, Q6_K, Q2_K, IQ4_NL, MXFP4, Q8_0. Q3_K has NO repack path in this commit, so Q3_K tensors use the generic vec_dot."
+    },
+    "present_binaries": [
+      "llama-bench",
+      "llama-cli",
+      "llama-server"
+    ],
+    "missing_binaries": [
+      "llama-quantize",
+      "llama-perplexity"
+    ],
+    "prerequisite_owner": "main orchestrator (build is a config change; this lane must not build)"
+  },
+  "tier_policy": {
+    "default_tier": 1,
+    "tier_1": "QAD downloads, q4_0-hq6k control, q4_0-pure, iq4_nl-hq6k, mixed-ffn-q3k (both models)",
+    "tier_2": "q3_k_m-hq6k and q3_k_s-hq6k, conditional",
+    "tier_2_precondition": "mixed-ffn-q3k must show a real decode win AND acceptable quality on the same model before tier 2 may run",
+    "min_speed_win_ratio": 1.05,
+    "evidence_file": "JSON passed as --tier2-evidence: {\"models\": {\"<model>\": {\"mixed_ffn_q3k\": {\"speed_win_ratio\": 1.07, \"quality_pass\": true}}}}",
+    "default_must_not": "execute tier 2 or all 14 candidates"
+  },
+  "preflight": {
+    "container_env": "LLAMA_OPT_CONTAINER",
+    "container_rule": "the exact env text must occur in /proc/self/cgroup; unset, empty or mismatched aborts",
+    "required_units": [
+      "ssh",
+      "NetworkManager",
+      "tailscaled",
+      "docker"
+    ],
+    "required_units_note": "names must be confirmed once by the orchestrator on the board; add orangepi-status and Caddy using the same list if they are systemd units. A false negative aborts the run on purpose.",
+    "forbidden_process_names": [
+      "llama-server",
+      "llama-cli",
+      "llama-bench",
+      "llama-perplexity",
+      "llama-quantize",
+      "cmake",
+      "ninja",
+      "make",
+      "cc1plus",
+      "ld"
+    ],
+    "max_cpu_temp_millicelsius": 80000,
+    "min_available_ram_bytes": 2147483648,
+    "inode_floor": 2000,
+    "on_failure": "stop the whole run for inspection; no retry, no delete, no context fallback"
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "name": "Acompaña · asistente local de baja visión",
+  "short_name": "Acompaña",
+  "description": "Asistente local para contar billetes colombianos, leer texto y conversar sin internet.",
+  "lang": "es-CO",
+  "dir": "ltr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0c0f12",
+  "theme_color": "#ffb000",
+  "categories": ["accessibility", "utilities", "productivity"],
+  "icons": [
+    {
+      "src": "/static/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Manos libres",
+      "short_name": "Hablar",
+      "description": "Abrir el asistente y activar el micrófono",
+      "url": "/?action=hands-free"
+    },
+    {
+      "name": "Chats",
+      "short_name": "Chats",
+      "description": "Ver las llamadas anteriores",
+      "url": "/#chats"
+    },
+    {
+      "name": "Métricas",
+      "short_name": "Métricas",
+      "description": "Ver el rendimiento del modelo y de la interfaz",
+      "url": "/#metrics"
+    }
+  ]
+}

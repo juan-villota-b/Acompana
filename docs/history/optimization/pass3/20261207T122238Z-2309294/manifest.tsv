@@ -1,0 +1,12 @@
+p3	1.2b:ctl:d8128:for-noomp_q4	ok	0	2026-12-07T12:22:47Z	2026-12-07T12:28:26Z	raw/1.2b-ctl_d8128_for-noomp_q4.jsonl	validated:records=1 n_ctx=8192
+p3	1.2b:noomp_q4:d8128	ok	0	2026-12-07T12:28:26Z	2026-12-07T12:40:26Z	raw/1.2b-noomp_q4_d8128.jsonl	validated:records=1 n_ctx=8192
+p3	1.2b:ctl:d8128:for-fagqa	ok	0	2026-12-07T12:40:26Z	2026-12-07T12:46:50Z	raw/1.2b-ctl_d8128_for-fagqa.jsonl	validated:records=1 n_ctx=8192
+p3	1.2b:fagqa:d8128	ok	0	2026-12-07T12:46:50Z	2026-12-07T12:53:08Z	raw/1.2b-fagqa_d8128.jsonl	validated:records=1 n_ctx=8192
+p3	350m:ctl:d8128:for-noomp_q4	ok	0	2026-12-07T12:53:09Z	2026-12-07T12:56:16Z	raw/350m-ctl_d8128_for-noomp_q4.jsonl	validated:records=1 n_ctx=8192
+p3	350m:noomp_q4:d8128	ok	0	2026-12-07T12:56:16Z	2026-12-07T13:02:05Z	raw/350m-noomp_q4_d8128.jsonl	validated:records=1 n_ctx=8192
+p3	350m:ctl:d8128:for-fagqa	ok	0	2026-12-07T13:02:05Z	2026-12-07T13:05:12Z	raw/350m-ctl_d8128_for-fagqa.jsonl	validated:records=1 n_ctx=8192
+p3	350m:fagqa:d8128	ok	0	2026-12-07T13:05:12Z	2026-12-07T13:08:00Z	raw/350m-fagqa_d8128.jsonl	validated:records=1 n_ctx=8192
+p3	1.2b:ctl:d0:for-fagqa	ok	0	2026-12-07T13:08:00Z	2026-12-07T13:09:07Z	raw/1.2b-ctl_d0_for-fagqa.jsonl	validated:records=1 n_ctx=64
+p3	1.2b:fagqa:d0	ok	0	2026-12-07T13:09:07Z	2026-12-07T13:09:59Z	raw/1.2b-fagqa_d0.jsonl	validated:records=1 n_ctx=64
+p3	350m:ctl:d0:for-fagqa	ok	0	2026-12-07T13:10:00Z	2026-12-07T13:10:27Z	raw/350m-ctl_d0_for-fagqa.jsonl	validated:records=1 n_ctx=64
+p3	350m:fagqa:d0	ok	0	2026-12-07T13:10:27Z	2026-12-07T13:10:54Z	raw/350m-fagqa_d0.jsonl	validated:records=1 n_ctx=64

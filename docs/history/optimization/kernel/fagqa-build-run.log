@@ -1,0 +1,11 @@
+10:56:56Z source 56354d960f6da37d0de1d52f3cc5254b24298423
+10:56:59Z copied sources to /home/david/llama-opt/src/fa-gqa
+patched /home/david/llama-opt/src/fa-gqa/ggml/src/ggml-cpu/ops.cpp
+10:56:59Z configure
+10:57:11Z build
+11:31:55Z correctness: test-backend-ops FLASH_ATTN_EXT
+12:01:56Z test-backend-ops passed
+  Backend CPU: [1;32mOK[0m
+1/1 backends passed
+[1;32mOK[0m
+12:01:56Z done

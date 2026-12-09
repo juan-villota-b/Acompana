@@ -1,0 +1,263 @@
+{
+  "created_at": "2026-12-08T23:27:26Z",
+  "deliverables": {
+    "onnx": "billetes_detector.onnx",
+    "weights": "best.pt",
+    "metrics": "metrics.json",
+    "subset_recall": "subset_recall.json",
+    "comparison": "comparison.json"
+  },
+  "files": [
+    {
+      "name": "README.md",
+      "bytes": 1503,
+      "sha256": "a8d6850382268b5736d6444eb0255cd16039e8b8bd37c59d1fbe2758fedd5681"
+    },
+    {
+      "name": "args.yaml",
+      "bytes": 1718,
+      "sha256": "7097164c112d5f950f0ad296c566515982bef9e7e978ccdc666b54ea37196377"
+    },
+    {
+      "name": "best.pt",
+      "bytes": 5454725,
+      "sha256": "b9fd0d785c34cc21cf3ad69dffd15e2cbeb72e6057414103a21b8442607a6a3e"
+    },
+    {
+      "name": "billetes_detector.onnx",
+      "bytes": 9863571,
+      "sha256": "e83eacbe8839665448f1f888c54437545ab7706c3ccee1f729c00d34197e037f"
+    },
+    {
+      "name": "comparison.json",
+      "bytes": 12563,
+      "sha256": "a86e65c649375b2f176a6b89514d3fa8193b790f155b8cbe751cff22365a32d3"
+    },
+    {
+      "name": "confusion_matrix.png",
+      "bytes": 95107,
+      "sha256": "d230986a784584798bf5d525440c496b674ae78285a517388804e5f30cca0150"
+    },
+    {
+      "name": "confusion_matrix_normalized.png",
+      "bytes": 91712,
+      "sha256": "96858070b0cdb54c1adf4018ebd147b1cce550582152b8c6e3f32b669bd9c865"
+    },
+    {
+      "name": "eval_tables.md",
+      "bytes": 4676,
+      "sha256": "48af283e3d2c877b5a1deae5abded90b2851ae9f55bcd43d9d537b7c6722b0cc"
+    },
+    {
+      "name": "labels.jpg",
+      "bytes": 203082,
+      "sha256": "bcf175019f229c0096f083d8247d8c9825118fdb7240af68c47af4c1774d6fd1"
+    },
+    {
+      "name": "metrics.json",
+      "bytes": 2650,
+      "sha256": "4dadd41aef036d85dbe5a9eb4926cc9d590f9462e383a845c83fbadc72aecf96"
+    },
+    {
+      "name": "old_7class_test.json",
+      "bytes": 10086,
+      "sha256": "33cadbd07d785d4fff57dc234a0e744a4847d1fb7ee85e78307e4b3415d022e4"
+    },
+    {
+      "name": "old_7class_ultralytics_test.json",
+      "bytes": 978,
+      "sha256": "c0a494d30e4c40c9f437ab361817b344023044c33fcbcb15943b5d60888354f2"
+    },
+    {
+      "name": "onnx_check.json",
+      "bytes": 3985,
+      "sha256": "1c3719f9f1478e3597923d40dd3bb2b8048d00fc63a7ff6f13f3d100a3a482ac"
+    },
+    {
+      "name": "onnx_local_check.json",
+      "bytes": 2808,
+      "sha256": "d9a96c12ffd60291b8ca4c4d6c59b1144515815ec2685691db12a6a76819ff6d"
+    },
+    {
+      "name": "predictions/20000.jpg",
+      "bytes": 51006,
+      "sha256": "e28421c5f9d5377c4d0df57d35d438ece25f2f9b88206396d00d764d2b8ba71a"
+    },
+    {
+      "name": "predictions/dos-billetes.jpg",
+      "bytes": 77155,
+      "sha256": "876be5dfa966a92c1e5f5b7ec69e226d70abf449b10115defafe030f7dbc7dea"
+    },
+    {
+      "name": "prep_stats.json",
+      "bytes": 2867,
+      "sha256": "979afa8734b925b16dd939ba19d3c13405b401e45a41cbf532a9e08ce9fb6b31"
+    },
+    {
+      "name": "results.csv",
+      "bytes": 8953,
+      "sha256": "f8b90e0e299fb78151d0d944ac53473f884cef6919ac6a17367ab3b67d03704c"
+    },
+    {
+      "name": "results.png",
+      "bytes": 294109,
+      "sha256": "7098594c26dc5baa4c29d5908ca9e344cabd48eb9cf823e6cd5194d3ed64aeb1"
+    },
+    {
+      "name": "rotation_check.jpg",
+      "bytes": 429358,
+      "sha256": "b56b4b2a9c219b84346dd86e5f38383d3b6dfbf53c20747de4ecf66ab046de41"
+    },
+    {
+      "name": "rotation_self_test.json",
+      "bytes": 1433,
+      "sha256": "c59884eb17cd29da3cf58b3a2078552db72d92f0e75075132f1475d9b3db4f87"
+    },
+    {
+      "name": "subset_recall.json",
+      "bytes": 77075,
+      "sha256": "1f69f157f43f2c683d708403fc0a0a1a5295b464ed78720f47afa6a205c4006e"
+    },
+    {
+      "name": "test_BoxF1_curve.png",
+      "bytes": 87598,
+      "sha256": "df25aef816e1eae599a79013b5701fb10cc5a91a3d89b26f49772baf00772cf8"
+    },
+    {
+      "name": "test_BoxPR_curve.png",
+      "bytes": 73624,
+      "sha256": "c6f45bd199f60639110b8b525fa75215ee4d4222fbdc378f5f7fb1b62f2c44a9"
+    },
+    {
+      "name": "test_BoxP_curve.png",
+      "bytes": 75450,
+      "sha256": "491731233b2acd8fcc36c311ddf424a75fccff074ab3727d4a2f66112ed0476b"
+    },
+    {
+      "name": "test_BoxR_curve.png",
+      "bytes": 93217,
+      "sha256": "7ab73051d4da2d512999bd25a5e52ceccb2b57b501bfb6721a9ee2a0acc0fba6"
+    },
+    {
+      "name": "test_confusion_matrix.png",
+      "bytes": 94802,
+      "sha256": "768c466f9fd8896f20debdf789ea21f53c3a2ff787f7930ca43528dff32acc3f"
+    },
+    {
+      "name": "test_confusion_matrix_normalized.png",
+      "bytes": 91711,
+      "sha256": "baaa6c73d2a03fe95049fc7d0fcbdb041ac5e59822ff3222c3b2773f0449663c"
+    },
+    {
+      "name": "test_rot090_BoxF1_curve.png",
+      "bytes": 88075,
+      "sha256": "f2d8b59c65063624a4c087b752312346ae811c60b2a5578d73d8580c13e59dbe"
+    },
+    {
+      "name": "test_rot090_BoxPR_curve.png",
+      "bytes": 73653,
+      "sha256": "ae3b5474fbf91863fc114e5dc810a389bdb338c125016dfdb47fba62f257da5d"
+    },
+    {
+      "name": "test_rot090_BoxP_curve.png",
+      "bytes": 75718,
+      "sha256": "ce11ecf679fcca9259737f900fb301d5f709509dc45fd6a52bdd0a4a065da55f"
+    },
+    {
+      "name": "test_rot090_BoxR_curve.png",
+      "bytes": 93592,
+      "sha256": "f69ae2e98d2c9448b5b919cc4fc5c5bfaced0a8d59ed010a5efd03fec950140a"
+    },
+    {
+      "name": "test_rot090_confusion_matrix.png",
+      "bytes": 93936,
+      "sha256": "476c952e17bf8a23e82df79e9107c0f3660fd49a08aaf0d1b3ea1745af933e03"
+    },
+    {
+      "name": "test_rot090_confusion_matrix_normalized.png",
+      "bytes": 91711,
+      "sha256": "baaa6c73d2a03fe95049fc7d0fcbdb041ac5e59822ff3222c3b2773f0449663c"
+    },
+    {
+      "name": "test_rot270_BoxF1_curve.png",
+      "bytes": 88358,
+      "sha256": "8ee242ae8070090796426feec048a3622c7c3d4a6418e1f7e81fcdc72c998962"
+    },
+    {
+      "name": "test_rot270_BoxPR_curve.png",
+      "bytes": 73650,
+      "sha256": "7f5a19dc242a5fa800c26b2da85dd5e64cb0a9fe444a35acbceba3483b347783"
+    },
+    {
+      "name": "test_rot270_BoxP_curve.png",
+      "bytes": 75251,
+      "sha256": "48636462324732c706d925d90d7c29ab038ec08e7cd09a807d1cbf202db29dff"
+    },
+    {
+      "name": "test_rot270_BoxR_curve.png",
+      "bytes": 93386,
+      "sha256": "e1b0c594a8bd5ee024694ccd98dd2fa1d19e79a9081c299dd7630a537585ea4d"
+    },
+    {
+      "name": "test_rot270_confusion_matrix.png",
+      "bytes": 93960,
+      "sha256": "d597d8fcf30d59a47df47a297bcafc055879424e56bb055d5c4cdb45a0a87743"
+    },
+    {
+      "name": "test_rot270_confusion_matrix_normalized.png",
+      "bytes": 91712,
+      "sha256": "96858070b0cdb54c1adf4018ebd147b1cce550582152b8c6e3f32b669bd9c865"
+    },
+    {
+      "name": "train_batch0.jpg",
+      "bytes": 495291,
+      "sha256": "d00be401020e068647e7e2681c298e0901554902705b21c702a0fbf82e1fcac1"
+    },
+    {
+      "name": "train_meta.json",
+      "bytes": 4883,
+      "sha256": "1ac00dcc5638023a349fffea4045fcd13c3a6a115364051b9a4c2212d8e0fbf1"
+    },
+    {
+      "name": "val_BoxF1_curve.png",
+      "bytes": 90160,
+      "sha256": "9bbf15c06d2c7d4ed53258887a594cd4c21973d361cd5850fa8304536e1e0570"
+    },
+    {
+      "name": "val_BoxPR_curve.png",
+      "bytes": 74024,
+      "sha256": "b82af9e750f5e94510146d3b7a9d58cafb35b854a47d7841cef5e232701c6337"
+    },
+    {
+      "name": "val_BoxP_curve.png",
+      "bytes": 74755,
+      "sha256": "89fbdfbed14eab722c5fa376e0d786cf09e54183fde2dd6a2f4295b310dc05a5"
+    },
+    {
+      "name": "val_BoxR_curve.png",
+      "bytes": 94333,
+      "sha256": "0248f21e8726e649c133fd9c5042c45c068bc20921fcd1ccb9a78060d70b64a1"
+    },
+    {
+      "name": "val_batch0_labels.jpg",
+      "bytes": 339202,
+      "sha256": "87f9771ce7760306a2734b8df65f8af4947d6a73cbf549010b83f06fffe05687"
+    },
+    {
+      "name": "val_batch0_pred.jpg",
+      "bytes": 351741,
+      "sha256": "4bf7884b08a5db0fad34333830a1e853f22a0be8e72d61c11f10fb8cf85c74e4"
+    },
+    {
+      "name": "val_confusion_matrix.png",
+      "bytes": 94747,
+      "sha256": "e663be3a0ee2e7043b0ec87b600aa86fbfd959bbc2183950227c0341153b8b34"
+    },
+    {
+      "name": "val_confusion_matrix_normalized.png",
+      "bytes": 91711,
+      "sha256": "baaa6c73d2a03fe95049fc7d0fcbdb041ac5e59822ff3222c3b2773f0449663c"
+    }
+  ],
+  "total_bytes": 19951371
+}

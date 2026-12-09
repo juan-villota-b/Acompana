@@ -1,0 +1,6 @@
+q	1.2b-f16	ok	0/0	2026-12-07T13:16:10Z	2026-12-07T13:33:54Z		qa_rc=0 longctx_rc=0
+q	1.2b-q4kv	ok	0/0	2026-12-07T13:33:54Z	2026-12-07T14:11:07Z		qa_rc=0 longctx_rc=0
+q	1.2b-fagqa	skipped		2026-12-07T14:11:08Z	2026-12-07T14:11:08Z		server missing: /home/david/llama-opt/builds/fa-gqa/bin
+q	1.2b-qad-q4kv	skipped		2026-12-07T14:11:08Z	2026-12-07T14:11:08Z		server missing: /home/david/llama-opt/builds/fa-gqa/bin
+q	350m-f16	ok	0/0	2026-12-07T14:11:08Z	2026-12-07T14:18:46Z		qa_rc=0 longctx_rc=0
+q	350m-q4kv	skipped		2026-12-07T14:18:46Z	2026-12-07T14:18:46Z		gate:stop_requested

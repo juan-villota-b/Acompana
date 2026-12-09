@@ -1,0 +1,16 @@
+p2	1.2b:ctl:d0:for-t6s	ok	0	2026-12-07T08:13:56Z	2026-12-07T08:14:48Z	raw/1.2b-ctl_d0_for-t6s.jsonl	validated:records=1 n_ctx=128
+p2	1.2b:t6s:d0	ok	0	2026-12-07T08:14:48Z	2026-12-07T08:15:56Z	raw/1.2b-t6s_d0.jsonl	validated:records=1 n_ctx=128
+p2	1.2b:ctl:d0:for-t8	ok	0	2026-12-07T08:15:56Z	2026-12-07T08:17:03Z	raw/1.2b-ctl_d0_for-t8.jsonl	validated:records=1 n_ctx=128
+p2	1.2b:t8:d0	ok	0	2026-12-07T08:17:03Z	2026-12-07T08:18:11Z	raw/1.2b-t8_d0.jsonl	validated:records=1 n_ctx=128
+p2	1.2b:ctl:d0:for-fa0	ok	0	2026-12-07T08:18:11Z	2026-12-07T08:19:18Z	raw/1.2b-ctl_d0_for-fa0.jsonl	validated:records=1 n_ctx=128
+p2	1.2b:fa0:d0	ok	0	2026-12-07T08:19:18Z	2026-12-07T08:20:31Z	raw/1.2b-fa0_d0.jsonl	validated:records=1 n_ctx=128
+p2	1.2b:ctl:d0:for-kvq8	ok	0	2026-12-07T08:20:31Z	2026-12-07T08:21:39Z	raw/1.2b-ctl_d0_for-kvq8.jsonl	validated:records=1 n_ctx=128
+p2	1.2b:kvq8:d0	ok	0	2026-12-07T08:21:39Z	2026-12-07T08:23:01Z	raw/1.2b-kvq8_d0.jsonl	validated:records=1 n_ctx=128
+p2	1.2b:ctl:d0:for-kvq4	ok	0	2026-12-07T08:23:01Z	2026-12-07T08:24:24Z	raw/1.2b-ctl_d0_for-kvq4.jsonl	validated:records=1 n_ctx=128
+p2	1.2b:kvq4:d0	ok	0	2026-12-07T08:24:24Z	2026-12-07T08:25:46Z	raw/1.2b-kvq4_d0.jsonl	validated:records=1 n_ctx=128
+p2	1.2b:ctl:d0:for-noomp	ok	0	2026-12-07T08:25:46Z	2026-12-07T08:27:09Z	raw/1.2b-ctl_d0_for-noomp.jsonl	validated:records=1 n_ctx=128
+p2	1.2b:noomp:d0	ok	0	2026-12-07T08:27:09Z	2026-12-07T08:28:31Z	raw/1.2b-noomp_d0.jsonl	validated:records=1 n_ctx=128
+p2	1.2b:ctl:d8064:for-t6s	ok	0	2026-12-07T08:28:32Z	2026-12-07T08:35:36Z	raw/1.2b-ctl_d8064_for-t6s.jsonl	validated:records=1 n_ctx=8192
+p2	1.2b:t6s:d8064	ok	0	2026-12-07T08:35:36Z	2026-12-07T08:42:55Z	raw/1.2b-t6s_d8064.jsonl	validated:records=1 n_ctx=8192
+p2	1.2b:ctl:d8064:for-t8	ok	0	2026-12-07T08:42:55Z	2026-12-07T08:50:14Z	raw/1.2b-ctl_d8064_for-t8.jsonl	validated:records=1 n_ctx=8192
+p2	1.2b:t8:d8064	aborted	15	2026-12-07T08:50:14Z	2026-12-07T08:52:18Z	raw/1.2b-t8_d8064.jsonl	emergency=thermal_emergency

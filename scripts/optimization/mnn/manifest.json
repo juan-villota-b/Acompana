@@ -1,0 +1,303 @@
+{
+  "schema": "orange-pi/mnn-ab-manifest/v2",
+  "revision": "safety-redesign-2026-12-06",
+  "generated_utc": "2026-12-06",
+  "status": "prepared-not-executed",
+  "validation_owner": "main orchestrator",
+  "scope": {
+    "goal": "A/B the official MNN HQQ4 build of LFM2.5-1.2B-Instruct against llama.cpp QAD/Q4_0 on the Orange Pi 4A, with a data-driven 4/6/8-thread screen and an exact-8K primary workload.",
+    "target_board": {
+      "host": "orange-server (Orange Pi 4A, Allwinner A523)",
+      "cpu": "8 x Cortex-A55",
+      "ram_gib": 3.76,
+      "os": "Debian 12",
+      "gcc": "12.2.0",
+      "cmake": "3.25.1",
+      "free_disk_gib": 15
+    },
+    "non_goals": [
+      "No remote work from the preparation lane.",
+      "No CPU governor changes, no sudo, no service changes, no reboot, no CPU offline, no overclock.",
+      "No edits to ~/llama.cpp/build or to any running inference server.",
+      "No process kills and no automatic retries."
+    ]
+  },
+  "execution_model": {
+    "container_requirement": "build_mnn.sh, run_bench_mnn.sh and run_baseline_llamacpp.sh require LLAMA_OPT_CONTAINER to be non-empty and to appear verbatim in /proc/self/cgroup. They fail closed with exit 20 otherwise.",
+    "why": "The orchestrator runs every heavy step inside a MemoryMax-contained transient systemd service. The cgroup check proves containment instead of trusting an environment variable.",
+    "recommended_launcher": "systemd-run --wait --pipe --unit=<tag> --uid=david --gid=david --property=MemoryMax=<budget> --setenv=LLAMA_OPT_CONTAINER=<tag> --working-directory=<workspace> <script>",
+    "launcher_notes": [
+      "Use a transient service (default systemd-run), not --scope: a scope may not create a per-run cgroup path containing the tag.",
+      "The same tag must be used for LLAMA_OPT_CONTAINER and the unit name.",
+      "Suggested budgets: build 2600M, 2K screen 1400M, 8K confirm 2000M. The orchestrator owns the final values.",
+      "Scripts must not be run directly over SSH; the guard refuses.",
+      "Use --wait --pipe so the script's exit status is propagated to the orchestrator.",
+      "Use a unique unit tag per attempt; systemd refuses a duplicate unit name."
+    ],
+    "governor_policy": "Record-only. The unattended run keeps the board's existing ondemand governor. No script sets, restores, or retries it.",
+    "retry_policy": "None. A failure is inspected; the runner is not restarted automatically."
+  },
+  "workspace": {
+    "root": "~/llama-opt/mnn",
+    "layout": {
+      "src/MNN": "shallow checkout at the pinned commit",
+      "build": "CMake build directory (llm_demo, llm_bench, shared libs)",
+      "models/LFM2.5-1.2B-Instruct-MNN": "downloaded and hash-verified model directory",
+      "configs": "2K screen, 8K, and quality configs",
+      "prompts": "quality prompt set generated from scripts/qa_bench.py",
+      "work": "cwd for benchmark runs; may hold llm_bench tmp/ weight cache",
+      "results/<RUN_ID>": "campaign: mnn/ and llamacpp/ by phase, plus selection.json",
+      "logs": "build and download logs"
+    },
+    "isolation": "Separate from ~/llama.cpp; that build tree is never modified."
+  },
+  "pins": {
+    "mnn": {
+      "repo": "https://github.com/alibaba/MNN.git",
+      "pull_request": 5155,
+      "pull_request_state": "closed/merged",
+      "pull_request_title": "[LLM:Bugfix] Fix chat template content and special-token parity",
+      "pr_head_ref": "refs/pull/5155/head",
+      "commit": "4756b19d51ddeaf0a73bbc9f230dea6d930f442e",
+      "commit_subject": "[LLM:Bugfix] Fix chat template rendering and special token encoding",
+      "commit_date": "2026-11-17T11:51:15Z",
+      "why": "The taobao-mnn model card requires this commit for Jinja template rendering and special-token parity with the HF reference."
+    },
+    "model": {
+      "repo": "taobao-mnn/LFM2.5-1.2B-Instruct-MNN",
+      "url": "https://huggingface.co/taobao-mnn/LFM2.5-1.2B-Instruct-MNN",
+      "revision": "b3b3d1db689724e62b68a79f4d03d5c389f915da",
+      "revision_kind": "content-pinned Hugging Face revision, not 'main'",
+      "base_model": "LiquidAI/LFM2.5-1.2B-Instruct",
+      "quantization": "HQQ 4-bit, group 64, FP16 scales, tied embedding/output head",
+      "license": "LFM Open License v1.0 (see LICENSE in the model repo; commercial terms in section 5)",
+      "gated": false,
+      "files": [
+        {
+          "name": "config.json",
+          "bytes": 244,
+          "sha256": "1a2f8ee07cdc8173da2fa2761761ba58eddfbd2b6968b074909e45c31f7c05f0"
+        },
+        {
+          "name": "llm_config.json",
+          "bytes": 6284,
+          "sha256": "fb0756c225b661083558dd32bad082f6bbc3d681d32304aab08f624a8e6b6584"
+        },
+        {
+          "name": "llm.mnn",
+          "bytes": 943296,
+          "sha256": "8e16e8ebcf2b28a4962bfa03e994ca9f9a50a503ffbf995748088ebca0b877cf"
+        },
+        {
+          "name": "llm.mnn.json",
+          "bytes": 2325554,
+          "sha256": "876cf8a1e97a6ed7ab58cdd1b4aff413d430b88ced8bd4e30097116a714bccd1"
+        },
+        {
+          "name": "llm.mnn.weight",
+          "bytes": 658786306,
+          "sha256": "f8060898d060ef58d0b54915544998e903b71f4d560656cf74b1fa78e3b0cc84"
+        },
+        {
+          "name": "tokenizer.mtok",
+          "bytes": 1670766,
+          "sha256": "704fd135a9511a2296e981ce21255e0d5380efa0a4a082a8a4e594f139cc498f"
+        }
+      ],
+      "total_bytes": 663732450,
+      "total_mib": 632.99,
+      "download_url_template": "https://huggingface.co/taobao-mnn/LFM2.5-1.2B-Instruct-MNN/resolve/b3b3d1db689724e62b68a79f4d03d5c389f915da/{file}",
+      "redistribution_note": "The aggregate is over 100 MiB; it is deferred to the remote runner."
+    }
+  },
+  "model_facts": {
+    "architecture": "Lfm2ForCausalLM (hybrid conv + full attention)",
+    "layers": 16,
+    "layer_types": "10 conv, 6 full_attention",
+    "hidden_size": 2048,
+    "heads": 32,
+    "kv_heads": 8,
+    "head_dim": 64,
+    "max_position_embeddings": 128000,
+    "mnn_default_runtime": "CPU, 4 threads, precision low, memory low",
+    "kv_bytes_per_token": 12288,
+    "kv_mib_at_8192_tokens": 96.0,
+    "kv_mib_at_8320_tokens": 97.5
+  },
+  "build": {
+    "script": "scripts/optimization/mnn/build_mnn.sh",
+    "targets": [
+      "llm_demo",
+      "llm_bench"
+    ],
+    "jobs_default": 1,
+    "jobs_policy": "JOBS=1 by default. JOBS=2 is allowed only as a deliberate orchestrator override for a later rebuild, only when build/.jobs1-ok exists from a successful -j1 build. It is not a recovery path for a failed -j1. Values above 2 are refused.",
+    "retry_policy": "No automatic downgrade, no automatic retry. OOM or compile failure means inspect the log.",
+    "flags": [
+      "-DCMAKE_BUILD_TYPE=Release",
+      "-DMNN_BUILD_LLM=ON",
+      "-DMNN_LOW_MEMORY=ON",
+      "-DMNN_SUPPORT_TRANSFORMER_FUSE=ON"
+    ],
+    "flag_source": "exact command from the official model card; MNN_BUILD_SHARED_LIBS and MNN_ARM82 keep their defaults (ON)",
+    "prerequisites": "git, cmake, gcc/g++, python3, sha256sum, systemctl; no apt install in this lane",
+    "expected_duration_min": "60-150 on 8 x A55 at -j1; roughly half at -j2 after a successful -j1 build",
+    "disk_estimate_gib": 4.0,
+    "runtime_note": "Shared libraries are built by default; run binaries from the build dir or set LD_LIBRARY_PATH to it.",
+    "exit_codes": {
+      "0": "built and verified",
+      "2": "preflight or JOBS policy failed",
+      "3": "source pin mismatch",
+      "4": "schema generation failed",
+      "5": "cmake configure failed",
+      "6": "cmake build failed",
+      "7": "binary verification failed",
+      "20": "container guard failed",
+      "21": "external inference/build activity detected",
+      "22": "thermal abort",
+      "23": "disk/inode abort",
+      "24": "protected service not active"
+    }
+  },
+  "benchmark": {
+    "runner_mnn": "scripts/optimization/mnn/run_bench_mnn.sh",
+    "runner_llamacpp": "scripts/optimization/mnn/run_baseline_llamacpp.sh",
+    "selector": "scripts/optimization/mnn/select_threads.py",
+    "comparator": "scripts/optimization/mnn/compare_results.py",
+    "phases": [
+      "screen",
+      "confirm"
+    ],
+    "screen": {
+      "threads": [
+        4,
+        6,
+        8
+      ],
+      "workload": "pp2048 + tg128",
+      "n_ctx": 2176,
+      "samples": "1 measured rep per thread after warmup",
+      "purpose": "choose the confirmation thread count with data instead of assuming 8"
+    },
+    "selection_rule": "selected_thread = argmax(decode_tps) across the 4/6/8 screen; ties -> lower thread count. Best-prefill thread is recorded but decode decides because decode is the binding metric.",
+    "primary": {
+      "name": "exact-8K",
+      "pp": 7680,
+      "tg": 512,
+      "n_ctx": 8192,
+      "samples": "1 measured rep after warmup",
+      "note": "This is the primary 8K result."
+    },
+    "comparison": {
+      "name": "n_ctx-8320",
+      "pp": 8192,
+      "tg": 128,
+      "n_ctx": 8320,
+      "samples": "1 measured rep after warmup",
+      "note": "Secondary. It is not the primary exact-8K workload and must not be quoted as such."
+    },
+    "threads": "selected per runtime/model by select_threads.py; MNN and llama.cpp may legitimately land on different counts, and the full 4/6/8 tables are published",
+    "sampling": "greedy, EOS ignored for fixed-length workloads",
+    "mnn_flags": {
+      "precision": "low (-c 2)",
+      "memory": "low (default)",
+      "mmap": "on (-mmp 1)",
+      "flash_attention": "on (-fa 1)",
+      "kv_quant": "off (-qa 0)",
+      "max_all_tokens": {
+        "screen_2176": 2304,
+        "primary_8192": 8448,
+        "comparison_8320": 8448
+      }
+    },
+    "llamacpp_flags": {
+      "flash_attention": "-fa on (mandatory; abort if the binary lacks on/off/auto syntax)",
+      "prefill": "-p pp -n 0",
+      "decode_at_depth": "-p 0 -n tg -d pp"
+    },
+    "metrics": [
+      "prefill tok/s",
+      "decode tok/s",
+      "TTFT s",
+      "peak RSS MiB",
+      "wall s",
+      "cold start s"
+    ],
+    "ttft_definition": "prompt_tokens / prefill_tps; bench-level, excludes HTTP and first-token sampling",
+    "resource_gates_mib": {
+      "screen": 900,
+      "primary": 1400,
+      "comparison": 1400
+    },
+    "expected_duration_min": {
+      "screen_both_runtimes": "6-12",
+      "confirm_both_runtimes": "40-70",
+      "quality_pass": "5-10"
+    }
+  },
+  "quality": {
+    "prompt_source": "scripts/qa_bench.py TESTS, 9 of 10 cases",
+    "excluded": "tools_get_time (llm_demo has no tools parameter)",
+    "generator": "scripts/optimization/mnn/gen_quality_prompts.py",
+    "config": "scripts/optimization/mnn/configs/lfm25-1.2b-quality.json",
+    "system_prompt_parity": "same DEFAULT_SYSTEM string as qa_bench.py",
+    "decoding": "greedy, cap 300 new tokens, one process per prompt, selected thread count",
+    "scoring": "manual read of raw stdout; no automated parity score",
+    "known_gap": "tool calling is not measured by this runtime"
+  },
+  "safety": {
+    "governor": "record-only; never modified",
+    "protected_units": [
+      "ssh.service",
+      "sshd.service",
+      "tailscaled.service",
+      "NetworkManager.service",
+      "caddy.service",
+      "orangepi-status.service"
+    ],
+    "protected_service_policy": "A unit that is installed must be active; units that are not installed are recorded and skipped. Failure exits 24.",
+    "external_activity_patterns": [
+      "llama-server",
+      "llama-cli",
+      "llama-bench",
+      "llm_bench",
+      "llm_demo",
+      "cmake --build",
+      "cc1plus",
+      "ninja"
+    ],
+    "thermal_abort_mc": 80000,
+    "thermal_policy": "Fail closed at >= 80 C or when no readable thermal zone exists. No wait-and-retry, no hot restart.",
+    "disk": {
+      "build_min_mib": 6144,
+      "run_min_mib": 1024,
+      "run_min_inodes": 10000,
+      "build_min_inodes": 20000
+    },
+    "forbidden": [
+      "process-name kills",
+      "sudo or governor changes",
+      "automatic retries after OOM or failure",
+      "recursive cleanup during the unattended run"
+    ],
+    "cleanup_policy": "No deletion commands are part of the runbook. Optional cache cleanup is manual, explicit, path-verified, and outside the unattended run."
+  },
+  "unexecuted": [
+    "No clone, build, download or benchmark was run locally or remotely.",
+    "Only official source URLs, the pinned commit, the PR state and the benchmark CLI surface were verified read-only.",
+    "Every command in RUNBOOK.md still needs the orchestrator to launch it inside the contained service."
+  ],
+  "local_validation": {
+    "utc": "2026-12-06",
+    "scope": "local static only; no remote commands",
+    "checks": [
+      "bash -n",
+      "py_compile",
+      "JSON parse",
+      "gen_quality_prompts --check",
+      "select_threads fixture",
+      "compare_results fixture",
+      "container guard exit 20"
+    ]
+  }
+}

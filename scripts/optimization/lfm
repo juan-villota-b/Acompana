@@ -1,0 +1,88 @@
+#!/usr/bin/env bash
+# lfm - control for the background LFM2.5 server (systemd user unit lfm25).
+#
+#   lfm start [1.2b|350m] [--api|--ui] [--ctx N] [--port N]
+#   lfm restart [...]       same options; always reloads the configuration
+#   lfm stop                stop it (process exits, RAM and port freed)
+#   lfm status              unit state, /health, effective settings
+#   lfm logs [N]            last N journal lines (default 40)
+#   lfm config              show the persisted settings
+#
+# Unspecified settings are preserved from ~/.config/lfm25/env, so
+# `lfm start 350m --api` keeps the current context and port and only flips the
+# model and the UI mode. Any change is applied with a restart, because starting
+# an already-active unit would otherwise be a silent no-op.
+set -Eeuo pipefail
+
+# Over a bare SSH session the user manager bus is not preset; point at it.
+export XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}
+export DBUS_SESSION_BUS_ADDRESS=${DBUS_SESSION_BUS_ADDRESS:-unix:path=$XDG_RUNTIME_DIR/bus}
+
+UNIT=lfm25.service
+CONF=$HOME/.config/lfm25/env
+
+cur() { sed -n "s/^$1=//p" "$CONF" 2>/dev/null | tail -1; }
+
+MODEL=$(cur LFM_MODEL); MODEL=${MODEL:-1.2b}
+CTX=$(cur LFM_CTX);     CTX=${CTX:-8192}
+PORT=$(cur LFM_PORT);   PORT=${PORT:-8080}
+MODE=$(cur LFM_MODE);   MODE=${MODE:-ui}
+
+write_conf() {
+    mkdir -p "$(dirname "$CONF")"
+    cat >"$CONF" <<EOF
+# LFM2.5 server settings (read by lfm25.service)
+LFM_MODEL=$MODEL
+LFM_CTX=$CTX
+LFM_PORT=$PORT
+LFM_MODE=$MODE
+EOF
+}
+
+usage() { sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
+
+cmd=${1:-status}; shift || true
+changed=0
+while (( $# )); do
+    case $1 in
+        1.2b|350m)      MODEL=$1; changed=1 ;;
+        --api)          MODE=api; changed=1 ;;
+        --ui)           MODE=ui; changed=1 ;;
+        --ctx)          CTX=${2:?--ctx needs a value}; changed=1; shift ;;
+        --port)         PORT=${2:?--port needs a value}; changed=1; shift ;;
+        *)              echo "unknown argument: $1" >&2; usage ;;
+    esac
+    shift
+done
+
+case $cmd in
+    start|restart)
+        (( changed )) && write_conf
+        systemctl --user restart "$UNIT"
+        for _ in $(seq 1 20); do
+            systemctl --user is-active --quiet "$UNIT" && break
+            sleep 0.5
+        done
+        printf 'unit:   %s\n' "$(systemctl --user is-active "$UNIT")"
+        printf 'config: %s %s ctx=%s port=%s\n' "$MODEL" "$MODE" "$CTX" "$PORT"
+        ;;
+    stop)
+        systemctl --user stop "$UNIT"
+        printf 'unit:   %s\n' "$(systemctl --user is-active "$UNIT" 2>/dev/null || echo inactive)"
+        ;;
+    status)
+        printf 'unit:   %s\n' "$(systemctl --user is-active "$UNIT" 2>/dev/null || true)"
+        printf 'health: %s\n' "$(curl -s --max-time 3 "http://127.0.0.1:${PORT}/health" 2>/dev/null || echo 'no response')"
+        printf 'config: %s %s ctx=%s port=%s\n' "$MODEL" "$MODE" "$CTX" "$PORT"
+        printf 'since:  %s\n' "$(systemctl --user show "$UNIT" -p ActiveEnterTimestamp --value 2>/dev/null)"
+        ;;
+    logs)
+        journalctl --user -u "$UNIT" -n "${1:-40}" --no-pager
+        ;;
+    config)
+        cat "$CONF" 2>/dev/null || echo "no config yet (defaults: 1.2b, ctx 8192, port 8080, ui)"
+        ;;
+    *)
+        usage
+        ;;
+esac

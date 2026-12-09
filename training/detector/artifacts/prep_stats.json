@@ -1,0 +1,155 @@
+{
+  "classes": {
+    "0": "billete"
+  },
+  "data_yaml": "/kaggle/working/det_dataset/data.yaml",
+  "dataset_bytes": 2550129892,
+  "dataset_gib": 2.375,
+  "dataset_root": "/kaggle/working/det_dataset",
+  "limits": {
+    "test": null,
+    "train": null,
+    "val": null
+  },
+  "raw_root": "/kaggle/working/raw/billetes_det_v2",
+  "rotation_self_test": {
+    "pass": true,
+    "real": {
+      "angles": [
+        90,
+        180,
+        270
+      ],
+      "crop_pairs": 75,
+      "max_area_error": 0.0,
+      "max_crop_abs_diff": 0.0,
+      "mean_crop_abs_diff": 0.0,
+      "pass": true,
+      "qa_image": "/kaggle/working/qa/rotation_check.jpg",
+      "records": [],
+      "samples": 24,
+      "tolerance": 8.0
+    },
+    "synthetic": [
+      {
+        "actual_px": [
+          330,
+          40,
+          450,
+          230
+        ],
+        "angle": 90,
+        "input_shape": [
+          480,
+          640
+        ],
+        "max_deviation_px": 0,
+        "output_shape": [
+          640,
+          480
+        ],
+        "pass": true,
+        "predicted_px": [
+          330,
+          40,
+          450,
+          230
+        ]
+      },
+      {
+        "actual_px": [
+          393,
+          319,
+          583,
+          439
+        ],
+        "angle": 180,
+        "input_shape": [
+          480,
+          640
+        ],
+        "max_deviation_px": 0,
+        "output_shape": [
+          480,
+          640
+        ],
+        "pass": true,
+        "predicted_px": [
+          393,
+          319,
+          583,
+          439
+        ]
+      },
+      {
+        "actual_px": [
+          52,
+          376,
+          172,
+          566
+        ],
+        "angle": 270,
+        "input_shape": [
+          480,
+          640
+        ],
+        "max_deviation_px": 0,
+        "output_shape": [
+          640,
+          480
+        ],
+        "pass": true,
+        "predicted_px": [
+          52,
+          376,
+          172,
+          566
+        ]
+      }
+    ]
+  },
+  "rotations": [
+    90,
+    180,
+    270
+  ],
+  "seed": 42,
+  "splits": [
+    {
+      "angle_counts": {
+        "180": 3441,
+        "270": 3440,
+        "90": 3441
+      },
+      "elapsed_seconds": 102.0,
+      "images": 10322,
+      "instances": 10713,
+      "rotated_images": 10322,
+      "small_instances": 555,
+      "split": "train",
+      "vertical_instances": 5028
+    },
+    {
+      "angle_counts": {},
+      "elapsed_seconds": 0.7,
+      "images": 2265,
+      "instances": 2316,
+      "rotated_images": 0,
+      "small_instances": 82,
+      "split": "val",
+      "vertical_instances": 993
+    },
+    {
+      "angle_counts": {},
+      "elapsed_seconds": 0.7,
+      "images": 2376,
+      "instances": 2423,
+      "rotated_images": 0,
+      "small_instances": 90,
+      "split": "test",
+      "vertical_instances": 1112
+    }
+  ],
+  "total_images": 25285,
+  "total_instances": 15452
+}

@@ -1,0 +1,15 @@
+{
+  "model": "yolo26n-cls.pt",
+  "epochs_requested": 30,
+  "epochs_completed": 30,
+  "imgsz": 224,
+  "batch": 128,
+  "device": "0",
+  "duration_s": 8217.9,
+  "duration_min": 137.0,
+  "cls_pw": 0.5,
+  "best_pt": "/kaggle/working/artifacts/best.pt",
+  "best_pt_bytes": 3202301,
+  "save_dir": "/kaggle/working/runs/cls_yolo26n-cls_224_e30",
+  "stopped_by_time_guard": false
+}

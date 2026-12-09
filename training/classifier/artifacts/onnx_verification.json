@@ -1,0 +1,146 @@
+{
+  "image": "/home/juan-david/Documentos/Semestre_VIII/orange-pi/assets/samples/20000.jpg",
+  "image_sha256": "075ac41fae2c56a8ec2709e95bdfd5302192f065d71c41d8380f7fc43f5820d6",
+  "onnx": "/home/juan-david/Documentos/Semestre_VIII/orange-pi/training/classifier/artifacts/billetes_classifier.onnx",
+  "onnx_sha256": "e790366fdabf345ee23a33f6b32f63b8daf4fd35424d2cbf491537cdf35e5d6a",
+  "onnx_bytes": 6186716,
+  "detector": "/home/juan-david/Documentos/Semestre_VIII/orange-pi/models/vision/billetes_yolo26n.onnx",
+  "detector_result": {
+    "status": "single",
+    "class_id": 5,
+    "denomination": 20000,
+    "confidence": 0.96266,
+    "box_normalized": [
+      0.02558,
+      0.0,
+      1.0,
+      1.0
+    ]
+  },
+  "crop_padding": 0.15,
+  "crop_size": 256,
+  "input": {
+    "name": "images",
+    "shape": [
+      1,
+      3,
+      224,
+      224
+    ],
+    "type": "tensor(float)"
+  },
+  "output": {
+    "name": "output0",
+    "shape": [
+      1,
+      7
+    ],
+    "type": "tensor(float)"
+  },
+  "output_is_probability": true,
+  "class_names_metadata": "{0: '0_100000', 1: '1_5000', 2: '2_50000', 3: '3_10000', 4: '4_2000', 5: '5_20000', 6: '6_1000'}",
+  "class_order": [
+    {
+      "index": 0,
+      "denomination": "100.000"
+    },
+    {
+      "index": 1,
+      "denomination": "5.000"
+    },
+    {
+      "index": 2,
+      "denomination": "50.000"
+    },
+    {
+      "index": 3,
+      "denomination": "10.000"
+    },
+    {
+      "index": 4,
+      "denomination": "2.000"
+    },
+    {
+      "index": 5,
+      "denomination": "20.000"
+    },
+    {
+      "index": 6,
+      "denomination": "1.000"
+    }
+  ],
+  "expected_index": 5,
+  "expected_denomination": "20.000",
+  "prediction_ok": true,
+  "orientations": {
+    "real": {
+      "predicted_index": 5,
+      "predicted_denomination": "20.000",
+      "confidence": 1.0,
+      "top3": [
+        {
+          "index": 5,
+          "denomination": "20.000",
+          "probability": 1.0
+        },
+        {
+          "index": 2,
+          "denomination": "50.000",
+          "probability": 2.6073704306739387e-10
+        },
+        {
+          "index": 1,
+          "denomination": "5.000",
+          "probability": 2.2405499677802254e-10
+        }
+      ],
+      "probability_sum": 1.0
+    },
+    "rot90": {
+      "predicted_index": 5,
+      "predicted_denomination": "20.000",
+      "confidence": 1.0,
+      "top3": [
+        {
+          "index": 5,
+          "denomination": "20.000",
+          "probability": 1.0
+        },
+        {
+          "index": 1,
+          "denomination": "5.000",
+          "probability": 7.403856000509634e-11
+        },
+        {
+          "index": 2,
+          "denomination": "50.000",
+          "probability": 4.15927500774238e-11
+        }
+      ],
+      "probability_sum": 1.0
+    },
+    "rot270": {
+      "predicted_index": 5,
+      "predicted_denomination": "20.000",
+      "confidence": 1.0,
+      "top3": [
+        {
+          "index": 5,
+          "denomination": "20.000",
+          "probability": 1.0
+        },
+        {
+          "index": 3,
+          "denomination": "10.000",
+          "probability": 5.901928251672572e-13
+        },
+        {
+          "index": 1,
+          "denomination": "5.000",
+          "probability": 3.4995056440341454e-13
+        }
+      ],
+      "probability_sum": 1.0
+    }
+  }
+}

@@ -1,0 +1,17 @@
+[Unit]
+Description=Acompaña · quiosco Brave en 127.0.0.1
+After=graphical.target acompania.service
+Wants=acompania.service
+
+[Service]
+Type=simple
+User=acompania
+Group=acompania
+Environment=DISPLAY=:0
+Environment=XAUTHORITY=/home/acompania/.Xauthority
+ExecStart=/opt/acompania/deploy/kiosk.sh
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=graphical.target

@@ -1,0 +1,8 @@
+# Detector lane only (not the application runtime).
+# The Kaggle notebook installs the same pins in its first cell.
+ultralytics==8.4.220
+onnx==1.23.2
+onnxslim
+onnxruntime>=1.20
+opencv-python-headless
+numpy

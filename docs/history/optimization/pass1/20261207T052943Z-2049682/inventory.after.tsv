@@ -1,0 +1,15 @@
+captured	2026-12-07T06:28:17Z
+git_head	56354d960f6da37d0de1d52f3cc5254b24298423
+git_describe	56354d9
+git_dirty_entries	0
+git_status_sha256	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+bin_llama_bench	8c292478ebfc9cb57b3b416819b92137b94bf13216728be0900e6bc2d2e6800c
+bin_libllama	4d8defc16265b2991759925fdf6cb16484f8be7f3858d57417e2aa5a3e71855e
+bin_libggml_cpu	4e97fcd1f08c5930d1320b1dc81308169217eabb4bdc8b6d08dbbc17b3b73b1f
+model_big	2ea801949d760cdf1a2cc04a54262c22c3c0c54f0769d57760c9adeb0e59233f
+model_small	85e32858daafad55b7bcd6b97a1343ee0661188e8036f9862d14d6b563142f50
+model_big_path	/home/david/models/LFM2.5-1.2B-Instruct-Q4_0.gguf
+model_small_path	/home/david/models/LFM2.5-350M-Q4_0.gguf
+nproc	8
+llama_bench_version	version: 1.1.1-dev (build 1, commit 56354d9) built with GNU 12.2.0 for Linux aarch64 
+provenance	ok

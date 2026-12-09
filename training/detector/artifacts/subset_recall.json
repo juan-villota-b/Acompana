@@ -1,0 +1,2446 @@
+{
+  "thresholds": [
+    0.25,
+    0.5,
+    0.9
+  ],
+  "iou_threshold": 0.5,
+  "sets": {
+    "val": {
+      "subsets": {
+        "all": {
+          "n_gt": 2316,
+          "images_with_gt": 2265,
+          "tp_iou50_any_conf": 2302,
+          "fn_iou50_any_conf": 14,
+          "recall_iou50_any_conf": 0.993955,
+          "images_all_gt_detected_iou50_any_conf": 2251,
+          "images_any_gt_detected_iou50_any_conf": 2252,
+          "tp_conf_0.25": 2256,
+          "recall_conf_0.25": 0.974093,
+          "recall_ci95_conf_0.25": [
+            0.966796,
+            0.97982
+          ],
+          "images_all_gt_detected_conf_0.25": 2210,
+          "images_any_gt_detected_conf_0.25": 2215,
+          "tp_conf_0.50": 2252,
+          "recall_conf_0.50": 0.972366,
+          "recall_ci95_conf_0.50": [
+            0.964868,
+            0.9783
+          ],
+          "images_all_gt_detected_conf_0.50": 2206,
+          "images_any_gt_detected_conf_0.50": 2212,
+          "tp_conf_0.90": 2113,
+          "recall_conf_0.90": 0.912349,
+          "recall_ci95_conf_0.90": [
+            0.900138,
+            0.923194
+          ],
+          "images_all_gt_detected_conf_0.90": 2076,
+          "images_any_gt_detected_conf_0.90": 2083,
+          "recall_ci95": [
+            0.966796,
+            0.97982
+          ]
+        },
+        "vertical": {
+          "n_gt": 993,
+          "images_with_gt": 987,
+          "tp_iou50_any_conf": 984,
+          "fn_iou50_any_conf": 9,
+          "recall_iou50_any_conf": 0.990937,
+          "images_all_gt_detected_iou50_any_conf": 978,
+          "images_any_gt_detected_iou50_any_conf": 978,
+          "tp_conf_0.25": 966,
+          "recall_conf_0.25": 0.97281,
+          "recall_ci95_conf_0.25": [
+            0.960728,
+            0.981247
+          ],
+          "images_all_gt_detected_conf_0.25": 960,
+          "images_any_gt_detected_conf_0.25": 960,
+          "tp_conf_0.50": 963,
+          "recall_conf_0.50": 0.969789,
+          "recall_ci95_conf_0.50": [
+            0.957199,
+            0.978757
+          ],
+          "images_all_gt_detected_conf_0.50": 957,
+          "images_any_gt_detected_conf_0.50": 958,
+          "tp_conf_0.90": 891,
+          "recall_conf_0.90": 0.897281,
+          "recall_ci95_conf_0.90": [
+            0.876842,
+            0.914658
+          ],
+          "images_all_gt_detected_conf_0.90": 885,
+          "images_any_gt_detected_conf_0.90": 887,
+          "recall_ci95": [
+            0.960728,
+            0.981247
+          ]
+        },
+        "horizontal": {
+          "n_gt": 1323,
+          "images_with_gt": 1287,
+          "tp_iou50_any_conf": 1318,
+          "fn_iou50_any_conf": 5,
+          "recall_iou50_any_conf": 0.996221,
+          "images_all_gt_detected_iou50_any_conf": 1282,
+          "images_any_gt_detected_iou50_any_conf": 1282,
+          "tp_conf_0.25": 1290,
+          "recall_conf_0.25": 0.975057,
+          "recall_ci95_conf_0.25": [
+            0.965178,
+            0.982185
+          ],
+          "images_all_gt_detected_conf_0.25": 1258,
+          "images_any_gt_detected_conf_0.25": 1262,
+          "tp_conf_0.50": 1289,
+          "recall_conf_0.50": 0.974301,
+          "recall_ci95_conf_0.50": [
+            0.964303,
+            0.981552
+          ],
+          "images_all_gt_detected_conf_0.50": 1257,
+          "images_any_gt_detected_conf_0.50": 1261,
+          "tp_conf_0.90": 1222,
+          "recall_conf_0.90": 0.923658,
+          "recall_ci95_conf_0.90": [
+            0.908091,
+            0.936772
+          ],
+          "images_all_gt_detected_conf_0.90": 1197,
+          "images_any_gt_detected_conf_0.90": 1201,
+          "recall_ci95": [
+            0.965178,
+            0.982185
+          ]
+        },
+        "small": {
+          "n_gt": 82,
+          "images_with_gt": 57,
+          "tp_iou50_any_conf": 80,
+          "fn_iou50_any_conf": 2,
+          "recall_iou50_any_conf": 0.97561,
+          "images_all_gt_detected_iou50_any_conf": 55,
+          "images_any_gt_detected_iou50_any_conf": 55,
+          "tp_conf_0.25": 69,
+          "recall_conf_0.25": 0.841463,
+          "recall_ci95_conf_0.25": [
+            0.747421,
+            0.904944
+          ],
+          "images_all_gt_detected_conf_0.25": 49,
+          "images_any_gt_detected_conf_0.25": 53,
+          "tp_conf_0.50": 69,
+          "recall_conf_0.50": 0.841463,
+          "recall_ci95_conf_0.50": [
+            0.747421,
+            0.904944
+          ],
+          "images_all_gt_detected_conf_0.50": 49,
+          "images_any_gt_detected_conf_0.50": 53,
+          "tp_conf_0.90": 49,
+          "recall_conf_0.90": 0.597561,
+          "recall_ci95_conf_0.90": [
+            0.489365,
+            0.697026
+          ],
+          "images_all_gt_detected_conf_0.90": 36,
+          "images_any_gt_detected_conf_0.90": 40,
+          "recall_ci95": [
+            0.747421,
+            0.904944
+          ]
+        },
+        "medium": {
+          "n_gt": 370,
+          "images_with_gt": 349,
+          "tp_iou50_any_conf": 363,
+          "fn_iou50_any_conf": 7,
+          "recall_iou50_any_conf": 0.981081,
+          "images_all_gt_detected_iou50_any_conf": 342,
+          "images_any_gt_detected_iou50_any_conf": 342,
+          "tp_conf_0.25": 359,
+          "recall_conf_0.25": 0.97027,
+          "recall_ci95_conf_0.25": [
+            0.947556,
+            0.98332
+          ],
+          "images_all_gt_detected_conf_0.25": 338,
+          "images_any_gt_detected_conf_0.25": 338,
+          "tp_conf_0.50": 358,
+          "recall_conf_0.50": 0.967568,
+          "recall_ci95_conf_0.50": [
+            0.944174,
+            0.981352
+          ],
+          "images_all_gt_detected_conf_0.50": 337,
+          "images_any_gt_detected_conf_0.50": 338,
+          "tp_conf_0.90": 295,
+          "recall_conf_0.90": 0.797297,
+          "recall_ci95_conf_0.90": [
+            0.753376,
+            0.835108
+          ],
+          "images_all_gt_detected_conf_0.90": 276,
+          "images_any_gt_detected_conf_0.90": 277,
+          "recall_ci95": [
+            0.947556,
+            0.98332
+          ]
+        },
+        "large": {
+          "n_gt": 1864,
+          "images_with_gt": 1863,
+          "tp_iou50_any_conf": 1859,
+          "fn_iou50_any_conf": 5,
+          "recall_iou50_any_conf": 0.997318,
+          "images_all_gt_detected_iou50_any_conf": 1858,
+          "images_any_gt_detected_iou50_any_conf": 1859,
+          "tp_conf_0.25": 1828,
+          "recall_conf_0.25": 0.980687,
+          "recall_ci95_conf_0.25": [
+            0.973379,
+            0.986017
+          ],
+          "images_all_gt_detected_conf_0.25": 1827,
+          "images_any_gt_detected_conf_0.25": 1828,
+          "tp_conf_0.50": 1825,
+          "recall_conf_0.50": 0.979077,
+          "recall_ci95_conf_0.50": [
+            0.971527,
+            0.984657
+          ],
+          "images_all_gt_detected_conf_0.50": 1824,
+          "images_any_gt_detected_conf_0.50": 1825,
+          "tp_conf_0.90": 1769,
+          "recall_conf_0.90": 0.949034,
+          "recall_ci95_conf_0.90": [
+            0.938094,
+            0.958127
+          ],
+          "images_all_gt_detected_conf_0.90": 1768,
+          "images_any_gt_detected_conf_0.90": 1769,
+          "recall_ci95": [
+            0.973379,
+            0.986017
+          ]
+        },
+        "vertical_small": {
+          "n_gt": 31,
+          "images_with_gt": 31,
+          "tp_iou50_any_conf": 29,
+          "fn_iou50_any_conf": 2,
+          "recall_iou50_any_conf": 0.935484,
+          "images_all_gt_detected_iou50_any_conf": 29,
+          "images_any_gt_detected_iou50_any_conf": 29,
+          "tp_conf_0.25": 26,
+          "recall_conf_0.25": 0.83871,
+          "recall_ci95_conf_0.25": [
+            0.673656,
+            0.929074
+          ],
+          "images_all_gt_detected_conf_0.25": 26,
+          "images_any_gt_detected_conf_0.25": 26,
+          "tp_conf_0.50": 26,
+          "recall_conf_0.50": 0.83871,
+          "recall_ci95_conf_0.50": [
+            0.673656,
+            0.929074
+          ],
+          "images_all_gt_detected_conf_0.50": 26,
+          "images_any_gt_detected_conf_0.50": 26,
+          "tp_conf_0.90": 17,
+          "recall_conf_0.90": 0.548387,
+          "recall_ci95_conf_0.90": [
+            0.377722,
+            0.708383
+          ],
+          "images_all_gt_detected_conf_0.90": 17,
+          "images_any_gt_detected_conf_0.90": 17,
+          "recall_ci95": [
+            0.673656,
+            0.929074
+          ]
+        },
+        "horizontal_small": {
+          "n_gt": 51,
+          "images_with_gt": 27,
+          "tp_iou50_any_conf": 51,
+          "fn_iou50_any_conf": 0,
+          "recall_iou50_any_conf": 1.0,
+          "images_all_gt_detected_iou50_any_conf": 27,
+          "images_any_gt_detected_iou50_any_conf": 27,
+          "tp_conf_0.25": 43,
+          "recall_conf_0.25": 0.843137,
+          "recall_ci95_conf_0.25": [
+            0.719896,
+            0.918308
+          ],
+          "images_all_gt_detected_conf_0.25": 23,
+          "images_any_gt_detected_conf_0.25": 27,
+          "tp_conf_0.50": 43,
+          "recall_conf_0.50": 0.843137,
+          "recall_ci95_conf_0.50": [
+            0.719896,
+            0.918308
+          ],
+          "images_all_gt_detected_conf_0.50": 23,
+          "images_any_gt_detected_conf_0.50": 27,
+          "tp_conf_0.90": 32,
+          "recall_conf_0.90": 0.627451,
+          "recall_ci95_conf_0.90": [
+            0.490252,
+            0.746795
+          ],
+          "images_all_gt_detected_conf_0.90": 19,
+          "images_any_gt_detected_conf_0.90": 23,
+          "recall_ci95": [
+            0.719896,
+            0.918308
+          ]
+        }
+      },
+      "per_image": {
+        "0.25": {
+          "images_with_gt": 2265,
+          "images_all_gt_detected": 2210,
+          "images_any_gt_detected": 2215,
+          "image_recall_all": 0.975717,
+          "image_recall_any": 0.977925
+        },
+        "0.50": {
+          "images_with_gt": 2265,
+          "images_all_gt_detected": 2206,
+          "images_any_gt_detected": 2212,
+          "image_recall_all": 0.973951,
+          "image_recall_any": 0.9766
+        },
+        "0.90": {
+          "images_with_gt": 2265,
+          "images_all_gt_detected": 2076,
+          "images_any_gt_detected": 2083,
+          "image_recall_all": 0.916556,
+          "image_recall_any": 0.919647
+        }
+      },
+      "confusion": {
+        "0.25": {
+          "tp": 2256,
+          "fp": 85,
+          "fn": 60,
+          "precision": 0.963691,
+          "recall": 0.974093
+        },
+        "0.50": {
+          "tp": 2252,
+          "fp": 67,
+          "fn": 64,
+          "precision": 0.971108,
+          "recall": 0.972366
+        },
+        "0.90": {
+          "tp": 2113,
+          "fp": 35,
+          "fn": 203,
+          "precision": 0.983706,
+          "recall": 0.912349
+        }
+      },
+      "by_orientation_size": {
+        "vertical": {
+          "n_gt": 993,
+          "images_with_gt": 987,
+          "tp_iou50_any_conf": 984,
+          "fn_iou50_any_conf": 9,
+          "recall_iou50_any_conf": 0.990937,
+          "images_all_gt_detected_iou50_any_conf": 978,
+          "images_any_gt_detected_iou50_any_conf": 978,
+          "tp_conf_0.25": 966,
+          "recall_conf_0.25": 0.97281,
+          "recall_ci95_conf_0.25": [
+            0.960728,
+            0.981247
+          ],
+          "images_all_gt_detected_conf_0.25": 960,
+          "images_any_gt_detected_conf_0.25": 960,
+          "tp_conf_0.50": 963,
+          "recall_conf_0.50": 0.969789,
+          "recall_ci95_conf_0.50": [
+            0.957199,
+            0.978757
+          ],
+          "images_all_gt_detected_conf_0.50": 957,
+          "images_any_gt_detected_conf_0.50": 958,
+          "tp_conf_0.90": 891,
+          "recall_conf_0.90": 0.897281,
+          "recall_ci95_conf_0.90": [
+            0.876842,
+            0.914658
+          ],
+          "images_all_gt_detected_conf_0.90": 885,
+          "images_any_gt_detected_conf_0.90": 887,
+          "recall_ci95": [
+            0.960728,
+            0.981247
+          ]
+        },
+        "horizontal": {
+          "n_gt": 1323,
+          "images_with_gt": 1287,
+          "tp_iou50_any_conf": 1318,
+          "fn_iou50_any_conf": 5,
+          "recall_iou50_any_conf": 0.996221,
+          "images_all_gt_detected_iou50_any_conf": 1282,
+          "images_any_gt_detected_iou50_any_conf": 1282,
+          "tp_conf_0.25": 1290,
+          "recall_conf_0.25": 0.975057,
+          "recall_ci95_conf_0.25": [
+            0.965178,
+            0.982185
+          ],
+          "images_all_gt_detected_conf_0.25": 1258,
+          "images_any_gt_detected_conf_0.25": 1262,
+          "tp_conf_0.50": 1289,
+          "recall_conf_0.50": 0.974301,
+          "recall_ci95_conf_0.50": [
+            0.964303,
+            0.981552
+          ],
+          "images_all_gt_detected_conf_0.50": 1257,
+          "images_any_gt_detected_conf_0.50": 1261,
+          "tp_conf_0.90": 1222,
+          "recall_conf_0.90": 0.923658,
+          "recall_ci95_conf_0.90": [
+            0.908091,
+            0.936772
+          ],
+          "images_all_gt_detected_conf_0.90": 1197,
+          "images_any_gt_detected_conf_0.90": 1201,
+          "recall_ci95": [
+            0.965178,
+            0.982185
+          ]
+        },
+        "small": {
+          "n_gt": 82,
+          "images_with_gt": 57,
+          "tp_iou50_any_conf": 80,
+          "fn_iou50_any_conf": 2,
+          "recall_iou50_any_conf": 0.97561,
+          "images_all_gt_detected_iou50_any_conf": 55,
+          "images_any_gt_detected_iou50_any_conf": 55,
+          "tp_conf_0.25": 69,
+          "recall_conf_0.25": 0.841463,
+          "recall_ci95_conf_0.25": [
+            0.747421,
+            0.904944
+          ],
+          "images_all_gt_detected_conf_0.25": 49,
+          "images_any_gt_detected_conf_0.25": 53,
+          "tp_conf_0.50": 69,
+          "recall_conf_0.50": 0.841463,
+          "recall_ci95_conf_0.50": [
+            0.747421,
+            0.904944
+          ],
+          "images_all_gt_detected_conf_0.50": 49,
+          "images_any_gt_detected_conf_0.50": 53,
+          "tp_conf_0.90": 49,
+          "recall_conf_0.90": 0.597561,
+          "recall_ci95_conf_0.90": [
+            0.489365,
+            0.697026
+          ],
+          "images_all_gt_detected_conf_0.90": 36,
+          "images_any_gt_detected_conf_0.90": 40,
+          "recall_ci95": [
+            0.747421,
+            0.904944
+          ]
+        },
+        "medium": {
+          "n_gt": 370,
+          "images_with_gt": 349,
+          "tp_iou50_any_conf": 363,
+          "fn_iou50_any_conf": 7,
+          "recall_iou50_any_conf": 0.981081,
+          "images_all_gt_detected_iou50_any_conf": 342,
+          "images_any_gt_detected_iou50_any_conf": 342,
+          "tp_conf_0.25": 359,
+          "recall_conf_0.25": 0.97027,
+          "recall_ci95_conf_0.25": [
+            0.947556,
+            0.98332
+          ],
+          "images_all_gt_detected_conf_0.25": 338,
+          "images_any_gt_detected_conf_0.25": 338,
+          "tp_conf_0.50": 358,
+          "recall_conf_0.50": 0.967568,
+          "recall_ci95_conf_0.50": [
+            0.944174,
+            0.981352
+          ],
+          "images_all_gt_detected_conf_0.50": 337,
+          "images_any_gt_detected_conf_0.50": 338,
+          "tp_conf_0.90": 295,
+          "recall_conf_0.90": 0.797297,
+          "recall_ci95_conf_0.90": [
+            0.753376,
+            0.835108
+          ],
+          "images_all_gt_detected_conf_0.90": 276,
+          "images_any_gt_detected_conf_0.90": 277,
+          "recall_ci95": [
+            0.947556,
+            0.98332
+          ]
+        },
+        "large": {
+          "n_gt": 1864,
+          "images_with_gt": 1863,
+          "tp_iou50_any_conf": 1859,
+          "fn_iou50_any_conf": 5,
+          "recall_iou50_any_conf": 0.997318,
+          "images_all_gt_detected_iou50_any_conf": 1858,
+          "images_any_gt_detected_iou50_any_conf": 1859,
+          "tp_conf_0.25": 1828,
+          "recall_conf_0.25": 0.980687,
+          "recall_ci95_conf_0.25": [
+            0.973379,
+            0.986017
+          ],
+          "images_all_gt_detected_conf_0.25": 1827,
+          "images_any_gt_detected_conf_0.25": 1828,
+          "tp_conf_0.50": 1825,
+          "recall_conf_0.50": 0.979077,
+          "recall_ci95_conf_0.50": [
+            0.971527,
+            0.984657
+          ],
+          "images_all_gt_detected_conf_0.50": 1824,
+          "images_any_gt_detected_conf_0.50": 1825,
+          "tp_conf_0.90": 1769,
+          "recall_conf_0.90": 0.949034,
+          "recall_ci95_conf_0.90": [
+            0.938094,
+            0.958127
+          ],
+          "images_all_gt_detected_conf_0.90": 1768,
+          "images_any_gt_detected_conf_0.90": 1769,
+          "recall_ci95": [
+            0.973379,
+            0.986017
+          ]
+        },
+        "vertical_small": {
+          "n_gt": 31,
+          "images_with_gt": 31,
+          "tp_iou50_any_conf": 29,
+          "fn_iou50_any_conf": 2,
+          "recall_iou50_any_conf": 0.935484,
+          "images_all_gt_detected_iou50_any_conf": 29,
+          "images_any_gt_detected_iou50_any_conf": 29,
+          "tp_conf_0.25": 26,
+          "recall_conf_0.25": 0.83871,
+          "recall_ci95_conf_0.25": [
+            0.673656,
+            0.929074
+          ],
+          "images_all_gt_detected_conf_0.25": 26,
+          "images_any_gt_detected_conf_0.25": 26,
+          "tp_conf_0.50": 26,
+          "recall_conf_0.50": 0.83871,
+          "recall_ci95_conf_0.50": [
+            0.673656,
+            0.929074
+          ],
+          "images_all_gt_detected_conf_0.50": 26,
+          "images_any_gt_detected_conf_0.50": 26,
+          "tp_conf_0.90": 17,
+          "recall_conf_0.90": 0.548387,
+          "recall_ci95_conf_0.90": [
+            0.377722,
+            0.708383
+          ],
+          "images_all_gt_detected_conf_0.90": 17,
+          "images_any_gt_detected_conf_0.90": 17,
+          "recall_ci95": [
+            0.673656,
+            0.929074
+          ]
+        },
+        "horizontal_small": {
+          "n_gt": 51,
+          "images_with_gt": 27,
+          "tp_iou50_any_conf": 51,
+          "fn_iou50_any_conf": 0,
+          "recall_iou50_any_conf": 1.0,
+          "images_all_gt_detected_iou50_any_conf": 27,
+          "images_any_gt_detected_iou50_any_conf": 27,
+          "tp_conf_0.25": 43,
+          "recall_conf_0.25": 0.843137,
+          "recall_ci95_conf_0.25": [
+            0.719896,
+            0.918308
+          ],
+          "images_all_gt_detected_conf_0.25": 23,
+          "images_any_gt_detected_conf_0.25": 27,
+          "tp_conf_0.50": 43,
+          "recall_conf_0.50": 0.843137,
+          "recall_ci95_conf_0.50": [
+            0.719896,
+            0.918308
+          ],
+          "images_all_gt_detected_conf_0.50": 23,
+          "images_any_gt_detected_conf_0.50": 27,
+          "tp_conf_0.90": 32,
+          "recall_conf_0.90": 0.627451,
+          "recall_ci95_conf_0.90": [
+            0.490252,
+            0.746795
+          ],
+          "images_all_gt_detected_conf_0.90": 19,
+          "images_any_gt_detected_conf_0.90": 23,
+          "recall_ci95": [
+            0.719896,
+            0.918308
+          ]
+        }
+      },
+      "images": 2265,
+      "instances": 2316
+    },
+    "test": {
+      "subsets": {
+        "all": {
+          "n_gt": 2423,
+          "images_with_gt": 2376,
+          "tp_iou50_any_conf": 2419,
+          "fn_iou50_any_conf": 4,
+          "recall_iou50_any_conf": 0.998349,
+          "images_all_gt_detected_iou50_any_conf": 2372,
+          "images_any_gt_detected_iou50_any_conf": 2372,
+          "tp_conf_0.25": 2382,
+          "recall_conf_0.25": 0.983079,
+          "recall_ci95_conf_0.25": [
+            0.977126,
+            0.987502
+          ],
+          "images_all_gt_detected_conf_0.25": 2340,
+          "images_any_gt_detected_conf_0.25": 2346,
+          "tp_conf_0.50": 2376,
+          "recall_conf_0.50": 0.980603,
+          "recall_ci95_conf_0.50": [
+            0.974302,
+            0.985381
+          ],
+          "images_all_gt_detected_conf_0.50": 2335,
+          "images_any_gt_detected_conf_0.50": 2341,
+          "tp_conf_0.90": 2271,
+          "recall_conf_0.90": 0.937268,
+          "recall_ci95_conf_0.90": [
+            0.926904,
+            0.946248
+          ],
+          "images_all_gt_detected_conf_0.90": 2234,
+          "images_any_gt_detected_conf_0.90": 2243,
+          "recall_ci95": [
+            0.977126,
+            0.987502
+          ]
+        },
+        "vertical": {
+          "n_gt": 1112,
+          "images_with_gt": 1075,
+          "tp_iou50_any_conf": 1108,
+          "fn_iou50_any_conf": 4,
+          "recall_iou50_any_conf": 0.996403,
+          "images_all_gt_detected_iou50_any_conf": 1071,
+          "images_any_gt_detected_iou50_any_conf": 1071,
+          "tp_conf_0.25": 1093,
+          "recall_conf_0.25": 0.982914,
+          "recall_ci95_conf_0.25": [
+            0.973468,
+            0.989035
+          ],
+          "images_all_gt_detected_conf_0.25": 1060,
+          "images_any_gt_detected_conf_0.25": 1064,
+          "tp_conf_0.50": 1092,
+          "recall_conf_0.50": 0.982014,
+          "recall_ci95_conf_0.50": [
+            0.972383,
+            0.988327
+          ],
+          "images_all_gt_detected_conf_0.50": 1060,
+          "images_any_gt_detected_conf_0.50": 1064,
+          "tp_conf_0.90": 1031,
+          "recall_conf_0.90": 0.927158,
+          "recall_ci95_conf_0.90": [
+            0.910369,
+            0.941006
+          ],
+          "images_all_gt_detected_conf_0.90": 1002,
+          "images_any_gt_detected_conf_0.90": 1009,
+          "recall_ci95": [
+            0.973468,
+            0.989035
+          ]
+        },
+        "horizontal": {
+          "n_gt": 1311,
+          "images_with_gt": 1303,
+          "tp_iou50_any_conf": 1311,
+          "fn_iou50_any_conf": 0,
+          "recall_iou50_any_conf": 1.0,
+          "images_all_gt_detected_iou50_any_conf": 1303,
+          "images_any_gt_detected_iou50_any_conf": 1303,
+          "tp_conf_0.25": 1289,
+          "recall_conf_0.25": 0.983219,
+          "recall_ci95_conf_0.25": [
+            0.974722,
+            0.988892
+          ],
+          "images_all_gt_detected_conf_0.25": 1282,
+          "images_any_gt_detected_conf_0.25": 1283,
+          "tp_conf_0.50": 1284,
+          "recall_conf_0.50": 0.979405,
+          "recall_ci95_conf_0.50": [
+            0.970201,
+            0.985808
+          ],
+          "images_all_gt_detected_conf_0.50": 1277,
+          "images_any_gt_detected_conf_0.50": 1278,
+          "tp_conf_0.90": 1240,
+          "recall_conf_0.90": 0.945843,
+          "recall_ci95_conf_0.90": [
+            0.932238,
+            0.956843
+          ],
+          "images_all_gt_detected_conf_0.90": 1234,
+          "images_any_gt_detected_conf_0.90": 1235,
+          "recall_ci95": [
+            0.974722,
+            0.988892
+          ]
+        },
+        "small": {
+          "n_gt": 90,
+          "images_with_gt": 74,
+          "tp_iou50_any_conf": 87,
+          "fn_iou50_any_conf": 3,
+          "recall_iou50_any_conf": 0.966667,
+          "images_all_gt_detected_iou50_any_conf": 71,
+          "images_any_gt_detected_iou50_any_conf": 71,
+          "tp_conf_0.25": 77,
+          "recall_conf_0.25": 0.855556,
+          "recall_ci95_conf_0.25": [
+            0.768401,
+            0.9136
+          ],
+          "images_all_gt_detected_conf_0.25": 64,
+          "images_any_gt_detected_conf_0.25": 67,
+          "tp_conf_0.50": 77,
+          "recall_conf_0.50": 0.855556,
+          "recall_ci95_conf_0.50": [
+            0.768401,
+            0.9136
+          ],
+          "images_all_gt_detected_conf_0.50": 64,
+          "images_any_gt_detected_conf_0.50": 67,
+          "tp_conf_0.90": 59,
+          "recall_conf_0.90": 0.655556,
+          "recall_ci95_conf_0.90": [
+            0.552835,
+            0.745541
+          ],
+          "images_all_gt_detected_conf_0.90": 49,
+          "images_any_gt_detected_conf_0.90": 53,
+          "recall_ci95": [
+            0.768401,
+            0.9136
+          ]
+        },
+        "medium": {
+          "n_gt": 346,
+          "images_with_gt": 330,
+          "tp_iou50_any_conf": 346,
+          "fn_iou50_any_conf": 0,
+          "recall_iou50_any_conf": 1.0,
+          "images_all_gt_detected_iou50_any_conf": 330,
+          "images_any_gt_detected_iou50_any_conf": 330,
+          "tp_conf_0.25": 341,
+          "recall_conf_0.25": 0.985549,
+          "recall_ci95_conf_0.25": [
+            0.966623,
+            0.993812
+          ],
+          "images_all_gt_detected_conf_0.25": 325,
+          "images_any_gt_detected_conf_0.25": 327,
+          "tp_conf_0.50": 340,
+          "recall_conf_0.50": 0.982659,
+          "recall_ci95_conf_0.50": [
+            0.962689,
+            0.992029
+          ],
+          "images_all_gt_detected_conf_0.50": 325,
+          "images_any_gt_detected_conf_0.50": 327,
+          "tp_conf_0.90": 299,
+          "recall_conf_0.90": 0.864162,
+          "recall_ci95_conf_0.90": [
+            0.824039,
+            0.896287
+          ],
+          "images_all_gt_detected_conf_0.90": 284,
+          "images_any_gt_detected_conf_0.90": 287,
+          "recall_ci95": [
+            0.966623,
+            0.993812
+          ]
+        },
+        "large": {
+          "n_gt": 1987,
+          "images_with_gt": 1980,
+          "tp_iou50_any_conf": 1986,
+          "fn_iou50_any_conf": 1,
+          "recall_iou50_any_conf": 0.999497,
+          "images_all_gt_detected_iou50_any_conf": 1979,
+          "images_any_gt_detected_iou50_any_conf": 1979,
+          "tp_conf_0.25": 1964,
+          "recall_conf_0.25": 0.988425,
+          "recall_ci95_conf_0.25": [
+            0.98269,
+            0.992274
+          ],
+          "images_all_gt_detected_conf_0.25": 1957,
+          "images_any_gt_detected_conf_0.25": 1957,
+          "tp_conf_0.50": 1959,
+          "recall_conf_0.50": 0.985908,
+          "recall_ci95_conf_0.50": [
+            0.979709,
+            0.990233
+          ],
+          "images_all_gt_detected_conf_0.50": 1952,
+          "images_any_gt_detected_conf_0.50": 1952,
+          "tp_conf_0.90": 1913,
+          "recall_conf_0.90": 0.962758,
+          "recall_ci95_conf_0.90": [
+            0.953499,
+            0.970231
+          ],
+          "images_all_gt_detected_conf_0.90": 1907,
+          "images_any_gt_detected_conf_0.90": 1908,
+          "recall_ci95": [
+            0.98269,
+            0.992274
+          ]
+        },
+        "vertical_small": {
+          "n_gt": 64,
+          "images_with_gt": 51,
+          "tp_iou50_any_conf": 61,
+          "fn_iou50_any_conf": 3,
+          "recall_iou50_any_conf": 0.953125,
+          "images_all_gt_detected_iou50_any_conf": 48,
+          "images_any_gt_detected_iou50_any_conf": 48,
+          "tp_conf_0.25": 55,
+          "recall_conf_0.25": 0.859375,
+          "recall_ci95_conf_0.25": [
+            0.753837,
+            0.924214
+          ],
+          "images_all_gt_detected_conf_0.25": 44,
+          "images_any_gt_detected_conf_0.25": 46,
+          "tp_conf_0.50": 55,
+          "recall_conf_0.50": 0.859375,
+          "recall_ci95_conf_0.50": [
+            0.753837,
+            0.924214
+          ],
+          "images_all_gt_detected_conf_0.50": 44,
+          "images_any_gt_detected_conf_0.50": 46,
+          "tp_conf_0.90": 40,
+          "recall_conf_0.90": 0.625,
+          "recall_ci95_conf_0.90": [
+            0.502504,
+            0.73334
+          ],
+          "images_all_gt_detected_conf_0.90": 31,
+          "images_any_gt_detected_conf_0.90": 34,
+          "recall_ci95": [
+            0.753837,
+            0.924214
+          ]
+        },
+        "horizontal_small": {
+          "n_gt": 26,
+          "images_with_gt": 23,
+          "tp_iou50_any_conf": 26,
+          "fn_iou50_any_conf": 0,
+          "recall_iou50_any_conf": 1.0,
+          "images_all_gt_detected_iou50_any_conf": 23,
+          "images_any_gt_detected_iou50_any_conf": 23,
+          "tp_conf_0.25": 22,
+          "recall_conf_0.25": 0.846154,
+          "recall_ci95_conf_0.25": [
+            0.664688,
+            0.9385
+          ],
+          "images_all_gt_detected_conf_0.25": 20,
+          "images_any_gt_detected_conf_0.25": 21,
+          "tp_conf_0.50": 22,
+          "recall_conf_0.50": 0.846154,
+          "recall_ci95_conf_0.50": [
+            0.664688,
+            0.9385
+          ],
+          "images_all_gt_detected_conf_0.50": 20,
+          "images_any_gt_detected_conf_0.50": 21,
+          "tp_conf_0.90": 19,
+          "recall_conf_0.90": 0.730769,
+          "recall_ci95_conf_0.90": [
+            0.53917,
+            0.862956
+          ],
+          "images_all_gt_detected_conf_0.90": 18,
+          "images_any_gt_detected_conf_0.90": 19,
+          "recall_ci95": [
+            0.664688,
+            0.9385
+          ]
+        }
+      },
+      "per_image": {
+        "0.25": {
+          "images_with_gt": 2376,
+          "images_all_gt_detected": 2340,
+          "images_any_gt_detected": 2346,
+          "image_recall_all": 0.984848,
+          "image_recall_any": 0.987374
+        },
+        "0.50": {
+          "images_with_gt": 2376,
+          "images_all_gt_detected": 2335,
+          "images_any_gt_detected": 2341,
+          "image_recall_all": 0.982744,
+          "image_recall_any": 0.985269
+        },
+        "0.90": {
+          "images_with_gt": 2376,
+          "images_all_gt_detected": 2234,
+          "images_any_gt_detected": 2243,
+          "image_recall_all": 0.940236,
+          "image_recall_any": 0.944024
+        }
+      },
+      "confusion": {
+        "0.25": {
+          "tp": 2382,
+          "fp": 65,
+          "fn": 41,
+          "precision": 0.973437,
+          "recall": 0.983079
+        },
+        "0.50": {
+          "tp": 2376,
+          "fp": 42,
+          "fn": 47,
+          "precision": 0.98263,
+          "recall": 0.980603
+        },
+        "0.90": {
+          "tp": 2271,
+          "fp": 10,
+          "fn": 152,
+          "precision": 0.995616,
+          "recall": 0.937268
+        }
+      },
+      "by_orientation_size": {
+        "vertical": {
+          "n_gt": 1112,
+          "images_with_gt": 1075,
+          "tp_iou50_any_conf": 1108,
+          "fn_iou50_any_conf": 4,
+          "recall_iou50_any_conf": 0.996403,
+          "images_all_gt_detected_iou50_any_conf": 1071,
+          "images_any_gt_detected_iou50_any_conf": 1071,
+          "tp_conf_0.25": 1093,
+          "recall_conf_0.25": 0.982914,
+          "recall_ci95_conf_0.25": [
+            0.973468,
+            0.989035
+          ],
+          "images_all_gt_detected_conf_0.25": 1060,
+          "images_any_gt_detected_conf_0.25": 1064,
+          "tp_conf_0.50": 1092,
+          "recall_conf_0.50": 0.982014,
+          "recall_ci95_conf_0.50": [
+            0.972383,
+            0.988327
+          ],
+          "images_all_gt_detected_conf_0.50": 1060,
+          "images_any_gt_detected_conf_0.50": 1064,
+          "tp_conf_0.90": 1031,
+          "recall_conf_0.90": 0.927158,
+          "recall_ci95_conf_0.90": [
+            0.910369,
+            0.941006
+          ],
+          "images_all_gt_detected_conf_0.90": 1002,
+          "images_any_gt_detected_conf_0.90": 1009,
+          "recall_ci95": [
+            0.973468,
+            0.989035
+          ]
+        },
+        "horizontal": {
+          "n_gt": 1311,
+          "images_with_gt": 1303,
+          "tp_iou50_any_conf": 1311,
+          "fn_iou50_any_conf": 0,
+          "recall_iou50_any_conf": 1.0,
+          "images_all_gt_detected_iou50_any_conf": 1303,
+          "images_any_gt_detected_iou50_any_conf": 1303,
+          "tp_conf_0.25": 1289,
+          "recall_conf_0.25": 0.983219,
+          "recall_ci95_conf_0.25": [
+            0.974722,
+            0.988892
+          ],
+          "images_all_gt_detected_conf_0.25": 1282,
+          "images_any_gt_detected_conf_0.25": 1283,
+          "tp_conf_0.50": 1284,
+          "recall_conf_0.50": 0.979405,
+          "recall_ci95_conf_0.50": [
+            0.970201,
+            0.985808
+          ],
+          "images_all_gt_detected_conf_0.50": 1277,
+          "images_any_gt_detected_conf_0.50": 1278,
+          "tp_conf_0.90": 1240,
+          "recall_conf_0.90": 0.945843,
+          "recall_ci95_conf_0.90": [
+            0.932238,
+            0.956843
+          ],
+          "images_all_gt_detected_conf_0.90": 1234,
+          "images_any_gt_detected_conf_0.90": 1235,
+          "recall_ci95": [
+            0.974722,
+            0.988892
+          ]
+        },
+        "small": {
+          "n_gt": 90,
+          "images_with_gt": 74,
+          "tp_iou50_any_conf": 87,
+          "fn_iou50_any_conf": 3,
+          "recall_iou50_any_conf": 0.966667,
+          "images_all_gt_detected_iou50_any_conf": 71,
+          "images_any_gt_detected_iou50_any_conf": 71,
+          "tp_conf_0.25": 77,
+          "recall_conf_0.25": 0.855556,
+          "recall_ci95_conf_0.25": [
+            0.768401,
+            0.9136
+          ],
+          "images_all_gt_detected_conf_0.25": 64,
+          "images_any_gt_detected_conf_0.25": 67,
+          "tp_conf_0.50": 77,
+          "recall_conf_0.50": 0.855556,
+          "recall_ci95_conf_0.50": [
+            0.768401,
+            0.9136
+          ],
+          "images_all_gt_detected_conf_0.50": 64,
+          "images_any_gt_detected_conf_0.50": 67,
+          "tp_conf_0.90": 59,
+          "recall_conf_0.90": 0.655556,
+          "recall_ci95_conf_0.90": [
+            0.552835,
+            0.745541
+          ],
+          "images_all_gt_detected_conf_0.90": 49,
+          "images_any_gt_detected_conf_0.90": 53,
+          "recall_ci95": [
+            0.768401,
+            0.9136
+          ]
+        },
+        "medium": {
+          "n_gt": 346,
+          "images_with_gt": 330,
+          "tp_iou50_any_conf": 346,
+          "fn_iou50_any_conf": 0,
+          "recall_iou50_any_conf": 1.0,
+          "images_all_gt_detected_iou50_any_conf": 330,
+          "images_any_gt_detected_iou50_any_conf": 330,
+          "tp_conf_0.25": 341,
+          "recall_conf_0.25": 0.985549,
+          "recall_ci95_conf_0.25": [
+            0.966623,
+            0.993812
+          ],
+          "images_all_gt_detected_conf_0.25": 325,
+          "images_any_gt_detected_conf_0.25": 327,
+          "tp_conf_0.50": 340,
+          "recall_conf_0.50": 0.982659,
+          "recall_ci95_conf_0.50": [
+            0.962689,
+            0.992029
+          ],
+          "images_all_gt_detected_conf_0.50": 325,
+          "images_any_gt_detected_conf_0.50": 327,
+          "tp_conf_0.90": 299,
+          "recall_conf_0.90": 0.864162,
+          "recall_ci95_conf_0.90": [
+            0.824039,
+            0.896287
+          ],
+          "images_all_gt_detected_conf_0.90": 284,
+          "images_any_gt_detected_conf_0.90": 287,
+          "recall_ci95": [
+            0.966623,
+            0.993812
+          ]
+        },
+        "large": {
+          "n_gt": 1987,
+          "images_with_gt": 1980,
+          "tp_iou50_any_conf": 1986,
+          "fn_iou50_any_conf": 1,
+          "recall_iou50_any_conf": 0.999497,
+          "images_all_gt_detected_iou50_any_conf": 1979,
+          "images_any_gt_detected_iou50_any_conf": 1979,
+          "tp_conf_0.25": 1964,
+          "recall_conf_0.25": 0.988425,
+          "recall_ci95_conf_0.25": [
+            0.98269,
+            0.992274
+          ],
+          "images_all_gt_detected_conf_0.25": 1957,
+          "images_any_gt_detected_conf_0.25": 1957,
+          "tp_conf_0.50": 1959,
+          "recall_conf_0.50": 0.985908,
+          "recall_ci95_conf_0.50": [
+            0.979709,
+            0.990233
+          ],
+          "images_all_gt_detected_conf_0.50": 1952,
+          "images_any_gt_detected_conf_0.50": 1952,
+          "tp_conf_0.90": 1913,
+          "recall_conf_0.90": 0.962758,
+          "recall_ci95_conf_0.90": [
+            0.953499,
+            0.970231
+          ],
+          "images_all_gt_detected_conf_0.90": 1907,
+          "images_any_gt_detected_conf_0.90": 1908,
+          "recall_ci95": [
+            0.98269,
+            0.992274
+          ]
+        },
+        "vertical_small": {
+          "n_gt": 64,
+          "images_with_gt": 51,
+          "tp_iou50_any_conf": 61,
+          "fn_iou50_any_conf": 3,
+          "recall_iou50_any_conf": 0.953125,
+          "images_all_gt_detected_iou50_any_conf": 48,
+          "images_any_gt_detected_iou50_any_conf": 48,
+          "tp_conf_0.25": 55,
+          "recall_conf_0.25": 0.859375,
+          "recall_ci95_conf_0.25": [
+            0.753837,
+            0.924214
+          ],
+          "images_all_gt_detected_conf_0.25": 44,
+          "images_any_gt_detected_conf_0.25": 46,
+          "tp_conf_0.50": 55,
+          "recall_conf_0.50": 0.859375,
+          "recall_ci95_conf_0.50": [
+            0.753837,
+            0.924214
+          ],
+          "images_all_gt_detected_conf_0.50": 44,
+          "images_any_gt_detected_conf_0.50": 46,
+          "tp_conf_0.90": 40,
+          "recall_conf_0.90": 0.625,
+          "recall_ci95_conf_0.90": [
+            0.502504,
+            0.73334
+          ],
+          "images_all_gt_detected_conf_0.90": 31,
+          "images_any_gt_detected_conf_0.90": 34,
+          "recall_ci95": [
+            0.753837,
+            0.924214
+          ]
+        },
+        "horizontal_small": {
+          "n_gt": 26,
+          "images_with_gt": 23,
+          "tp_iou50_any_conf": 26,
+          "fn_iou50_any_conf": 0,
+          "recall_iou50_any_conf": 1.0,
+          "images_all_gt_detected_iou50_any_conf": 23,
+          "images_any_gt_detected_iou50_any_conf": 23,
+          "tp_conf_0.25": 22,
+          "recall_conf_0.25": 0.846154,
+          "recall_ci95_conf_0.25": [
+            0.664688,
+            0.9385
+          ],
+          "images_all_gt_detected_conf_0.25": 20,
+          "images_any_gt_detected_conf_0.25": 21,
+          "tp_conf_0.50": 22,
+          "recall_conf_0.50": 0.846154,
+          "recall_ci95_conf_0.50": [
+            0.664688,
+            0.9385
+          ],
+          "images_all_gt_detected_conf_0.50": 20,
+          "images_any_gt_detected_conf_0.50": 21,
+          "tp_conf_0.90": 19,
+          "recall_conf_0.90": 0.730769,
+          "recall_ci95_conf_0.90": [
+            0.53917,
+            0.862956
+          ],
+          "images_all_gt_detected_conf_0.90": 18,
+          "images_any_gt_detected_conf_0.90": 19,
+          "recall_ci95": [
+            0.664688,
+            0.9385
+          ]
+        }
+      },
+      "images": 2376,
+      "instances": 2423
+    },
+    "test_rot090": {
+      "subsets": {
+        "all": {
+          "n_gt": 2423,
+          "images_with_gt": 2376,
+          "tp_iou50_any_conf": 2418,
+          "fn_iou50_any_conf": 5,
+          "recall_iou50_any_conf": 0.997936,
+          "images_all_gt_detected_iou50_any_conf": 2371,
+          "images_any_gt_detected_iou50_any_conf": 2372,
+          "tp_conf_0.25": 2368,
+          "recall_conf_0.25": 0.977301,
+          "recall_ci95_conf_0.25": [
+            0.970572,
+            0.982519
+          ],
+          "images_all_gt_detected_conf_0.25": 2328,
+          "images_any_gt_detected_conf_0.25": 2335,
+          "tp_conf_0.50": 2357,
+          "recall_conf_0.50": 0.972761,
+          "recall_ci95_conf_0.50": [
+            0.965493,
+            0.978532
+          ],
+          "images_all_gt_detected_conf_0.50": 2319,
+          "images_any_gt_detected_conf_0.50": 2327,
+          "tp_conf_0.90": 2257,
+          "recall_conf_0.90": 0.93149,
+          "recall_ci95_conf_0.90": [
+            0.920733,
+            0.940881
+          ],
+          "images_all_gt_detected_conf_0.90": 2223,
+          "images_any_gt_detected_conf_0.90": 2229,
+          "recall_ci95": [
+            0.970572,
+            0.982519
+          ]
+        },
+        "vertical": {
+          "n_gt": 1297,
+          "images_with_gt": 1289,
+          "tp_iou50_any_conf": 1295,
+          "fn_iou50_any_conf": 2,
+          "recall_iou50_any_conf": 0.998458,
+          "images_all_gt_detected_iou50_any_conf": 1287,
+          "images_any_gt_detected_iou50_any_conf": 1287,
+          "tp_conf_0.25": 1278,
+          "recall_conf_0.25": 0.985351,
+          "recall_ci95_conf_0.25": [
+            0.977233,
+            0.990602
+          ],
+          "images_all_gt_detected_conf_0.25": 1271,
+          "images_any_gt_detected_conf_0.25": 1272,
+          "tp_conf_0.50": 1272,
+          "recall_conf_0.50": 0.980725,
+          "recall_ci95_conf_0.50": [
+            0.9717,
+            0.98691
+          ],
+          "images_all_gt_detected_conf_0.50": 1266,
+          "images_any_gt_detected_conf_0.50": 1267,
+          "tp_conf_0.90": 1227,
+          "recall_conf_0.90": 0.946029,
+          "recall_ci95_conf_0.90": [
+            0.932363,
+            0.957062
+          ],
+          "images_all_gt_detected_conf_0.90": 1221,
+          "images_any_gt_detected_conf_0.90": 1222,
+          "recall_ci95": [
+            0.977233,
+            0.990602
+          ]
+        },
+        "horizontal": {
+          "n_gt": 1126,
+          "images_with_gt": 1089,
+          "tp_iou50_any_conf": 1123,
+          "fn_iou50_any_conf": 3,
+          "recall_iou50_any_conf": 0.997336,
+          "images_all_gt_detected_iou50_any_conf": 1086,
+          "images_any_gt_detected_iou50_any_conf": 1086,
+          "tp_conf_0.25": 1090,
+          "recall_conf_0.25": 0.968028,
+          "recall_ci95_conf_0.25": [
+            0.956056,
+            0.976818
+          ],
+          "images_all_gt_detected_conf_0.25": 1059,
+          "images_any_gt_detected_conf_0.25": 1064,
+          "tp_conf_0.50": 1085,
+          "recall_conf_0.50": 0.963588,
+          "recall_ci95_conf_0.50": [
+            0.950976,
+            0.973047
+          ],
+          "images_all_gt_detected_conf_0.50": 1055,
+          "images_any_gt_detected_conf_0.50": 1061,
+          "tp_conf_0.90": 1030,
+          "recall_conf_0.90": 0.914742,
+          "recall_ci95_conf_0.90": [
+            0.896988,
+            0.929677
+          ],
+          "images_all_gt_detected_conf_0.90": 1004,
+          "images_any_gt_detected_conf_0.90": 1008,
+          "recall_ci95": [
+            0.956056,
+            0.976818
+          ]
+        },
+        "small": {
+          "n_gt": 90,
+          "images_with_gt": 74,
+          "tp_iou50_any_conf": 86,
+          "fn_iou50_any_conf": 4,
+          "recall_iou50_any_conf": 0.955556,
+          "images_all_gt_detected_iou50_any_conf": 70,
+          "images_any_gt_detected_iou50_any_conf": 70,
+          "tp_conf_0.25": 75,
+          "recall_conf_0.25": 0.833333,
+          "recall_ci95_conf_0.25": [
+            0.743061,
+            0.896315
+          ],
+          "images_all_gt_detected_conf_0.25": 63,
+          "images_any_gt_detected_conf_0.25": 68,
+          "tp_conf_0.50": 71,
+          "recall_conf_0.50": 0.788889,
+          "recall_ci95_conf_0.50": [
+            0.693652,
+            0.860474
+          ],
+          "images_all_gt_detected_conf_0.50": 61,
+          "images_any_gt_detected_conf_0.50": 66,
+          "tp_conf_0.90": 55,
+          "recall_conf_0.90": 0.611111,
+          "recall_ci95_conf_0.90": [
+            0.507825,
+            0.705301
+          ],
+          "images_all_gt_detected_conf_0.90": 48,
+          "images_any_gt_detected_conf_0.90": 51,
+          "recall_ci95": [
+            0.743061,
+            0.896315
+          ]
+        },
+        "medium": {
+          "n_gt": 346,
+          "images_with_gt": 330,
+          "tp_iou50_any_conf": 346,
+          "fn_iou50_any_conf": 0,
+          "recall_iou50_any_conf": 1.0,
+          "images_all_gt_detected_iou50_any_conf": 330,
+          "images_any_gt_detected_iou50_any_conf": 330,
+          "tp_conf_0.25": 340,
+          "recall_conf_0.25": 0.982659,
+          "recall_ci95_conf_0.25": [
+            0.962689,
+            0.992029
+          ],
+          "images_all_gt_detected_conf_0.25": 326,
+          "images_any_gt_detected_conf_0.25": 326,
+          "tp_conf_0.50": 340,
+          "recall_conf_0.50": 0.982659,
+          "recall_ci95_conf_0.50": [
+            0.962689,
+            0.992029
+          ],
+          "images_all_gt_detected_conf_0.50": 326,
+          "images_any_gt_detected_conf_0.50": 326,
+          "tp_conf_0.90": 302,
+          "recall_conf_0.90": 0.872832,
+          "recall_ci95_conf_0.90": [
+            0.833588,
+            0.903889
+          ],
+          "images_all_gt_detected_conf_0.90": 288,
+          "images_any_gt_detected_conf_0.90": 288,
+          "recall_ci95": [
+            0.962689,
+            0.992029
+          ]
+        },
+        "large": {
+          "n_gt": 1987,
+          "images_with_gt": 1980,
+          "tp_iou50_any_conf": 1986,
+          "fn_iou50_any_conf": 1,
+          "recall_iou50_any_conf": 0.999497,
+          "images_all_gt_detected_iou50_any_conf": 1979,
+          "images_any_gt_detected_iou50_any_conf": 1979,
+          "tp_conf_0.25": 1953,
+          "recall_conf_0.25": 0.982889,
+          "recall_ci95_conf_0.25": [
+            0.976185,
+            0.987729
+          ],
+          "images_all_gt_detected_conf_0.25": 1946,
+          "images_any_gt_detected_conf_0.25": 1946,
+          "tp_conf_0.50": 1946,
+          "recall_conf_0.50": 0.979366,
+          "recall_ci95_conf_0.50": [
+            0.972128,
+            0.984754
+          ],
+          "images_all_gt_detected_conf_0.50": 1939,
+          "images_any_gt_detected_conf_0.50": 1939,
+          "tp_conf_0.90": 1900,
+          "recall_conf_0.90": 0.956215,
+          "recall_ci95_conf_0.90": [
+            0.946304,
+            0.964366
+          ],
+          "images_all_gt_detected_conf_0.90": 1894,
+          "images_any_gt_detected_conf_0.90": 1894,
+          "recall_ci95": [
+            0.976185,
+            0.987729
+          ]
+        },
+        "vertical_small": {
+          "n_gt": 26,
+          "images_with_gt": 23,
+          "tp_iou50_any_conf": 25,
+          "fn_iou50_any_conf": 1,
+          "recall_iou50_any_conf": 0.961538,
+          "images_all_gt_detected_iou50_any_conf": 22,
+          "images_any_gt_detected_iou50_any_conf": 22,
+          "tp_conf_0.25": 23,
+          "recall_conf_0.25": 0.884615,
+          "recall_ci95_conf_0.25": [
+            0.710241,
+            0.959968
+          ],
+          "images_all_gt_detected_conf_0.25": 21,
+          "images_any_gt_detected_conf_0.25": 22,
+          "tp_conf_0.50": 21,
+          "recall_conf_0.50": 0.807692,
+          "recall_ci95_conf_0.50": [
+            0.621237,
+            0.914929
+          ],
+          "images_all_gt_detected_conf_0.50": 20,
+          "images_any_gt_detected_conf_0.50": 21,
+          "tp_conf_0.90": 18,
+          "recall_conf_0.90": 0.692308,
+          "recall_ci95_conf_0.90": [
+            0.500117,
+            0.834987
+          ],
+          "images_all_gt_detected_conf_0.90": 17,
+          "images_any_gt_detected_conf_0.90": 18,
+          "recall_ci95": [
+            0.710241,
+            0.959968
+          ]
+        },
+        "horizontal_small": {
+          "n_gt": 64,
+          "images_with_gt": 51,
+          "tp_iou50_any_conf": 61,
+          "fn_iou50_any_conf": 3,
+          "recall_iou50_any_conf": 0.953125,
+          "images_all_gt_detected_iou50_any_conf": 48,
+          "images_any_gt_detected_iou50_any_conf": 48,
+          "tp_conf_0.25": 52,
+          "recall_conf_0.25": 0.8125,
+          "recall_ci95_conf_0.25": [
+            0.700256,
+            0.889354
+          ],
+          "images_all_gt_detected_conf_0.25": 42,
+          "images_any_gt_detected_conf_0.25": 46,
+          "tp_conf_0.50": 50,
+          "recall_conf_0.50": 0.78125,
+          "recall_ci95_conf_0.50": [
+            0.665672,
+            0.864977
+          ],
+          "images_all_gt_detected_conf_0.50": 41,
+          "images_any_gt_detected_conf_0.50": 45,
+          "tp_conf_0.90": 37,
+          "recall_conf_0.90": 0.578125,
+          "recall_ci95_conf_0.90": [
+            0.4561,
+            0.691302
+          ],
+          "images_all_gt_detected_conf_0.90": 31,
+          "images_any_gt_detected_conf_0.90": 33,
+          "recall_ci95": [
+            0.700256,
+            0.889354
+          ]
+        }
+      },
+      "per_image": {
+        "0.25": {
+          "images_with_gt": 2376,
+          "images_all_gt_detected": 2328,
+          "images_any_gt_detected": 2335,
+          "image_recall_all": 0.979798,
+          "image_recall_any": 0.982744
+        },
+        "0.50": {
+          "images_with_gt": 2376,
+          "images_all_gt_detected": 2319,
+          "images_any_gt_detected": 2327,
+          "image_recall_all": 0.97601,
+          "image_recall_any": 0.979377
+        },
+        "0.90": {
+          "images_with_gt": 2376,
+          "images_all_gt_detected": 2223,
+          "images_any_gt_detected": 2229,
+          "image_recall_all": 0.935606,
+          "image_recall_any": 0.938131
+        }
+      },
+      "confusion": {
+        "0.25": {
+          "tp": 2368,
+          "fp": 83,
+          "fn": 55,
+          "precision": 0.966136,
+          "recall": 0.977301
+        },
+        "0.50": {
+          "tp": 2357,
+          "fp": 64,
+          "fn": 66,
+          "precision": 0.973565,
+          "recall": 0.972761
+        },
+        "0.90": {
+          "tp": 2257,
+          "fp": 27,
+          "fn": 166,
+          "precision": 0.988179,
+          "recall": 0.93149
+        }
+      },
+      "by_orientation_size": {
+        "vertical": {
+          "n_gt": 1297,
+          "images_with_gt": 1289,
+          "tp_iou50_any_conf": 1295,
+          "fn_iou50_any_conf": 2,
+          "recall_iou50_any_conf": 0.998458,
+          "images_all_gt_detected_iou50_any_conf": 1287,
+          "images_any_gt_detected_iou50_any_conf": 1287,
+          "tp_conf_0.25": 1278,
+          "recall_conf_0.25": 0.985351,
+          "recall_ci95_conf_0.25": [
+            0.977233,
+            0.990602
+          ],
+          "images_all_gt_detected_conf_0.25": 1271,
+          "images_any_gt_detected_conf_0.25": 1272,
+          "tp_conf_0.50": 1272,
+          "recall_conf_0.50": 0.980725,
+          "recall_ci95_conf_0.50": [
+            0.9717,
+            0.98691
+          ],
+          "images_all_gt_detected_conf_0.50": 1266,
+          "images_any_gt_detected_conf_0.50": 1267,
+          "tp_conf_0.90": 1227,
+          "recall_conf_0.90": 0.946029,
+          "recall_ci95_conf_0.90": [
+            0.932363,
+            0.957062
+          ],
+          "images_all_gt_detected_conf_0.90": 1221,
+          "images_any_gt_detected_conf_0.90": 1222,
+          "recall_ci95": [
+            0.977233,
+            0.990602
+          ]
+        },
+        "horizontal": {
+          "n_gt": 1126,
+          "images_with_gt": 1089,
+          "tp_iou50_any_conf": 1123,
+          "fn_iou50_any_conf": 3,
+          "recall_iou50_any_conf": 0.997336,
+          "images_all_gt_detected_iou50_any_conf": 1086,
+          "images_any_gt_detected_iou50_any_conf": 1086,
+          "tp_conf_0.25": 1090,
+          "recall_conf_0.25": 0.968028,
+          "recall_ci95_conf_0.25": [
+            0.956056,
+            0.976818
+          ],
+          "images_all_gt_detected_conf_0.25": 1059,
+          "images_any_gt_detected_conf_0.25": 1064,
+          "tp_conf_0.50": 1085,
+          "recall_conf_0.50": 0.963588,
+          "recall_ci95_conf_0.50": [
+            0.950976,
+            0.973047
+          ],
+          "images_all_gt_detected_conf_0.50": 1055,
+          "images_any_gt_detected_conf_0.50": 1061,
+          "tp_conf_0.90": 1030,
+          "recall_conf_0.90": 0.914742,
+          "recall_ci95_conf_0.90": [
+            0.896988,
+            0.929677
+          ],
+          "images_all_gt_detected_conf_0.90": 1004,
+          "images_any_gt_detected_conf_0.90": 1008,
+          "recall_ci95": [
+            0.956056,
+            0.976818
+          ]
+        },
+        "small": {
+          "n_gt": 90,
+          "images_with_gt": 74,
+          "tp_iou50_any_conf": 86,
+          "fn_iou50_any_conf": 4,
+          "recall_iou50_any_conf": 0.955556,
+          "images_all_gt_detected_iou50_any_conf": 70,
+          "images_any_gt_detected_iou50_any_conf": 70,
+          "tp_conf_0.25": 75,
+          "recall_conf_0.25": 0.833333,
+          "recall_ci95_conf_0.25": [
+            0.743061,
+            0.896315
+          ],
+          "images_all_gt_detected_conf_0.25": 63,
+          "images_any_gt_detected_conf_0.25": 68,
+          "tp_conf_0.50": 71,
+          "recall_conf_0.50": 0.788889,
+          "recall_ci95_conf_0.50": [
+            0.693652,
+            0.860474
+          ],
+          "images_all_gt_detected_conf_0.50": 61,
+          "images_any_gt_detected_conf_0.50": 66,
+          "tp_conf_0.90": 55,
+          "recall_conf_0.90": 0.611111,
+          "recall_ci95_conf_0.90": [
+            0.507825,
+            0.705301
+          ],
+          "images_all_gt_detected_conf_0.90": 48,
+          "images_any_gt_detected_conf_0.90": 51,
+          "recall_ci95": [
+            0.743061,
+            0.896315
+          ]
+        },
+        "medium": {
+          "n_gt": 346,
+          "images_with_gt": 330,
+          "tp_iou50_any_conf": 346,
+          "fn_iou50_any_conf": 0,
+          "recall_iou50_any_conf": 1.0,
+          "images_all_gt_detected_iou50_any_conf": 330,
+          "images_any_gt_detected_iou50_any_conf": 330,
+          "tp_conf_0.25": 340,
+          "recall_conf_0.25": 0.982659,
+          "recall_ci95_conf_0.25": [
+            0.962689,
+            0.992029
+          ],
+          "images_all_gt_detected_conf_0.25": 326,
+          "images_any_gt_detected_conf_0.25": 326,
+          "tp_conf_0.50": 340,
+          "recall_conf_0.50": 0.982659,
+          "recall_ci95_conf_0.50": [
+            0.962689,
+            0.992029
+          ],
+          "images_all_gt_detected_conf_0.50": 326,
+          "images_any_gt_detected_conf_0.50": 326,
+          "tp_conf_0.90": 302,
+          "recall_conf_0.90": 0.872832,
+          "recall_ci95_conf_0.90": [
+            0.833588,
+            0.903889
+          ],
+          "images_all_gt_detected_conf_0.90": 288,
+          "images_any_gt_detected_conf_0.90": 288,
+          "recall_ci95": [
+            0.962689,
+            0.992029
+          ]
+        },
+        "large": {
+          "n_gt": 1987,
+          "images_with_gt": 1980,
+          "tp_iou50_any_conf": 1986,
+          "fn_iou50_any_conf": 1,
+          "recall_iou50_any_conf": 0.999497,
+          "images_all_gt_detected_iou50_any_conf": 1979,
+          "images_any_gt_detected_iou50_any_conf": 1979,
+          "tp_conf_0.25": 1953,
+          "recall_conf_0.25": 0.982889,
+          "recall_ci95_conf_0.25": [
+            0.976185,
+            0.987729
+          ],
+          "images_all_gt_detected_conf_0.25": 1946,
+          "images_any_gt_detected_conf_0.25": 1946,
+          "tp_conf_0.50": 1946,
+          "recall_conf_0.50": 0.979366,
+          "recall_ci95_conf_0.50": [
+            0.972128,
+            0.984754
+          ],
+          "images_all_gt_detected_conf_0.50": 1939,
+          "images_any_gt_detected_conf_0.50": 1939,
+          "tp_conf_0.90": 1900,
+          "recall_conf_0.90": 0.956215,
+          "recall_ci95_conf_0.90": [
+            0.946304,
+            0.964366
+          ],
+          "images_all_gt_detected_conf_0.90": 1894,
+          "images_any_gt_detected_conf_0.90": 1894,
+          "recall_ci95": [
+            0.976185,
+            0.987729
+          ]
+        },
+        "vertical_small": {
+          "n_gt": 26,
+          "images_with_gt": 23,
+          "tp_iou50_any_conf": 25,
+          "fn_iou50_any_conf": 1,
+          "recall_iou50_any_conf": 0.961538,
+          "images_all_gt_detected_iou50_any_conf": 22,
+          "images_any_gt_detected_iou50_any_conf": 22,
+          "tp_conf_0.25": 23,
+          "recall_conf_0.25": 0.884615,
+          "recall_ci95_conf_0.25": [
+            0.710241,
+            0.959968
+          ],
+          "images_all_gt_detected_conf_0.25": 21,
+          "images_any_gt_detected_conf_0.25": 22,
+          "tp_conf_0.50": 21,
+          "recall_conf_0.50": 0.807692,
+          "recall_ci95_conf_0.50": [
+            0.621237,
+            0.914929
+          ],
+          "images_all_gt_detected_conf_0.50": 20,
+          "images_any_gt_detected_conf_0.50": 21,
+          "tp_conf_0.90": 18,
+          "recall_conf_0.90": 0.692308,
+          "recall_ci95_conf_0.90": [
+            0.500117,
+            0.834987
+          ],
+          "images_all_gt_detected_conf_0.90": 17,
+          "images_any_gt_detected_conf_0.90": 18,
+          "recall_ci95": [
+            0.710241,
+            0.959968
+          ]
+        },
+        "horizontal_small": {
+          "n_gt": 64,
+          "images_with_gt": 51,
+          "tp_iou50_any_conf": 61,
+          "fn_iou50_any_conf": 3,
+          "recall_iou50_any_conf": 0.953125,
+          "images_all_gt_detected_iou50_any_conf": 48,
+          "images_any_gt_detected_iou50_any_conf": 48,
+          "tp_conf_0.25": 52,
+          "recall_conf_0.25": 0.8125,
+          "recall_ci95_conf_0.25": [
+            0.700256,
+            0.889354
+          ],
+          "images_all_gt_detected_conf_0.25": 42,
+          "images_any_gt_detected_conf_0.25": 46,
+          "tp_conf_0.50": 50,
+          "recall_conf_0.50": 0.78125,
+          "recall_ci95_conf_0.50": [
+            0.665672,
+            0.864977
+          ],
+          "images_all_gt_detected_conf_0.50": 41,
+          "images_any_gt_detected_conf_0.50": 45,
+          "tp_conf_0.90": 37,
+          "recall_conf_0.90": 0.578125,
+          "recall_ci95_conf_0.90": [
+            0.4561,
+            0.691302
+          ],
+          "images_all_gt_detected_conf_0.90": 31,
+          "images_any_gt_detected_conf_0.90": 33,
+          "recall_ci95": [
+            0.700256,
+            0.889354
+          ]
+        }
+      },
+      "images": 2376,
+      "instances": 2423
+    },
+    "test_rot270": {
+      "subsets": {
+        "all": {
+          "n_gt": 2423,
+          "images_with_gt": 2376,
+          "tp_iou50_any_conf": 2419,
+          "fn_iou50_any_conf": 4,
+          "recall_iou50_any_conf": 0.998349,
+          "images_all_gt_detected_iou50_any_conf": 2372,
+          "images_any_gt_detected_iou50_any_conf": 2373,
+          "tp_conf_0.25": 2384,
+          "recall_conf_0.25": 0.983904,
+          "recall_ci95_conf_0.25": [
+            0.978073,
+            0.988203
+          ],
+          "images_all_gt_detected_conf_0.25": 2342,
+          "images_any_gt_detected_conf_0.25": 2349,
+          "tp_conf_0.50": 2366,
+          "recall_conf_0.50": 0.976475,
+          "recall_ci95_conf_0.50": [
+            0.969644,
+            0.981798
+          ],
+          "images_all_gt_detected_conf_0.50": 2326,
+          "images_any_gt_detected_conf_0.50": 2335,
+          "tp_conf_0.90": 2260,
+          "recall_conf_0.90": 0.932728,
+          "recall_ci95_conf_0.90": [
+            0.922054,
+            0.942033
+          ],
+          "images_all_gt_detected_conf_0.90": 2228,
+          "images_any_gt_detected_conf_0.90": 2237,
+          "recall_ci95": [
+            0.978073,
+            0.988203
+          ]
+        },
+        "vertical": {
+          "n_gt": 1297,
+          "images_with_gt": 1289,
+          "tp_iou50_any_conf": 1296,
+          "fn_iou50_any_conf": 1,
+          "recall_iou50_any_conf": 0.999229,
+          "images_all_gt_detected_iou50_any_conf": 1288,
+          "images_any_gt_detected_iou50_any_conf": 1288,
+          "tp_conf_0.25": 1281,
+          "recall_conf_0.25": 0.987664,
+          "recall_ci95_conf_0.25": [
+            0.980055,
+            0.992393
+          ],
+          "images_all_gt_detected_conf_0.25": 1273,
+          "images_any_gt_detected_conf_0.25": 1274,
+          "tp_conf_0.50": 1272,
+          "recall_conf_0.50": 0.980725,
+          "recall_ci95_conf_0.50": [
+            0.9717,
+            0.98691
+          ],
+          "images_all_gt_detected_conf_0.50": 1265,
+          "images_any_gt_detected_conf_0.50": 1266,
+          "tp_conf_0.90": 1228,
+          "recall_conf_0.90": 0.9468,
+          "recall_ci95_conf_0.90": [
+            0.933214,
+            0.957748
+          ],
+          "images_all_gt_detected_conf_0.90": 1222,
+          "images_any_gt_detected_conf_0.90": 1223,
+          "recall_ci95": [
+            0.980055,
+            0.992393
+          ]
+        },
+        "horizontal": {
+          "n_gt": 1126,
+          "images_with_gt": 1089,
+          "tp_iou50_any_conf": 1123,
+          "fn_iou50_any_conf": 3,
+          "recall_iou50_any_conf": 0.997336,
+          "images_all_gt_detected_iou50_any_conf": 1086,
+          "images_any_gt_detected_iou50_any_conf": 1086,
+          "tp_conf_0.25": 1103,
+          "recall_conf_0.25": 0.979574,
+          "recall_ci95_conf_0.25": [
+            0.969535,
+            0.986351
+          ],
+          "images_all_gt_detected_conf_0.25": 1071,
+          "images_any_gt_detected_conf_0.25": 1076,
+          "tp_conf_0.50": 1094,
+          "recall_conf_0.50": 0.971581,
+          "recall_ci95_conf_0.50": [
+            0.960157,
+            0.979798
+          ],
+          "images_all_gt_detected_conf_0.50": 1063,
+          "images_any_gt_detected_conf_0.50": 1070,
+          "tp_conf_0.90": 1032,
+          "recall_conf_0.90": 0.916519,
+          "recall_ci95_conf_0.90": [
+            0.898912,
+            0.931293
+          ],
+          "images_all_gt_detected_conf_0.90": 1008,
+          "images_any_gt_detected_conf_0.90": 1015,
+          "recall_ci95": [
+            0.969535,
+            0.986351
+          ]
+        },
+        "small": {
+          "n_gt": 90,
+          "images_with_gt": 74,
+          "tp_iou50_any_conf": 86,
+          "fn_iou50_any_conf": 4,
+          "recall_iou50_any_conf": 0.955556,
+          "images_all_gt_detected_iou50_any_conf": 70,
+          "images_any_gt_detected_iou50_any_conf": 70,
+          "tp_conf_0.25": 80,
+          "recall_conf_0.25": 0.888889,
+          "recall_ci95_conf_0.25": [
+            0.807422,
+            0.938517
+          ],
+          "images_all_gt_detected_conf_0.25": 64,
+          "images_any_gt_detected_conf_0.25": 69,
+          "tp_conf_0.50": 76,
+          "recall_conf_0.50": 0.844444,
+          "recall_ci95_conf_0.50": [
+            0.755672,
+            0.905017
+          ],
+          "images_all_gt_detected_conf_0.50": 62,
+          "images_any_gt_detected_conf_0.50": 66,
+          "tp_conf_0.90": 56,
+          "recall_conf_0.90": 0.622222,
+          "recall_ci95_conf_0.90": [
+            0.518998,
+            0.71544
+          ],
+          "images_all_gt_detected_conf_0.90": 48,
+          "images_any_gt_detected_conf_0.90": 52,
+          "recall_ci95": [
+            0.807422,
+            0.938517
+          ]
+        },
+        "medium": {
+          "n_gt": 346,
+          "images_with_gt": 330,
+          "tp_iou50_any_conf": 346,
+          "fn_iou50_any_conf": 0,
+          "recall_iou50_any_conf": 1.0,
+          "images_all_gt_detected_iou50_any_conf": 330,
+          "images_any_gt_detected_iou50_any_conf": 330,
+          "tp_conf_0.25": 337,
+          "recall_conf_0.25": 0.973988,
+          "recall_ci95_conf_0.25": [
+            0.951311,
+            0.986256
+          ],
+          "images_all_gt_detected_conf_0.25": 324,
+          "images_any_gt_detected_conf_0.25": 325,
+          "tp_conf_0.50": 333,
+          "recall_conf_0.50": 0.962428,
+          "recall_ci95_conf_0.50": [
+            0.936787,
+            0.977913
+          ],
+          "images_all_gt_detected_conf_0.50": 320,
+          "images_any_gt_detected_conf_0.50": 323,
+          "tp_conf_0.90": 296,
+          "recall_conf_0.90": 0.855491,
+          "recall_ci95_conf_0.90": [
+            0.814538,
+            0.888638
+          ],
+          "images_all_gt_detected_conf_0.90": 283,
+          "images_any_gt_detected_conf_0.90": 286,
+          "recall_ci95": [
+            0.951311,
+            0.986256
+          ]
+        },
+        "large": {
+          "n_gt": 1987,
+          "images_with_gt": 1980,
+          "tp_iou50_any_conf": 1987,
+          "fn_iou50_any_conf": 0,
+          "recall_iou50_any_conf": 1.0,
+          "images_all_gt_detected_iou50_any_conf": 1980,
+          "images_any_gt_detected_iou50_any_conf": 1980,
+          "tp_conf_0.25": 1967,
+          "recall_conf_0.25": 0.989935,
+          "recall_ci95_conf_0.25": [
+            0.984504,
+            0.993475
+          ],
+          "images_all_gt_detected_conf_0.25": 1960,
+          "images_any_gt_detected_conf_0.25": 1961,
+          "tp_conf_0.50": 1957,
+          "recall_conf_0.50": 0.984902,
+          "recall_ci95_conf_0.50": [
+            0.978529,
+            0.989404
+          ],
+          "images_all_gt_detected_conf_0.50": 1950,
+          "images_any_gt_detected_conf_0.50": 1951,
+          "tp_conf_0.90": 1908,
+          "recall_conf_0.90": 0.960242,
+          "recall_ci95_conf_0.90": [
+            0.950725,
+            0.967982
+          ],
+          "images_all_gt_detected_conf_0.90": 1902,
+          "images_any_gt_detected_conf_0.90": 1903,
+          "recall_ci95": [
+            0.984504,
+            0.993475
+          ]
+        },
+        "vertical_small": {
+          "n_gt": 26,
+          "images_with_gt": 23,
+          "tp_iou50_any_conf": 25,
+          "fn_iou50_any_conf": 1,
+          "recall_iou50_any_conf": 0.961538,
+          "images_all_gt_detected_iou50_any_conf": 22,
+          "images_any_gt_detected_iou50_any_conf": 22,
+          "tp_conf_0.25": 24,
+          "recall_conf_0.25": 0.923077,
+          "recall_ci95_conf_0.25": [
+            0.758584,
+            0.978645
+          ],
+          "images_all_gt_detected_conf_0.25": 21,
+          "images_any_gt_detected_conf_0.25": 22,
+          "tp_conf_0.50": 22,
+          "recall_conf_0.50": 0.846154,
+          "recall_ci95_conf_0.50": [
+            0.664688,
+            0.9385
+          ],
+          "images_all_gt_detected_conf_0.50": 20,
+          "images_any_gt_detected_conf_0.50": 21,
+          "tp_conf_0.90": 19,
+          "recall_conf_0.90": 0.730769,
+          "recall_ci95_conf_0.90": [
+            0.53917,
+            0.862956
+          ],
+          "images_all_gt_detected_conf_0.90": 18,
+          "images_any_gt_detected_conf_0.90": 19,
+          "recall_ci95": [
+            0.758584,
+            0.978645
+          ]
+        },
+        "horizontal_small": {
+          "n_gt": 64,
+          "images_with_gt": 51,
+          "tp_iou50_any_conf": 61,
+          "fn_iou50_any_conf": 3,
+          "recall_iou50_any_conf": 0.953125,
+          "images_all_gt_detected_iou50_any_conf": 48,
+          "images_any_gt_detected_iou50_any_conf": 48,
+          "tp_conf_0.25": 56,
+          "recall_conf_0.25": 0.875,
+          "recall_ci95_conf_0.25": [
+            0.772254,
+            0.935278
+          ],
+          "images_all_gt_detected_conf_0.25": 43,
+          "images_any_gt_detected_conf_0.25": 47,
+          "tp_conf_0.50": 54,
+          "recall_conf_0.50": 0.84375,
+          "recall_ci95_conf_0.50": [
+            0.735719,
+            0.912852
+          ],
+          "images_all_gt_detected_conf_0.50": 42,
+          "images_any_gt_detected_conf_0.50": 45,
+          "tp_conf_0.90": 37,
+          "recall_conf_0.90": 0.578125,
+          "recall_ci95_conf_0.90": [
+            0.4561,
+            0.691302
+          ],
+          "images_all_gt_detected_conf_0.90": 30,
+          "images_any_gt_detected_conf_0.90": 33,
+          "recall_ci95": [
+            0.772254,
+            0.935278
+          ]
+        }
+      },
+      "per_image": {
+        "0.25": {
+          "images_with_gt": 2376,
+          "images_all_gt_detected": 2342,
+          "images_any_gt_detected": 2349,
+          "image_recall_all": 0.98569,
+          "image_recall_any": 0.988636
+        },
+        "0.50": {
+          "images_with_gt": 2376,
+          "images_all_gt_detected": 2326,
+          "images_any_gt_detected": 2335,
+          "image_recall_all": 0.978956,
+          "image_recall_any": 0.982744
+        },
+        "0.90": {
+          "images_with_gt": 2376,
+          "images_all_gt_detected": 2228,
+          "images_any_gt_detected": 2237,
+          "image_recall_all": 0.93771,
+          "image_recall_any": 0.941498
+        }
+      },
+      "confusion": {
+        "0.25": {
+          "tp": 2384,
+          "fp": 77,
+          "fn": 39,
+          "precision": 0.968712,
+          "recall": 0.983904
+        },
+        "0.50": {
+          "tp": 2366,
+          "fp": 54,
+          "fn": 57,
+          "precision": 0.977686,
+          "recall": 0.976475
+        },
+        "0.90": {
+          "tp": 2260,
+          "fp": 20,
+          "fn": 163,
+          "precision": 0.991228,
+          "recall": 0.932728
+        }
+      },
+      "by_orientation_size": {
+        "vertical": {
+          "n_gt": 1297,
+          "images_with_gt": 1289,
+          "tp_iou50_any_conf": 1296,
+          "fn_iou50_any_conf": 1,
+          "recall_iou50_any_conf": 0.999229,
+          "images_all_gt_detected_iou50_any_conf": 1288,
+          "images_any_gt_detected_iou50_any_conf": 1288,
+          "tp_conf_0.25": 1281,
+          "recall_conf_0.25": 0.987664,
+          "recall_ci95_conf_0.25": [
+            0.980055,
+            0.992393
+          ],
+          "images_all_gt_detected_conf_0.25": 1273,
+          "images_any_gt_detected_conf_0.25": 1274,
+          "tp_conf_0.50": 1272,
+          "recall_conf_0.50": 0.980725,
+          "recall_ci95_conf_0.50": [
+            0.9717,
+            0.98691
+          ],
+          "images_all_gt_detected_conf_0.50": 1265,
+          "images_any_gt_detected_conf_0.50": 1266,
+          "tp_conf_0.90": 1228,
+          "recall_conf_0.90": 0.9468,
+          "recall_ci95_conf_0.90": [
+            0.933214,
+            0.957748
+          ],
+          "images_all_gt_detected_conf_0.90": 1222,
+          "images_any_gt_detected_conf_0.90": 1223,
+          "recall_ci95": [
+            0.980055,
+            0.992393
+          ]
+        },
+        "horizontal": {
+          "n_gt": 1126,
+          "images_with_gt": 1089,
+          "tp_iou50_any_conf": 1123,
+          "fn_iou50_any_conf": 3,
+          "recall_iou50_any_conf": 0.997336,
+          "images_all_gt_detected_iou50_any_conf": 1086,
+          "images_any_gt_detected_iou50_any_conf": 1086,
+          "tp_conf_0.25": 1103,
+          "recall_conf_0.25": 0.979574,
+          "recall_ci95_conf_0.25": [
+            0.969535,
+            0.986351
+          ],
+          "images_all_gt_detected_conf_0.25": 1071,
+          "images_any_gt_detected_conf_0.25": 1076,
+          "tp_conf_0.50": 1094,
+          "recall_conf_0.50": 0.971581,
+          "recall_ci95_conf_0.50": [
+            0.960157,
+            0.979798
+          ],
+          "images_all_gt_detected_conf_0.50": 1063,
+          "images_any_gt_detected_conf_0.50": 1070,
+          "tp_conf_0.90": 1032,
+          "recall_conf_0.90": 0.916519,
+          "recall_ci95_conf_0.90": [
+            0.898912,
+            0.931293
+          ],
+          "images_all_gt_detected_conf_0.90": 1008,
+          "images_any_gt_detected_conf_0.90": 1015,
+          "recall_ci95": [
+            0.969535,
+            0.986351
+          ]
+        },
+        "small": {
+          "n_gt": 90,
+          "images_with_gt": 74,
+          "tp_iou50_any_conf": 86,
+          "fn_iou50_any_conf": 4,
+          "recall_iou50_any_conf": 0.955556,
+          "images_all_gt_detected_iou50_any_conf": 70,
+          "images_any_gt_detected_iou50_any_conf": 70,
+          "tp_conf_0.25": 80,
+          "recall_conf_0.25": 0.888889,
+          "recall_ci95_conf_0.25": [
+            0.807422,
+            0.938517
+          ],
+          "images_all_gt_detected_conf_0.25": 64,
+          "images_any_gt_detected_conf_0.25": 69,
+          "tp_conf_0.50": 76,
+          "recall_conf_0.50": 0.844444,
+          "recall_ci95_conf_0.50": [
+            0.755672,
+            0.905017
+          ],
+          "images_all_gt_detected_conf_0.50": 62,
+          "images_any_gt_detected_conf_0.50": 66,
+          "tp_conf_0.90": 56,
+          "recall_conf_0.90": 0.622222,
+          "recall_ci95_conf_0.90": [
+            0.518998,
+            0.71544
+          ],
+          "images_all_gt_detected_conf_0.90": 48,
+          "images_any_gt_detected_conf_0.90": 52,
+          "recall_ci95": [
+            0.807422,
+            0.938517
+          ]
+        },
+        "medium": {
+          "n_gt": 346,
+          "images_with_gt": 330,
+          "tp_iou50_any_conf": 346,
+          "fn_iou50_any_conf": 0,
+          "recall_iou50_any_conf": 1.0,
+          "images_all_gt_detected_iou50_any_conf": 330,
+          "images_any_gt_detected_iou50_any_conf": 330,
+          "tp_conf_0.25": 337,
+          "recall_conf_0.25": 0.973988,
+          "recall_ci95_conf_0.25": [
+            0.951311,
+            0.986256
+          ],
+          "images_all_gt_detected_conf_0.25": 324,
+          "images_any_gt_detected_conf_0.25": 325,
+          "tp_conf_0.50": 333,
+          "recall_conf_0.50": 0.962428,
+          "recall_ci95_conf_0.50": [
+            0.936787,
+            0.977913
+          ],
+          "images_all_gt_detected_conf_0.50": 320,
+          "images_any_gt_detected_conf_0.50": 323,
+          "tp_conf_0.90": 296,
+          "recall_conf_0.90": 0.855491,
+          "recall_ci95_conf_0.90": [
+            0.814538,
+            0.888638
+          ],
+          "images_all_gt_detected_conf_0.90": 283,
+          "images_any_gt_detected_conf_0.90": 286,
+          "recall_ci95": [
+            0.951311,
+            0.986256
+          ]
+        },
+        "large": {
+          "n_gt": 1987,
+          "images_with_gt": 1980,
+          "tp_iou50_any_conf": 1987,
+          "fn_iou50_any_conf": 0,
+          "recall_iou50_any_conf": 1.0,
+          "images_all_gt_detected_iou50_any_conf": 1980,
+          "images_any_gt_detected_iou50_any_conf": 1980,
+          "tp_conf_0.25": 1967,
+          "recall_conf_0.25": 0.989935,
+          "recall_ci95_conf_0.25": [
+            0.984504,
+            0.993475
+          ],
+          "images_all_gt_detected_conf_0.25": 1960,
+          "images_any_gt_detected_conf_0.25": 1961,
+          "tp_conf_0.50": 1957,
+          "recall_conf_0.50": 0.984902,
+          "recall_ci95_conf_0.50": [
+            0.978529,
+            0.989404
+          ],
+          "images_all_gt_detected_conf_0.50": 1950,
+          "images_any_gt_detected_conf_0.50": 1951,
+          "tp_conf_0.90": 1908,
+          "recall_conf_0.90": 0.960242,
+          "recall_ci95_conf_0.90": [
+            0.950725,
+            0.967982
+          ],
+          "images_all_gt_detected_conf_0.90": 1902,
+          "images_any_gt_detected_conf_0.90": 1903,
+          "recall_ci95": [
+            0.984504,
+            0.993475
+          ]
+        },
+        "vertical_small": {
+          "n_gt": 26,
+          "images_with_gt": 23,
+          "tp_iou50_any_conf": 25,
+          "fn_iou50_any_conf": 1,
+          "recall_iou50_any_conf": 0.961538,
+          "images_all_gt_detected_iou50_any_conf": 22,
+          "images_any_gt_detected_iou50_any_conf": 22,
+          "tp_conf_0.25": 24,
+          "recall_conf_0.25": 0.923077,
+          "recall_ci95_conf_0.25": [
+            0.758584,
+            0.978645
+          ],
+          "images_all_gt_detected_conf_0.25": 21,
+          "images_any_gt_detected_conf_0.25": 22,
+          "tp_conf_0.50": 22,
+          "recall_conf_0.50": 0.846154,
+          "recall_ci95_conf_0.50": [
+            0.664688,
+            0.9385
+          ],
+          "images_all_gt_detected_conf_0.50": 20,
+          "images_any_gt_detected_conf_0.50": 21,
+          "tp_conf_0.90": 19,
+          "recall_conf_0.90": 0.730769,
+          "recall_ci95_conf_0.90": [
+            0.53917,
+            0.862956
+          ],
+          "images_all_gt_detected_conf_0.90": 18,
+          "images_any_gt_detected_conf_0.90": 19,
+          "recall_ci95": [
+            0.758584,
+            0.978645
+          ]
+        },
+        "horizontal_small": {
+          "n_gt": 64,
+          "images_with_gt": 51,
+          "tp_iou50_any_conf": 61,
+          "fn_iou50_any_conf": 3,
+          "recall_iou50_any_conf": 0.953125,
+          "images_all_gt_detected_iou50_any_conf": 48,
+          "images_any_gt_detected_iou50_any_conf": 48,
+          "tp_conf_0.25": 56,
+          "recall_conf_0.25": 0.875,
+          "recall_ci95_conf_0.25": [
+            0.772254,
+            0.935278
+          ],
+          "images_all_gt_detected_conf_0.25": 43,
+          "images_any_gt_detected_conf_0.25": 47,
+          "tp_conf_0.50": 54,
+          "recall_conf_0.50": 0.84375,
+          "recall_ci95_conf_0.50": [
+            0.735719,
+            0.912852
+          ],
+          "images_all_gt_detected_conf_0.50": 42,
+          "images_any_gt_detected_conf_0.50": 45,
+          "tp_conf_0.90": 37,
+          "recall_conf_0.90": 0.578125,
+          "recall_ci95_conf_0.90": [
+            0.4561,
+            0.691302
+          ],
+          "images_all_gt_detected_conf_0.90": 30,
+          "images_any_gt_detected_conf_0.90": 33,
+          "recall_ci95": [
+            0.772254,
+            0.935278
+          ]
+        }
+      },
+      "images": 2376,
+      "instances": 2423
+    }
+  }
+}

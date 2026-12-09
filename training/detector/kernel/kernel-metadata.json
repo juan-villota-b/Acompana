@@ -1,0 +1,23 @@
+{
+  "id": "juandavid03/acompana-detector-cajas",
+  "title": "acompana-detector-cajas",
+  "code_file": "acompana-detector.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_tpu": false,
+  "enable_internet": true,
+  "keywords": [
+    "gpu",
+    "yolo",
+    "object-detection"
+  ],
+  "dataset_sources": [
+    "juandavid03/billetes-det-v2-payload"
+  ],
+  "kernel_sources": [],
+  "competition_sources": [],
+  "model_sources": [],
+  "machine_shape": "NvidiaTeslaT4"
+}

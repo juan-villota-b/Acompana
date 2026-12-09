@@ -1,0 +1,17 @@
+{
+  "comment": "Quality pass config for llm_demo prompt-file mode. It mirrors scripts/qa_bench.py: same system prompt, greedy decoding. Cap is 300 new tokens (the largest per-test cap in qa_bench.py); the tool-calling test is excluded because llm_demo exposes no tools parameter.",
+  "base_dir": "/home/david/llama-opt/mnn/models/LFM2.5-1.2B-Instruct-MNN/",
+  "llm_model": "llm.mnn",
+  "llm_weight": "llm.mnn.weight",
+  "llm_config": "llm_config.json",
+  "tokenizer_file": "tokenizer.mtok",
+  "backend_type": "cpu",
+  "thread_num": 6,
+  "precision": "low",
+  "memory": "low",
+  "sampler_type": "greedy",
+  "reuse_kv": false,
+  "max_all_tokens": 4096,
+  "max_new_tokens": 300,
+  "system_prompt": "Eres un asistente útil, preciso y honesto. Responde en español salvo que se te pida explícitamente otro idioma. No inventes datos: si no sabes algo, dilo."
+}

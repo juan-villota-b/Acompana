@@ -1,0 +1,188 @@
+{
+  "model": "350m-f16",
+  "base_url": "http://127.0.0.1:18080",
+  "server_ctx": 9216,
+  "code": "COR-7391",
+  "contexts": [
+    4096,
+    8192
+  ],
+  "positions": [
+    10,
+    50,
+    90
+  ],
+  "passed": 6,
+  "total": 6,
+  "min_pass": null,
+  "results": [
+    {
+      "ctx": 4096,
+      "depth": 10,
+      "pass": true,
+      "answer": "COR-7391",
+      "usage": {
+        "completion_tokens": 5,
+        "prompt_tokens": 4016,
+        "total_tokens": 4021,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "elapsed_s": 40.589,
+      "error": null,
+      "skipped": false,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 4016,
+        "prompt_ms": 40252.441,
+        "prompt_per_token_ms": 10.023018177290837,
+        "prompt_per_second": 99.77034684679124,
+        "predicted_n": 5,
+        "predicted_ms": 300.329,
+        "predicted_per_token_ms": 75.08225,
+        "predicted_per_second": 13.318727129248257
+      }
+    },
+    {
+      "ctx": 4096,
+      "depth": 50,
+      "pass": true,
+      "answer": "COR-7391",
+      "usage": {
+        "completion_tokens": 5,
+        "prompt_tokens": 4016,
+        "total_tokens": 4021,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "elapsed_s": 40.516,
+      "error": null,
+      "skipped": false,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 4016,
+        "prompt_ms": 40122.569,
+        "prompt_per_token_ms": 9.99067953187251,
+        "prompt_per_second": 100.09329163344451,
+        "predicted_n": 5,
+        "predicted_ms": 307.92,
+        "predicted_per_token_ms": 76.98,
+        "predicted_per_second": 12.990387113535983
+      }
+    },
+    {
+      "ctx": 4096,
+      "depth": 90,
+      "pass": true,
+      "answer": "COR-7391",
+      "usage": {
+        "completion_tokens": 5,
+        "prompt_tokens": 4016,
+        "total_tokens": 4021,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "elapsed_s": 40.245,
+      "error": null,
+      "skipped": false,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 4016,
+        "prompt_ms": 39860.394,
+        "prompt_per_token_ms": 9.925396912350598,
+        "prompt_per_second": 100.75163833051927,
+        "predicted_n": 5,
+        "predicted_ms": 298.585,
+        "predicted_per_token_ms": 74.64625,
+        "predicted_per_second": 13.39652025386406
+      }
+    },
+    {
+      "ctx": 8192,
+      "depth": 10,
+      "pass": true,
+      "answer": "COR-7391",
+      "usage": {
+        "completion_tokens": 5,
+        "prompt_tokens": 7923,
+        "total_tokens": 7928,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "elapsed_s": 104.912,
+      "error": null,
+      "skipped": false,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 7923,
+        "prompt_ms": 104373.78,
+        "prompt_per_token_ms": 13.173517606967058,
+        "prompt_per_second": 75.90986931775394,
+        "predicted_n": 5,
+        "predicted_ms": 428.596,
+        "predicted_per_token_ms": 107.149,
+        "predicted_per_second": 9.332798252900167
+      }
+    },
+    {
+      "ctx": 8192,
+      "depth": 50,
+      "pass": true,
+      "answer": "COR-7391",
+      "usage": {
+        "completion_tokens": 5,
+        "prompt_tokens": 7923,
+        "total_tokens": 7928,
+        "prompt_tokens_details": {
+          "cached_tokens": 3500
+        }
+      },
+      "elapsed_s": 72.913,
+      "error": null,
+      "skipped": false,
+      "timings": {
+        "cache_n": 3500,
+        "prompt_n": 4423,
+        "prompt_ms": 72281.167,
+        "prompt_per_token_ms": 16.34211327153516,
+        "prompt_per_second": 61.191596422343316,
+        "predicted_n": 5,
+        "predicted_ms": 431.366,
+        "predicted_per_token_ms": 107.8415,
+        "predicted_per_second": 9.272868051724059
+      }
+    },
+    {
+      "ctx": 8192,
+      "depth": 90,
+      "pass": true,
+      "answer": "COR-7391",
+      "usage": {
+        "completion_tokens": 5,
+        "prompt_tokens": 7923,
+        "total_tokens": 7928,
+        "prompt_tokens_details": {
+          "cached_tokens": 3500
+        }
+      },
+      "elapsed_s": 71.745,
+      "error": null,
+      "skipped": false,
+      "timings": {
+        "cache_n": 3500,
+        "prompt_n": 4423,
+        "prompt_ms": 71160.244,
+        "prompt_per_token_ms": 16.088682794483383,
+        "prompt_per_second": 62.155492327991446,
+        "predicted_n": 5,
+        "predicted_ms": 428.479,
+        "predicted_per_token_ms": 107.11975,
+        "predicted_per_second": 9.335346656428904
+      }
+    }
+  ]
+}

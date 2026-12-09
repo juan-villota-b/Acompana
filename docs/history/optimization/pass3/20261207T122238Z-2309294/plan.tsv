@@ -1,0 +1,12 @@
+p3	1.2b:ctl:d8128:for-noomp_q4	1
+p3	1.2b:noomp_q4:d8128	1
+p3	1.2b:ctl:d8128:for-fagqa	1
+p3	1.2b:fagqa:d8128	1
+p3	350m:ctl:d8128:for-noomp_q4	1
+p3	350m:noomp_q4:d8128	1
+p3	350m:ctl:d8128:for-fagqa	1
+p3	350m:fagqa:d8128	1
+p3	1.2b:ctl:d0:for-fagqa	1
+p3	1.2b:fagqa:d0	1
+p3	350m:ctl:d0:for-fagqa	1
+p3	350m:fagqa:d0	1

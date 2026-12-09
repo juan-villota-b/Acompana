@@ -1,0 +1,99 @@
+{
+  "checkpoint": "training/detector/artifacts/best.pt (epoch 46)",
+  "ultralytics": "8.4.220",
+  "val": {
+    "class_names": [
+      "billete"
+    ],
+    "map50_95": 0.948,
+    "map50": 0.9899,
+    "precision_best_f1": 0.9931,
+    "recall_best_f1": 0.9909,
+    "per_class_map50_95": {
+      "billete": 0.948
+    },
+    "per_class_ap50": {
+      "billete": 0.9899
+    },
+    "speed_ms_per_image": {
+      "preprocess": 0.8,
+      "inference": 4.8,
+      "loss": 0.0,
+      "postprocess": 0.2
+    },
+    "save_dir": "local CPU reproduction"
+  },
+  "test": {
+    "class_names": [
+      "billete"
+    ],
+    "map50_95": 0.9552,
+    "map50": 0.99,
+    "precision_best_f1": 0.9989,
+    "recall_best_f1": 0.993,
+    "per_class_map50_95": {
+      "billete": 0.9552
+    },
+    "per_class_ap50": {
+      "billete": 0.99
+    },
+    "speed_ms_per_image": {
+      "preprocess": 0.8,
+      "inference": 4.8,
+      "loss": 0.0,
+      "postprocess": 0.2
+    },
+    "save_dir": "local CPU reproduction"
+  },
+  "rotated": {
+    "test_rot090": {
+      "class_names": [
+        "billete"
+      ],
+      "map50_95": 0.953,
+      "map50": 0.99,
+      "precision_best_f1": 0.997,
+      "recall_best_f1": 0.9955,
+      "per_class_map50_95": {
+        "billete": 0.953
+      },
+      "per_class_ap50": {
+        "billete": 0.99
+      },
+      "speed_ms_per_image": {
+        "preprocess": 0.8,
+        "inference": 4.8,
+        "loss": 0.0,
+        "postprocess": 0.2
+      },
+      "save_dir": "local CPU reproduction"
+    },
+    "test_rot270": {
+      "class_names": [
+        "billete"
+      ],
+      "map50_95": 0.952,
+      "map50": 0.9901,
+      "precision_best_f1": 0.998,
+      "recall_best_f1": 0.994,
+      "per_class_map50_95": {
+        "billete": 0.952
+      },
+      "per_class_ap50": {
+        "billete": 0.9901
+      },
+      "speed_ms_per_image": {
+        "preprocess": 0.8,
+        "inference": 4.8,
+        "loss": 0.0,
+        "postprocess": 0.2
+      },
+      "save_dir": "local CPU reproduction"
+    }
+  },
+  "operating_point_conf": 0.001,
+  "iou_threshold": 0.7,
+  "data_yaml": "training/detector/.local_prep/det_dataset/data.yaml",
+  "source": "Local CPU reproduction with the downloaded best.pt after the Kaggle eval stage hit CUDA OOM in the custom predict pass. Kaggle GPU log agrees: val 0.9489/0.9899/0.9926/0.9908; test 0.9552/0.9900/0.9992/0.9932; rot90 0.953/0.9900/0.997/0.9955; rot270 0.952/0.9901/0.998/0.9946.",
+  "note": "mAP50-95 for rot90/rot270 and precision are reported to 3 decimals in the Ultralytics log; val/test to 4 decimals. Speed is the T4 measurement from the Kaggle log; CPU inference was ~42 ms/image in this laptop."
+}

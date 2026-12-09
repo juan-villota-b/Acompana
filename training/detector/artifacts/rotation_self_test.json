@@ -1,0 +1,96 @@
+{
+  "pass": true,
+  "real": {
+    "angles": [
+      90,
+      180,
+      270
+    ],
+    "crop_pairs": 75,
+    "max_area_error": 0.0,
+    "max_crop_abs_diff": 0.0,
+    "mean_crop_abs_diff": 0.0,
+    "pass": true,
+    "qa_image": "/kaggle/working/qa/rotation_check.jpg",
+    "records": [],
+    "samples": 24,
+    "tolerance": 8.0
+  },
+  "synthetic": [
+    {
+      "actual_px": [
+        330,
+        40,
+        450,
+        230
+      ],
+      "angle": 90,
+      "input_shape": [
+        480,
+        640
+      ],
+      "max_deviation_px": 0,
+      "output_shape": [
+        640,
+        480
+      ],
+      "pass": true,
+      "predicted_px": [
+        330,
+        40,
+        450,
+        230
+      ]
+    },
+    {
+      "actual_px": [
+        393,
+        319,
+        583,
+        439
+      ],
+      "angle": 180,
+      "input_shape": [
+        480,
+        640
+      ],
+      "max_deviation_px": 0,
+      "output_shape": [
+        480,
+        640
+      ],
+      "pass": true,
+      "predicted_px": [
+        393,
+        319,
+        583,
+        439
+      ]
+    },
+    {
+      "actual_px": [
+        52,
+        376,
+        172,
+        566
+      ],
+      "angle": 270,
+      "input_shape": [
+        480,
+        640
+      ],
+      "max_deviation_px": 0,
+      "output_shape": [
+        640,
+        480
+      ],
+      "pass": true,
+      "predicted_px": [
+        52,
+        376,
+        172,
+        566
+      ]
+    }
+  ]
+}

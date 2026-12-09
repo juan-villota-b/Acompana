@@ -1,0 +1,1 @@
+"""Acompaña local accessibility MVP."""

@@ -1,0 +1,16 @@
+{
+  "comment": "MNN 8K config used by both 8K workloads: primary pp7680 + tg512 (n_ctx 8192) and secondary comparison pp8192 + tg128 (n_ctx 8320). max_all_tokens 8448 covers the larger of the two plus special tokens. Thread count is supplied by llm_bench -t.",
+  "base_dir": "/home/david/llama-opt/mnn/models/LFM2.5-1.2B-Instruct-MNN/",
+  "llm_model": "llm.mnn",
+  "llm_weight": "llm.mnn.weight",
+  "llm_config": "llm_config.json",
+  "tokenizer_file": "tokenizer.mtok",
+  "backend_type": "cpu",
+  "thread_num": 6,
+  "precision": "low",
+  "memory": "low",
+  "sampler_type": "greedy",
+  "reuse_kv": false,
+  "max_all_tokens": 8448,
+  "max_new_tokens": 512
+}

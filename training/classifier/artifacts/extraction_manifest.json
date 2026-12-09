@@ -1,0 +1,122 @@
+[
+  {
+    "name": "artifacts/",
+    "path": "training/classifier/artifacts/artifacts",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "artifacts/README.md",
+    "path": "training/classifier/artifacts/README.md",
+    "bytes": 768,
+    "sha256": "bb51c9bcc4105ad4ac6262c40834a2f35ab293eca50441c93530de9bb8967542"
+  },
+  {
+    "name": "artifacts/classes.json",
+    "path": "training/classifier/artifacts/classes.json",
+    "bytes": 1112,
+    "sha256": "e46fdfa0a6485a2b1c1e3f4eb61c520baf866a26e8263fe229666dc7bbcf021a"
+  },
+  {
+    "name": "artifacts/best.pt",
+    "path": "training/classifier/artifacts/best.pt",
+    "bytes": 3202301,
+    "sha256": "1f07eb8f7db233bf9f7daccb7b34ec032ea571b78b661f59750603c58adf7d4b"
+  },
+  {
+    "name": "artifacts/crop_summary.json",
+    "path": "training/classifier/artifacts/crop_summary.json",
+    "bytes": 648,
+    "sha256": "8dcd21134563e0898a0058b031ce03a7ea435588629535d38d0e7b8fb1a9e3c3"
+  },
+  {
+    "name": "artifacts/onnx_check.json",
+    "path": "training/classifier/artifacts/onnx_check.json",
+    "bytes": 1375,
+    "sha256": "571002b6c13077933236308829cccf2491dea92ef4e2256f37537fd6c3daae9c"
+  },
+  {
+    "name": "artifacts/confusion_test_real.png",
+    "path": "training/classifier/artifacts/confusion_test_real.png",
+    "bytes": 55452,
+    "sha256": "b20eeccfadc6ee084684e4dcdeb855a54b8f130a71dcf813b3568525df18ebab"
+  },
+  {
+    "name": "artifacts/train_results.csv",
+    "path": "training/classifier/artifacts/train_results.csv",
+    "bytes": 3729,
+    "sha256": "0103a221477a7a8de6737916b1d4cd8a49840710375ea01ba617f211a4833fc8"
+  },
+  {
+    "name": "artifacts/test_predictions.csv",
+    "path": "training/classifier/artifacts/test_predictions.csv",
+    "bytes": 253667,
+    "sha256": "8a83301e1cff522ab147372689c42bf7e0046c19315cfbd007827232e955ca95"
+  },
+  {
+    "name": "artifacts/billetes_classifier.onnx",
+    "path": "training/classifier/artifacts/billetes_classifier.onnx",
+    "bytes": 6186716,
+    "sha256": "e790366fdabf345ee23a33f6b32f63b8daf4fd35424d2cbf491537cdf35e5d6a"
+  },
+  {
+    "name": "artifacts/crop_samples.jpg",
+    "path": "training/classifier/artifacts/crop_samples.jpg",
+    "bytes": 73473,
+    "sha256": "e1e60bbdc64e959824bdd4c7393827139dde03d42a0f6dfebd731e72f54269bc"
+  },
+  {
+    "name": "artifacts/metrics.json",
+    "path": "training/classifier/artifacts/metrics.json",
+    "bytes": 44249,
+    "sha256": "a3bf9040159e2b4f1bcb2fe09d8d6ff14ff8cda7c0e2e0fb40d29b1737148c67"
+  },
+  {
+    "name": "artifacts/train_summary.json",
+    "path": "training/classifier/artifacts/train_summary.json",
+    "bytes": 372,
+    "sha256": "c769e77bf4be414e7181dcb8cde5fb0a6853114458042b7f8648accfd85dd1a0"
+  },
+  {
+    "name": "artifacts/confusion_test_vertical.png",
+    "path": "training/classifier/artifacts/confusion_test_vertical.png",
+    "bytes": 56828,
+    "sha256": "5713f5e4dc44a8a024f94ab54e001b6aea1511f0e55b13b8f9d907dc12b4612c"
+  },
+  {
+    "name": "artifacts/train_args.yaml",
+    "path": "training/classifier/artifacts/train_args.yaml",
+    "bytes": 1720,
+    "sha256": "ae17b57a2d3f4065745f41ec3a14ee87f7f750448f7caa1e6b2a83de10f50580"
+  },
+  {
+    "name": "artifacts/data.yaml",
+    "path": "training/classifier/artifacts/data.yaml",
+    "bytes": 302,
+    "sha256": "662999e4bab3eee9b4f9888c3ee325ee37ab1001c35fa6e0dfb1a708a30f796f"
+  },
+  {
+    "name": "artifacts/stats.json",
+    "path": "training/classifier/artifacts/stats.json",
+    "bytes": 1336,
+    "sha256": "15928e564f349e18baea83a986f01af5ec7b254ac7f5ecbcb10792cac4083ec6"
+  },
+  {
+    "name": "artifacts/best.onnx",
+    "path": "training/classifier/artifacts/best.onnx",
+    "bytes": 6186716,
+    "sha256": "e790366fdabf345ee23a33f6b32f63b8daf4fd35424d2cbf491537cdf35e5d6a"
+  },
+  {
+    "name": "artifacts/confusion_val_real.png",
+    "path": "training/classifier/artifacts/confusion_val_real.png",
+    "bytes": 58018,
+    "sha256": "98ae158d1f47736e8b682b5c80f698dc97d2bde7931ec93cb947ac53aeeda4e7"
+  },
+  {
+    "name": "artifacts/RUN_STATUS.json",
+    "path": "training/classifier/artifacts/RUN_STATUS.json",
+    "bytes": 1364,
+    "sha256": "feb31cadd8b78c1d76237f0d71676970b510512b454d0a9fe918e2a2a0c5130a"
+  }
+]

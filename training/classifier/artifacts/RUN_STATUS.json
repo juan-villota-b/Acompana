@@ -1,0 +1,60 @@
+{
+  "status": "ok",
+  "model": "yolo26n-cls.pt",
+  "epochs_requested": 30,
+  "epochs_completed": 30,
+  "imgsz": 224,
+  "batch": 128,
+  "cls_pw": 0.5,
+  "padding": 0.15,
+  "crop_size": 256,
+  "train_duration_min": 137.0,
+  "crop_duration_s": 149.4,
+  "class_order": [
+    {
+      "index": 0,
+      "denomination": "100.000"
+    },
+    {
+      "index": 1,
+      "denomination": "5.000"
+    },
+    {
+      "index": 2,
+      "denomination": "50.000"
+    },
+    {
+      "index": 3,
+      "denomination": "10.000"
+    },
+    {
+      "index": 4,
+      "denomination": "2.000"
+    },
+    {
+      "index": 5,
+      "denomination": "20.000"
+    },
+    {
+      "index": 6,
+      "denomination": "1.000"
+    }
+  ],
+  "key_metrics": {
+    "val_real_accuracy": 0.9978411053540587,
+    "val_real_balanced_accuracy": 0.9980701873250512,
+    "val_vertical_accuracy": 0.9965457685664939,
+    "test_real_accuracy": 0.9958728848534875,
+    "test_real_balanced_accuracy": 0.9961276808017817,
+    "test_vertical_accuracy": 0.9975237309120925,
+    "test_vertical_balanced_accuracy": 0.9976912116746036,
+    "test_5000_as_20000": 0.013888888888888888,
+    "test_20000_as_5000": 0.0
+  },
+  "artifacts": {
+    "onnx": "artifacts/billetes_classifier.onnx",
+    "best_pt": "artifacts/best.pt",
+    "metrics": "artifacts/metrics.json",
+    "predictions": "artifacts/test_predictions.csv"
+  }
+}

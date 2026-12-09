@@ -1,0 +1,46 @@
+membench	membench:build	ok	0	2026-12-07T05:29:55Z	2026-12-07T05:30:02Z	/home/david/llama-opt/logs/pass1/20261207T052943Z-2049682/blocks/membench-build.out.log	gcc -O3 ok
+membench	membench:smoke	ok	0	2026-12-07T05:30:02Z	2026-12-07T05:30:08Z	raw/membench/smoke-16MiB-t1.jsonl	reps=1
+membench	mb:read:256:t1	ok	0	2026-12-07T05:30:09Z	2026-12-07T05:30:15Z	raw/membench/read-256MiB-t1.jsonl	reps=5
+membench	mb:read:256:t2	ok	0	2026-12-07T05:30:15Z	2026-12-07T05:30:22Z	raw/membench/read-256MiB-t2.jsonl	reps=5
+membench	mb:read:256:t3	ok	0	2026-12-07T05:30:22Z	2026-12-07T05:30:29Z	raw/membench/read-256MiB-t3.jsonl	reps=5
+membench	mb:read:256:t4	ok	0	2026-12-07T05:30:29Z	2026-12-07T05:30:36Z	raw/membench/read-256MiB-t4.jsonl	reps=5
+membench	mb:read:256:t5	ok	0	2026-12-07T05:30:36Z	2026-12-07T05:30:43Z	raw/membench/read-256MiB-t5.jsonl	reps=5
+membench	mb:read:256:t6	ok	0	2026-12-07T05:30:43Z	2026-12-07T05:30:50Z	raw/membench/read-256MiB-t6.jsonl	reps=5
+membench	mb:read:256:t7	ok	0	2026-12-07T05:30:50Z	2026-12-07T05:30:57Z	raw/membench/read-256MiB-t7.jsonl	reps=5
+membench	mb:read:256:t8	ok	0	2026-12-07T05:30:57Z	2026-12-07T05:31:04Z	raw/membench/read-256MiB-t8.jsonl	reps=5
+membench	mb:triad:256:t1	ok	0	2026-12-07T05:31:04Z	2026-12-07T05:31:11Z	raw/membench/triad-256MiB-t1.jsonl	reps=5
+membench	mb:triad:256:t2	ok	0	2026-12-07T05:31:11Z	2026-12-07T05:31:18Z	raw/membench/triad-256MiB-t2.jsonl	reps=5
+membench	mb:triad:256:t3	ok	0	2026-12-07T05:31:18Z	2026-12-07T05:31:25Z	raw/membench/triad-256MiB-t3.jsonl	reps=5
+membench	mb:triad:256:t4	ok	0	2026-12-07T05:31:25Z	2026-12-07T05:31:32Z	raw/membench/triad-256MiB-t4.jsonl	reps=5
+membench	mb:triad:256:t5	ok	0	2026-12-07T05:31:32Z	2026-12-07T05:31:39Z	raw/membench/triad-256MiB-t5.jsonl	reps=5
+membench	mb:triad:256:t6	ok	0	2026-12-07T05:31:39Z	2026-12-07T05:31:46Z	raw/membench/triad-256MiB-t6.jsonl	reps=5
+membench	mb:triad:256:t7	ok	0	2026-12-07T05:31:46Z	2026-12-07T05:31:53Z	raw/membench/triad-256MiB-t7.jsonl	reps=5
+membench	mb:triad:256:t8	ok	0	2026-12-07T05:31:53Z	2026-12-07T05:32:00Z	raw/membench/triad-256MiB-t8.jsonl	reps=5
+membench	mb:read:768:t1	ok	0	2026-12-07T05:32:00Z	2026-12-07T05:32:12Z	raw/membench/read-768MiB-t1.jsonl	reps=5
+membench	mb:read:768:t2	ok	0	2026-12-07T05:32:12Z	2026-12-07T05:32:24Z	raw/membench/read-768MiB-t2.jsonl	reps=5
+membench	mb:read:768:t3	ok	0	2026-12-07T05:32:24Z	2026-12-07T05:32:36Z	raw/membench/read-768MiB-t3.jsonl	reps=5
+membench	mb:read:768:t4	ok	0	2026-12-07T05:32:36Z	2026-12-07T05:32:43Z	raw/membench/read-768MiB-t4.jsonl	reps=5
+membench	mb:read:768:t5	ok	0	2026-12-07T05:32:43Z	2026-12-07T05:32:50Z	raw/membench/read-768MiB-t5.jsonl	reps=5
+membench	mb:read:768:t6	ok	0	2026-12-07T05:32:50Z	2026-12-07T05:32:57Z	raw/membench/read-768MiB-t6.jsonl	reps=5
+membench	mb:read:768:t7	ok	0	2026-12-07T05:32:57Z	2026-12-07T05:33:04Z	raw/membench/read-768MiB-t7.jsonl	reps=5
+membench	mb:read:768:t8	ok	0	2026-12-07T05:33:04Z	2026-12-07T05:33:16Z	raw/membench/read-768MiB-t8.jsonl	reps=5
+membench	mb:triad:768:t1	ok	0	2026-12-07T05:33:16Z	2026-12-07T05:33:23Z	raw/membench/triad-768MiB-t1.jsonl	reps=5
+membench	mb:triad:768:t2	ok	0	2026-12-07T05:33:23Z	2026-12-07T05:33:30Z	raw/membench/triad-768MiB-t2.jsonl	reps=5
+membench	mb:triad:768:t3	ok	0	2026-12-07T05:33:30Z	2026-12-07T05:33:37Z	raw/membench/triad-768MiB-t3.jsonl	reps=5
+membench	mb:triad:768:t4	ok	0	2026-12-07T05:33:37Z	2026-12-07T05:33:44Z	raw/membench/triad-768MiB-t4.jsonl	reps=5
+membench	mb:triad:768:t5	ok	0	2026-12-07T05:33:44Z	2026-12-07T05:33:51Z	raw/membench/triad-768MiB-t5.jsonl	reps=5
+membench	mb:triad:768:t6	ok	0	2026-12-07T05:33:51Z	2026-12-07T05:33:57Z	raw/membench/triad-768MiB-t6.jsonl	reps=5
+membench	mb:triad:768:t7	ok	0	2026-12-07T05:33:57Z	2026-12-07T05:34:04Z	raw/membench/triad-768MiB-t7.jsonl	reps=5
+membench	mb:triad:768:t8	ok	0	2026-12-07T05:34:04Z	2026-12-07T05:34:11Z	raw/membench/triad-768MiB-t8.jsonl	reps=5
+baseline_1.2b	lb:1.2b:d0	ok	0	2026-12-07T05:34:13Z	2026-12-07T05:39:38Z	raw/llama-bench/1.2b-d0.jsonl	validated:records=1 n_ctx=512
+baseline_1.2b	lb:1.2b:4k	ok	0	2026-12-07T05:39:38Z	2026-12-07T05:50:04Z	raw/llama-bench/1.2b-4k.jsonl	validated:records=1 n_ctx=4096
+baseline_1.2b	lb:1.2b:8k	ok	0	2026-12-07T05:50:04Z	2026-12-07T06:06:47Z	raw/llama-bench/1.2b-8k.jsonl	validated:records=1 n_ctx=8192
+baseline_1.2b	lb:1.2b:pp512	ok	0	2026-12-07T06:06:47Z	2026-12-07T06:08:25Z	raw/llama-bench/1.2b-pp512.jsonl	validated:records=1 n_ctx=512
+baseline_350m	lb:350m:d0	ok	0	2026-12-07T06:08:26Z	2026-12-07T06:10:39Z	raw/llama-bench/350m-d0.jsonl	validated:records=1 n_ctx=512
+baseline_350m	lb:350m:4k	ok	0	2026-12-07T06:10:39Z	2026-12-07T06:14:53Z	raw/llama-bench/350m-4k.jsonl	validated:records=1 n_ctx=4096
+baseline_350m	lb:350m:8k	ok	0	2026-12-07T06:14:53Z	2026-12-07T06:22:07Z	raw/llama-bench/350m-8k.jsonl	validated:records=1 n_ctx=8192
+baseline_350m	lb:350m:pp512	ok	0	2026-12-07T06:22:07Z	2026-12-07T06:22:49Z	raw/llama-bench/350m-pp512.jsonl	validated:records=1 n_ctx=512
+thread_screen	scr:1.2b:t4-0xf0-s1	ok	0	2026-12-07T06:22:50Z	2026-12-07T06:24:18Z	raw/llama-bench/screen-1.2b-t4-0xf0-s1.jsonl	validated:records=2 n_ctx=128,128
+thread_screen	scr:1.2b:t5-0xf8-s1	ok	0	2026-12-07T06:24:18Z	2026-12-07T06:25:41Z	raw/llama-bench/screen-1.2b-t5-0xf8-s1.jsonl	validated:records=2 n_ctx=128,128
+thread_screen	scr:1.2b:t6-0xfc-s1	ok	0	2026-12-07T06:25:41Z	2026-12-07T06:27:03Z	raw/llama-bench/screen-1.2b-t6-0xfc-s1.jsonl	validated:records=2 n_ctx=128,128
+thread_screen	scr:1.2b:t7-0xfe-s1	aborted	15	2026-12-07T06:27:03Z	2026-12-07T06:28:17Z	raw/llama-bench/screen-1.2b-t7-0xfe-s1.jsonl	emergency=thermal_emergency

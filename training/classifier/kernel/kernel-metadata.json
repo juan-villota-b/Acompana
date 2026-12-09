@@ -1,0 +1,17 @@
+{
+  "id": "juandavid03/acompana-clasificador-billetes",
+  "title": "Acompana clasificador billetes",
+  "code_file": "acompana-clasificador-billetes.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_tpu": false,
+  "enable_internet": true,
+  "dataset_sources": [
+    "juandavid03/billetes-det-v2-payload"
+  ],
+  "competition_sources": [],
+  "kernel_sources": [],
+  "model_sources": []
+}

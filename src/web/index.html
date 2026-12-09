@@ -1,0 +1,614 @@
+<!doctype html>
+<html lang="es" data-theme="dark" data-text-size="normal">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Acompaña · asistente local de baja visión</title>
+  <meta name="description" content="Asistente local para personas con baja visión: cuenta billetes colombianos, lee texto, pone recordatorios y conversa sin internet.">
+  <meta name="theme-color" content="#0c0f12">
+  <meta name="color-scheme" content="dark light">
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="preload" href="/static/fonts/plex-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/static/fonts/plex-sans-600.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/styles.css?v=20261209-24">
+  <script src="/static/app.js?v=20261209-24" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Saltar al contenido</a>
+  <a class="skip-link skip-link--second" href="#hands-free">Ir a Manos libres</a>
+
+  <div class="app">
+    <aside class="rail" aria-label="Navegación principal">
+      <a class="brand" href="#now" aria-label="Acompaña, asistente local, ir al inicio">
+        <span class="brand__mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40" width="34" height="34" focusable="false">
+            <path d="M8 14V8h6M26 8h6v6M32 26v6h-6M14 32H8v-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"/>
+            <circle cx="20" cy="20" r="5.2" fill="none" stroke="currentColor" stroke-width="2.6"/>
+            <circle cx="20" cy="20" r="1.7" fill="currentColor"/>
+          </svg>
+        </span>
+        <span class="brand__text">
+          <span class="brand__name">Acompaña</span>
+          <span class="brand__tagline">Asistente local</span>
+        </span>
+      </a>
+
+      <nav class="tabs" role="tablist" aria-label="Secciones">
+        <button class="tab" id="tab-now" type="button" role="tab" aria-selected="true" aria-controls="view-now" data-view="now">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M4 11.5 12 4l8 7.5V20H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.5 20v-5h5v5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+          <span>Ahora</span>
+        </button>
+        <button class="tab" id="tab-chats" type="button" role="tab" aria-selected="false" aria-controls="view-chats" data-view="chats" tabindex="-1">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M4 5h16v11H9l-4 3v-3H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 9h8M8 12h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <span>Chats</span>
+        </button>
+        <button class="tab" id="tab-metrics" type="button" role="tab" aria-selected="false" aria-controls="view-metrics" data-view="metrics" tabindex="-1">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M4 19V5M4 19h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M8 15v-4M12 15V7M16 15v-6M20 15v-2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          <span>Métricas</span>
+        </button>
+        <button class="tab" id="tab-settings" type="button" role="tab" aria-selected="false" aria-controls="view-settings" data-view="settings" tabindex="-1">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <span>Ajustes</span>
+        </button>
+        <button class="tab" id="tab-help" type="button" role="tab" aria-selected="false" aria-controls="view-help" data-view="help" tabindex="-1">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.7 2.2c-.8.5-1.3 1-1.3 1.9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="17" r="1.1" fill="currentColor"/></svg>
+          <span>Ayuda</span>
+        </button>
+      </nav>
+
+      <div class="rail__actions">
+        <button class="rail-btn" id="read-view" type="button">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <span>Leer pantalla</span>
+        </button>
+        <button class="rail-btn" id="open-onboarding" type="button">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M5 5.5A2.5 2.5 0 0 1 7.5 3H19v15H7.5A2.5 2.5 0 0 0 5 20.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 7h7M8 10h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <span>Guía rápida</span>
+        </button>
+      </div>
+
+      <p class="rail__privacy"><span class="live-dot" aria-hidden="true"></span> 100 % local · sin internet</p>
+    </aside>
+
+    <div class="workspace">
+      <header class="topbar">
+        <p class="statusline"><span class="live-dot" aria-hidden="true"></span><span id="global-status" role="status" aria-live="polite">Comprobando el sistema…</span></p>
+        <div class="models" role="group" aria-label="Estado de los modelos">
+          <span class="model" data-model="vision" data-state="checking">
+            <span class="model__name">Visión</span>
+            <span class="model__state"><span class="model__dot" aria-hidden="true"></span><span class="model__state-text">Comprobando</span></span>
+          </span>
+          <span class="model" data-model="asr" data-state="checking">
+            <span class="model__name">Escucha</span>
+            <span class="model__state"><span class="model__dot" aria-hidden="true"></span><span class="model__state-text">Comprobando</span></span>
+          </span>
+          <span class="model" data-model="tts" data-state="checking">
+            <span class="model__name">Voz</span>
+            <span class="model__state"><span class="model__dot" aria-hidden="true"></span><span class="model__state-text">Comprobando</span></span>
+          </span>
+          <span class="model" data-model="ocr" data-state="checking">
+            <span class="model__name">Texto</span>
+            <span class="model__state"><span class="model__dot" aria-hidden="true"></span><span class="model__state-text">Comprobando</span></span>
+          </span>
+          <span class="model" data-model="agent" data-state="checking">
+            <span class="model__name">Agente</span>
+            <span class="model__state"><span class="model__dot" aria-hidden="true"></span><span class="model__state-text">Comprobando</span></span>
+          </span>
+        </div>
+        <p class="sr-only" id="models-summary" role="status" aria-live="polite"></p>
+      </header>
+
+      <main id="main" class="main" tabindex="-1">
+        <section id="view-now" class="view view--now" role="tabpanel" aria-labelledby="tab-now" tabindex="-1">
+          <h1 class="sr-only" id="now-title">Acompaña · manos libres</h1>
+
+          <section class="panel mic-dock" aria-labelledby="mic-dock-title">
+            <div class="mic-dock__orb">
+              <button class="orb orb--dock" id="hands-free" type="button" aria-pressed="false" aria-describedby="hands-free-status hands-free-help">
+                <span class="orb__ring" aria-hidden="true"></span>
+                <span class="orb__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="30" height="30" focusable="false"><rect x="9" y="2.8" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+                </span>
+                <span class="orb__label" id="hands-free-label">Manos libres</span>
+              </button>
+            </div>
+            <div class="mic-dock__info">
+              <p class="eyebrow" id="mic-dock-title">Micrófono</p>
+              <p class="orb__status" id="hands-free-status" role="status" aria-live="polite">Pulsa y di “Acompaña”. Cada orden se cierra sola.</p>
+              <div class="vad" id="vad" data-state="idle" aria-hidden="true">
+                <span class="vad__label" id="vad-label">Micrófono</span>
+                <span class="vad__track"><span id="vad-level"></span></span>
+              </div>
+              <p class="listen-status" id="listen-status" role="status" aria-live="polite">Micrófono listo.</p>
+              <p class="partial sr-only" id="partial" aria-live="off">El texto de lo que digas aparecerá aquí.</p>
+              <p class="sr-only" id="hands-free-help">Al activarlo, el micrófono queda abierto. Di Acompaña y tu orden, por ejemplo: Acompaña, ¿qué billete tengo? Pulsa de nuevo para terminar.</p>
+              <p class="sr-only" id="agent-state" data-state="idle"><span id="agent-state-text">En espera</span></p>
+              <p class="voice-status mic-dock__voice" id="voice-status" role="status" aria-live="polite">Voz en espera.</p>
+              <button id="listen" type="button" aria-pressed="false" aria-keyshortcuts="Space" hidden>
+                <span id="listen-label">Hablar</span>
+              </button>
+            </div>
+            <div class="mic-dock__actions" role="group" aria-label="Acciones rápidas">
+              <button class="btn btn--accent" id="read-text" type="button">Leer texto</button>
+              <button class="btn" id="repeat" type="button">Repetir</button>
+              <button class="btn btn--stop" id="stop-audio" type="button">Detener audio</button>
+            </div>
+          </section>
+
+
+          <div class="now-grid">
+            <section class="panel camera" aria-labelledby="camera-title">
+              <header class="panel__head">
+                <div>
+                  <p class="eyebrow">Visión</p>
+                  <h2 id="camera-title">Cámara</h2>
+                  <p class="panel__note">Un billete a la vez. Anuncio cuando la confianza supera el <span id="threshold-inline">90 %</span>.</p>
+                </div>
+                <dl class="metrics" aria-label="Lecturas de la detección">
+                  <div class="metric"><dt>Umbral</dt><dd id="metric-threshold">90 %</dd></div>
+                  <div class="metric"><dt>Análisis</dt><dd id="metric-ms">—</dd></div>
+                  <div class="metric"><dt>Ritmo</dt><dd id="metric-fps">—</dd></div>
+                </dl>
+              </header>
+
+              <div class="viewport">
+                <div class="stage" id="stage" style="--ar: 1.7778">
+                  <video id="video" playsinline muted autoplay aria-label="Vista en vivo de la cámara"></video>
+                  <img id="snapshot" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E" alt="Foto que se está analizando" hidden>
+                  <canvas id="overlay" aria-hidden="true"></canvas>
+
+                  <div class="view-badge" id="view-badge" hidden>
+                    <span class="view-badge__dot" aria-hidden="true"></span>
+                    <span id="view-badge-text">En vivo</span>
+                  </div>
+
+                  <div class="camera-empty" id="camera-empty">
+                    <div class="camera-empty__inner">
+                      <svg class="camera-empty__mark" viewBox="0 0 140 88" width="132" height="84" aria-hidden="true" focusable="false">
+                        <rect x="18" y="24" width="104" height="40" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                        <path d="M18 34V24h10M112 24h10v10M122 54v10h-10M28 64H18V54" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"/>
+                        <circle cx="70" cy="44" r="7" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                      </svg>
+                      <p class="camera-empty__title" id="camera-empty-title">La cámara está apagada</p>
+                      <p class="camera-empty__copy" id="camera-empty-copy">Enciéndela para reconocer billetes y leer texto.</p>
+                      <button class="btn btn--primary btn--xl" id="camera-start" type="button">
+                        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+                        <span id="camera-start-label">Iniciar cámara</span>
+                      </button>
+                      <p class="camera-empty__hint">El navegador te pedirá permiso. En Brave, pulsa <strong>Permitir</strong>.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="camera-bar">
+                <p class="scene-status" id="scene-status" data-state="idle" role="status" aria-live="polite" aria-atomic="true">
+                  <span class="scene-status__dot" aria-hidden="true"></span>
+                  <span id="scene-text">Cámara apagada. Pulsa Iniciar cámara.</span>
+                </p>
+                <div class="camera-actions">
+                  <button class="btn" id="camera-toggle" type="button" hidden>Detener cámara</button>
+                  <button class="btn btn--quiet" id="photo-button" type="button">
+                    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="10" r="1.5" fill="currentColor"/><path d="m5 17 5-5 3 3 2-2 4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+                    <span>Usar una foto</span>
+                  </button>
+                  <input id="photo-input" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+                  <button class="btn btn--quiet" id="vision-retry" type="button" hidden>Reintentar detección</button>
+                </div>
+              </div>
+
+              <p class="guide"><strong>Un billete a la vez.</strong> A 30 cm, con luz pareja y el billete extendido.</p>
+
+              <p class="error-box" id="camera-error" role="alert" hidden>
+                <strong id="camera-error-title">No pude abrir la cámara</strong>
+                <span id="camera-error-text"></span>
+              </p>
+            </section>
+
+            <div class="stack">
+
+
+              <section class="panel count" aria-labelledby="count-title">
+                <header class="panel__head">
+                  <div>
+                    <p class="eyebrow">Conteo</p>
+                    <h2 id="count-title">Billetes</h2>
+                  </div>
+                  <p class="count-panel__state" id="count-state" data-state="idle">Inactivo</p>
+                </header>
+                <p class="count-panel__total" id="count-total" aria-live="polite">0 COP</p>
+                <p class="count-panel__detail" id="count-detail">Sin billetes contados.</p>
+                <div class="count-panel__actions" role="group" aria-label="Controles de conteo">
+                  <button class="btn btn--accent" id="count-toggle" type="button" aria-pressed="false" aria-keyshortcuts="B">Empezar a contar</button>
+                  <button class="btn" id="count-add" type="button" aria-keyshortcuts="Enter" disabled>Contar este</button>
+                  <button class="btn" id="count-undo" type="button" disabled>Deshacer</button>
+                  <button class="btn btn--quiet" id="count-reset" type="button" disabled>Reiniciar</button>
+                </div>
+                <p class="count-panel__hint">Pulsa <kbd>B</kbd> para activar el modo. Pulsa <kbd>Enter</kbd> o “Contar este” para sumar el billete que está delante, aunque sea del mismo valor.</p>
+              </section>
+            </div>
+          </div>
+
+          <section class="panel last-call" aria-labelledby="last-call-title">
+            <header class="panel__head">
+              <div>
+                <p class="eyebrow">Conversación</p>
+                <h2 id="last-call-title">Última llamada</h2>
+              </div>
+              <div class="last-call__actions">
+                <button class="btn btn--quiet" id="new-chat" type="button" hidden>Nuevo chat</button>
+                <a class="link" href="#chats" id="open-last-chat">Ver todos los chats</a>
+              </div>
+            </header>
+            <p class="last-call__meta" id="last-call-meta" hidden></p>
+            <div class="agent-log" id="agent-log" role="log" aria-live="polite" aria-relevant="additions" aria-label="Última llamada al agente" tabindex="0">
+              <article class="turn" data-role="assistant">
+                <p class="turn__role">Acompaña</p>
+                <p class="turn__text">Hola. Pulsa Manos libres y dime qué necesitas: un billete, la hora, un recordatorio, una alarma, una cuenta o que te lea un texto. También puedes escribir abajo.</p>
+              </article>
+            </div>
+
+            <form class="composer" id="composer">
+              <label class="composer__label" for="text-input">Escribe tu pregunta</label>
+              <div class="composer__row">
+                <input class="composer__input" id="text-input" name="text" type="text" autocomplete="off" enterkeyhint="send" placeholder="Por ejemplo: ¿qué billete tengo delante?" aria-describedby="composer-hint">
+                <button class="btn btn--primary" id="send" type="submit">Enviar</button>
+              </div>
+              <p class="composer__hint" id="composer-hint">Puedes escribir o usar la voz. Cada envío queda en un chat aparte.</p>
+            </form>
+          </section>
+
+
+        </section>
+
+        <section id="view-chats" class="view" role="tabpanel" aria-labelledby="tab-chats" tabindex="-1" hidden>
+          <header class="view-head">
+            <div>
+              <p class="eyebrow">Historial</p>
+              <h1 id="chats-title">Chats</h1>
+              <p>Cada llamada al agente queda en un chat aparte. Busca, repite, continúa o exporta para evaluar.</p>
+            </div>
+            <div class="view-actions">
+              <button class="btn" id="chats-refresh" type="button">Actualizar</button>
+              <a class="btn" id="chats-export-md" href="/api/chats/export?format=md" download>Exportar Markdown</a>
+              <a class="btn btn--quiet" id="chats-export-json" href="/api/chats/export?format=json" download>JSON</a>
+              <button class="btn btn--stop" id="chats-clear" type="button">Borrar todo</button>
+            </div>
+          </header>
+
+          <div class="chats-layout">
+            <section class="panel chat-list-panel" aria-labelledby="chats-list-title">
+              <h2 class="sr-only" id="chats-list-title">Lista de chats</h2>
+              <div class="chat-toolbar">
+                <label for="chat-search">Buscar en los chats</label>
+                <input id="chat-search" type="search" placeholder="Palabra o frase" autocomplete="off">
+                <p id="chats-count" role="status" aria-live="polite">Cargando…</p>
+              </div>
+              <div id="chat-list" class="chat-list" role="list"></div>
+            </section>
+
+            <section class="panel chat-detail" id="chat-detail" aria-label="Detalle del chat" tabindex="-1">
+              <div id="chat-detail-empty" class="empty-state">
+                <h2 id="chat-empty-title">Elige un chat</h2>
+                <p>Selecciona una llamada de la lista para ver la pregunta, la respuesta, la acción y la latencia.</p>
+              </div>
+              <div id="chat-detail-content" hidden>
+                <header class="chat-detail__head">
+                  <div>
+                    <p class="eyebrow">Chat</p>
+                    <h2 id="chat-detail-title">Llamada</h2>
+                    <p id="chat-detail-meta"></p>
+                  </div>
+                  <button class="btn btn--quiet" id="chat-back" type="button" hidden>Volver</button>
+                </header>
+                <div id="chat-detail-messages" class="chat-messages" role="log" aria-live="polite" aria-relevant="additions"></div>
+                <div class="chat-detail__actions">
+                  <button class="btn btn--accent" id="chat-continue" type="button">Continuar este chat</button>
+                  <button class="btn" id="chat-repeat" type="button">Repetir respuesta</button>
+                  <button class="btn" id="chat-reask" type="button">Volver a preguntar</button>
+                  <button class="btn btn--stop" id="chat-delete" type="button">Eliminar</button>
+                </div>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section id="view-metrics" class="view" role="tabpanel" aria-labelledby="tab-metrics" tabindex="-1" hidden>
+          <header class="view-head">
+            <div>
+              <p class="eyebrow">Evaluación</p>
+              <h1 id="metrics-title">Métricas</h1>
+              <p>Modelo, interfaz y mecánica de manos libres. Los datos se guardan solo en este equipo.</p>
+            </div>
+            <div class="view-actions">
+              <button class="btn" id="metrics-refresh" type="button">Actualizar</button>
+              <button class="btn btn--accent" id="self-test-run" type="button">Autodiagnóstico</button>
+              <a class="btn btn--quiet" id="metrics-export-json" href="/api/metrics/export?format=json" download>JSON</a>
+              <a class="btn btn--quiet" id="metrics-export-csv" href="/api/metrics/export?format=csv" download>CSV</a>
+              <button class="btn btn--stop" id="metrics-reset" type="button">Reiniciar</button>
+            </div>
+          </header>
+
+          <p class="metrics-updated" id="metrics-updated" role="status" aria-live="polite">Sin actualizar.</p>
+          <div id="self-test-result" class="panel self-test" role="status" aria-live="polite" hidden></div>
+
+          <section class="stat-grid" aria-label="Resumen de métricas">
+            <article class="stat"><p class="stat__label">Llamadas al agente</p><p class="stat__value" id="metric-agent-calls">—</p><p class="stat__note">Cada llamada crea un chat</p></article>
+            <article class="stat"><p class="stat__label">Manos libres</p><p class="stat__value" id="metric-handsfree">—</p><p class="stat__note">Activaciones registradas</p></article>
+            <article class="stat"><p class="stat__label">Anuncios de billete</p><p class="stat__value" id="metric-success">—</p><p class="stat__note">Billetes por encima del umbral</p></article>
+            <article class="stat"><p class="stat__label">Visión</p><p class="stat__value" id="metric-vision-ms">—</p><p class="stat__note">Mediana por fotograma</p></article>
+            <article class="stat"><p class="stat__label">Agente</p><p class="stat__value" id="metric-agent-ms">—</p><p class="stat__note">Mediana por llamada</p></article>
+            <article class="stat"><p class="stat__label">Voz</p><p class="stat__value" id="metric-tts-ms">—</p><p class="stat__note">Síntesis local</p></article>
+          </section>
+
+          <div class="metrics-grid">
+            <section class="panel" aria-labelledby="model-metrics-title">
+              <h2 id="model-metrics-title">Modelo de visión</h2>
+              <div id="model-metrics"><p class="muted">Cargando…</p></div>
+            </section>
+            <section class="panel" aria-labelledby="agent-metrics-title">
+              <h2 id="agent-metrics-title">Llamadas al agente</h2>
+              <div id="agent-metrics"><p class="muted">Cargando…</p></div>
+            </section>
+            <section class="panel" aria-labelledby="voice-metrics-title">
+              <h2 id="voice-metrics-title">Manos libres y voz</h2>
+              <div id="voice-metrics"><p class="muted">Cargando…</p></div>
+            </section>
+            <section class="panel" aria-labelledby="ui-metrics-title">
+              <h2 id="ui-metrics-title">Interfaz</h2>
+              <div id="ui-metrics"><p class="muted">Cargando…</p></div>
+            </section>
+            <section class="panel" aria-labelledby="diagnostics-title">
+              <h2 id="diagnostics-title">Recursos del equipo</h2>
+              <div id="diagnostics"><p class="muted">Cargando…</p></div>
+            </section>
+            <section class="panel panel--wide" aria-labelledby="recent-title">
+              <h2 id="recent-title">Eventos recientes</h2>
+              <div id="metrics-recent"><p class="muted">Cargando…</p></div>
+            </section>
+          </div>
+        </section>
+
+        <section id="view-settings" class="view" role="tabpanel" aria-labelledby="tab-settings" tabindex="-1" hidden>
+          <header class="view-head">
+            <div>
+              <p class="eyebrow">Configuración</p>
+              <h1 id="settings-title">Ajustes</h1>
+              <p>Todo se guarda en este equipo. Los cambios se aplican al momento.</p>
+            </div>
+            <div class="view-actions">
+              <button class="btn" id="settings-refresh-health" type="button">Comprobar de nuevo</button>
+              <button class="btn btn--quiet" id="settings-reset-onboarding" type="button">Repetir guía</button>
+            </div>
+          </header>
+
+          <form id="settings-form" class="settings-grid" novalidate>
+            <section class="panel" aria-labelledby="settings-assistant-title">
+              <h2 id="settings-assistant-title">Asistente y modelo</h2>
+              <div class="field">
+                <label for="setting-threshold">Umbral de confianza</label>
+                <div class="field__row">
+                  <input id="setting-threshold" type="range" min="50" max="99" step="1" value="90" aria-describedby="setting-threshold-hint">
+                  <output id="setting-threshold-value" for="setting-threshold">90 %</output>
+                </div>
+                <p class="field__hint" id="setting-threshold-hint">Solo se anuncia una denominación cuando la confianza combinada supera este valor. Para evaluación puedes bajarlo; para uso diario se recomienda 90 %.</p>
+              </div>
+              <div class="field">
+                <label for="setting-fps">Fotogramas por segundo</label>
+                <select id="setting-fps">
+                  <option value="2">2 · ahorro</option>
+                  <option value="4">4 · equilibrado</option>
+                  <option value="6">6 · recomendado</option>
+                  <option value="8">8 · rápido</option>
+                </select>
+              </div>
+              <label class="switch"><input id="setting-announce" type="checkbox" checked> <span>Anunciar billetes automáticamente</span></label>
+              <label class="switch"><input id="setting-interface-voice" type="checkbox" checked> <span>Voz de la interfaz</span></label>
+              <label class="switch"><input id="setting-low-power" type="checkbox"> <span>Modo bajo consumo (2 fps)</span></label>
+              <div class="field">
+                <label for="setting-context">Contexto entre llamadas</label>
+                <select id="setting-context">
+                  <option value="off">Cada llamada es un chat aparte</option>
+                  <option value="last">Recordar la última llamada</option>
+                  <option value="chat">Solo al continuar un chat</option>
+                </select>
+              </div>
+              <p id="settings-save-status" class="save-status" role="status" aria-live="polite"></p>
+            </section>
+
+            <section class="panel" aria-labelledby="settings-screen-title">
+              <h2 id="settings-screen-title">Pantalla</h2>
+              <div class="field">
+                <label for="setting-theme">Tema</label>
+                <select id="setting-theme">
+                  <option value="dark">Oscuro</option>
+                  <option value="light">Claro</option>
+                  <option value="auto">Automático</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="setting-text">Tamaño del texto</label>
+                <select id="setting-text">
+                  <option value="1">Normal</option>
+                  <option value="1.15">Grande</option>
+                  <option value="1.3">Muy grande</option>
+                </select>
+              </div>
+              <p class="field__hint">El tema y el tamaño se guardan en este navegador. El resto se guarda en el servidor local.</p>
+            </section>
+
+            <section class="panel" aria-labelledby="settings-tests-title">
+              <h2 id="settings-tests-title">Pruebas</h2>
+              <div class="test-row">
+                <button class="btn" id="test-mic" type="button">Probar micrófono</button>
+                <p id="test-mic-status" role="status" aria-live="polite">Sin probar.</p>
+              </div>
+              <div class="meter" aria-hidden="true"><span id="mic-level"></span></div>
+              <div class="test-row">
+                <button class="btn" id="test-speaker" type="button">Probar voz</button>
+                <p id="test-speaker-status" role="status" aria-live="polite">Sin probar.</p>
+              </div>
+              <div class="test-row">
+                <button class="btn" id="test-camera" type="button">Probar cámara</button>
+                <p id="test-camera-status" role="status" aria-live="polite">Sin probar.</p>
+              </div>
+            </section>
+
+            <section class="panel" aria-labelledby="settings-data-title">
+              <h2 id="settings-data-title">Datos</h2>
+              <div class="button-grid">
+                <a class="btn" id="settings-export-chats" href="/api/chats/export?format=md" download>Exportar chats</a>
+                <a class="btn" id="settings-export-metrics" href="/api/metrics/export?format=csv" download>Exportar métricas</a>
+                <button class="btn btn--stop" id="settings-clear-chats" type="button">Borrar chats</button>
+                <button class="btn" id="settings-reset-ledger" type="button">Reiniciar conteo</button>
+                <button class="btn" id="settings-clear-reminders" type="button">Borrar recordatorios</button>
+                <button class="btn" id="settings-clear-expenses" type="button">Borrar gastos</button>
+              </div>
+            </section>
+
+            <section class="panel panel--wide" aria-labelledby="settings-system-title">
+              <h2 id="settings-system-title">Sistema</h2>
+              <div id="settings-health"><p class="muted">Comprobando…</p></div>
+              <div id="settings-diagnostics"></div>
+            </section>
+          </form>
+        </section>
+
+        <section id="view-help" class="view" role="tabpanel" aria-labelledby="tab-help" tabindex="-1" hidden>
+          <header class="view-head">
+            <div>
+              <p class="eyebrow">Ayuda</p>
+              <h1 id="help-title">Cómo usar Acompaña</h1>
+              <p>Está pensado para usarse con la voz. También funciona con teclado y lectores de pantalla.</p>
+            </div>
+            <div class="view-actions">
+              <button class="btn btn--primary" id="help-onboarding" type="button">Abrir guía hablada</button>
+              <button class="btn" id="help-settings" type="button">Ir a ajustes</button>
+            </div>
+          </header>
+
+          <div class="help-grid">
+            <section class="panel" aria-labelledby="help-start-title">
+              <h2 id="help-start-title">Empieza en tres pasos</h2>
+              <ol class="help-steps">
+                <li><strong>Pulsa Manos libres.</strong> El micrófono queda abierto. Di “Acompaña” y tu orden.</li>
+                <li><strong>Enciende la cámara</strong> y muestra un billete a la vez, a unos 30 cm.</li>
+                <li><strong>Escucha.</strong> Si la confianza no llega al 90 %, te pide acercarte en vez de arriesgar una denominación.</li>
+              </ol>
+            </section>
+
+            <section class="panel" aria-labelledby="help-commands-title">
+              <h2 id="help-commands-title">Órdenes de voz</h2>
+              <table class="data-table">
+                <caption class="sr-only">Ejemplos de órdenes de voz</caption>
+                <thead><tr><th scope="col">Di</th><th scope="col">Acompaña hace</th></tr></thead>
+                <tbody>
+                  <tr><td>“¿Qué billete tengo?”</td><td>Mira la cámara y dice la denominación.</td></tr>
+                  <tr><td>“Lee el texto”</td><td>Hace OCR de lo que apunta la cámara.</td></tr>
+                  <tr><td>“Empieza a contar”</td><td>Suma billetes de a uno.</td></tr>
+                  <tr><td>“Cuenta este billete”</td><td>Suma el billete que está delante, aunque sea igual al anterior.</td></tr>
+                  <tr><td>“¿Cuánto llevo?”</td><td>Dice total y desglose.</td></tr>
+                  <tr><td>“Recuérdame a las 4 y media tomar agua”</td><td>Programa recordatorio o alarma.</td></tr>
+                  <tr><td>“¿Qué hora es?”</td><td>Dice hora y fecha.</td></tr>
+                  <tr><td>“Abre los chats”</td><td>Va a la sección de chats.</td></tr>
+                  <tr><td>“Abre las métricas”</td><td>Va a evaluación y rendimiento.</td></tr>
+                  <tr><td>“Abre los ajustes”</td><td>Va a configuración.</td></tr>
+                  <tr><td>“Sube el umbral”</td><td>Sube 5 puntos el umbral de confianza.</td></tr>
+                  <tr><td>“Pon el umbral en 95”</td><td>Ajusta el umbral al 95 %.</td></tr>
+                  <tr><td>“Lee la pantalla”</td><td>Resume por voz la sección actual.</td></tr>
+                  <tr><td>“Estado del sistema”</td><td>Dice modelos, memoria y temperatura.</td></tr>
+                  <tr><td>“Autodiagnóstico”</td><td>Comprueba visión, voz, escucha, agente y datos.</td></tr>
+                  <tr><td>“Ayuda”</td><td>Repite todo lo que puede hacer.</td></tr>
+                </tbody>
+              </table>
+            </section>
+
+            <section class="panel" aria-labelledby="help-keyboard-title">
+              <h2 id="help-keyboard-title">Teclado</h2>
+              <table class="data-table">
+                <caption class="sr-only">Atajos de teclado</caption>
+                <thead><tr><th scope="col">Tecla</th><th scope="col">Acción</th></tr></thead>
+                <tbody>
+                  <tr><td><kbd>Espacio</kbd></td><td>Hablar o terminar de hablar.</td></tr>
+                  <tr><td><kbd>H</kbd></td><td>Activar o desactivar manos libres.</td></tr>
+                  <tr><td><kbd>L</kbd></td><td>Leer la pantalla actual.</td></tr>
+                  <tr><td><kbd>R</kbd></td><td>Repetir la última respuesta.</td></tr>
+                  <tr><td><kbd>S</kbd></td><td>Detener el audio.</td></tr>
+                  <tr><td><kbd>C</kbd></td><td>Encender o apagar la cámara.</td></tr>
+                  <tr><td><kbd>B</kbd></td><td>Activar o terminar el modo contar billetes.</td></tr>
+                  <tr><td><kbd>Enter</kbd></td><td>En modo contar, sumar el billete que está delante aunque sea del mismo valor.</td></tr>
+                  <tr><td><kbd>1</kbd> a <kbd>5</kbd></td><td>Ir a Ahora, Chats, Métricas, Ajustes o Ayuda.</td></tr>
+                  <tr><td><kbd>?</kbd></td><td>Abrir esta ayuda.</td></tr>
+                </tbody>
+              </table>
+            </section>
+
+            <section class="panel" aria-labelledby="help-trouble-title">
+              <h2 id="help-trouble-title">Si algo no funciona</h2>
+              <dl class="help-dl">
+                <dt>No aparece el micrófono</dt><dd>Abre la página en <code>http://127.0.0.1:8010</code> o <code>localhost</code>. El micrófono exige un contexto seguro. En Brave, pulsa el candado y permite el micrófono.</dd>
+                <dt>La cámara no abre</dt><dd>Revisa el permiso de cámara en el candado de la barra de direcciones. Cierra otras aplicaciones que la estén usando.</dd>
+                <dt>No se oye la voz</dt><dd>Pulsa “Probar voz” en Ajustes. Revisa el volumen del equipo y que la salida sea la correcta.</dd>
+                <dt>Un billete sale como “acércate”</dt><dd>La confianza no llega al 90 %. Acerca el billete, mejora la luz y evita reflejos. También puedes bajarlo en Ajustes solo para evaluar.</dd>
+                <dt>El agente no responde</dt><dd>El servidor local de llama.cpp puede estar arrancando. Espera unos segundos; el sistema lo reinicia solo.</dd>
+              </dl>
+            </section>
+
+            <section class="panel" aria-labelledby="help-privacy-title">
+              <h2 id="help-privacy-title">Privacidad y sin internet</h2>
+              <p>La cámara, la voz, el OCR y el agente corren en este equipo. No se envía audio, imagen ni texto a la nube. La interfaz no carga fuentes, scripts ni anuncios externos.</p>
+              <p>En un equipo embebido se puede abrir en modo quiosco contra <code>127.0.0.1</code>, sin red. Los datos quedan en <code>data/</code>: chats, métricas, conteo, recordatorios y gastos.</p>
+            </section>
+
+            <section class="panel" aria-labelledby="help-companion-title">
+              <h2 id="help-companion-title">Para acompañantes</h2>
+              <p>La guía hablada y el autodiagnóstico están pensados para verificar el equipo antes de entregarlo. En Ajustes puedes exportar chats y métricas para evaluar el modelo y la interfaz, o reiniciar los datos de prueba.</p>
+              <div class="button-grid">
+                <button class="btn" id="help-metrics" type="button">Ver métricas</button>
+                <button class="btn" id="help-settings-2" type="button">Configurar</button>
+              </div>
+            </section>
+          </div>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <span>Acompaña · asistente local de baja visión · interfaz <span id="ui-version">—</span></span>
+        <span>Funciona en <code>localhost</code> o con HTTPS. Nada sale de este equipo.</span>
+      </footer>
+    </div>
+  </div>
+
+  <p id="live-announcer" class="sr-only" role="status" aria-live="assertive" aria-atomic="true"></p>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <dialog id="onboarding" class="dialog onboarding" aria-labelledby="onboarding-title">
+    <div class="dialog__head">
+      <p class="eyebrow">Guía rápida</p>
+      <h2 id="onboarding-title">Bienvenido a Acompaña</h2>
+      <p id="onboarding-step-label" class="dialog__step" aria-live="polite">Paso 1 de 6</p>
+    </div>
+    <div id="onboarding-body" class="dialog__body"></div>
+    <div class="dialog__actions">
+      <button class="btn" id="onboarding-prev" type="button">Anterior</button>
+      <button class="btn" id="onboarding-speak" type="button">Escuchar</button>
+      <button class="btn btn--primary" id="onboarding-next" type="button">Siguiente</button>
+      <button class="btn btn--quiet" id="onboarding-skip" type="button">Omitir</button>
+    </div>
+  </dialog>
+
+  <dialog id="confirm-dialog" class="dialog dialog--confirm" aria-labelledby="confirm-title" aria-describedby="confirm-body">
+    <h2 id="confirm-title">Confirmar</h2>
+    <p id="confirm-body"></p>
+    <div class="dialog__actions">
+      <button class="btn" id="confirm-cancel" type="button">Cancelar</button>
+      <button class="btn btn--stop" id="confirm-ok" type="button">Sí, continuar</button>
+    </div>
+  </dialog>
+
+  <noscript>
+    <p class="error-box">Acompaña necesita JavaScript para abrir la cámara, escuchar y responder.</p>
+  </noscript>
+</body>
+</html>

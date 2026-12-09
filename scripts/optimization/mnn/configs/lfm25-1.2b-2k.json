@@ -1,0 +1,16 @@
+{
+  "comment": "MNN screening config: pp2048 + tg128 (n_ctx 2176). max_all_tokens leaves room for special tokens. The CPU thread count is supplied by llm_bench -t during screening; this value is only a fallback for llm_demo.",
+  "base_dir": "/home/david/llama-opt/mnn/models/LFM2.5-1.2B-Instruct-MNN/",
+  "llm_model": "llm.mnn",
+  "llm_weight": "llm.mnn.weight",
+  "llm_config": "llm_config.json",
+  "tokenizer_file": "tokenizer.mtok",
+  "backend_type": "cpu",
+  "thread_num": 6,
+  "precision": "low",
+  "memory": "low",
+  "sampler_type": "greedy",
+  "reuse_kv": false,
+  "max_all_tokens": 2304,
+  "max_new_tokens": 128
+}

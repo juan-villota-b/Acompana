@@ -1,0 +1,19 @@
+[Unit]
+Description=LFM2.5 llama-server (llama-opt fa-gqa build)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+EnvironmentFile=-%h/.config/lfm25/env
+ExecStart=%h/llama-opt/bin/serve.sh
+Restart=on-failure
+RestartSec=5
+KillMode=control-group
+TimeoutStopSec=25
+TasksMax=256
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=default.target
