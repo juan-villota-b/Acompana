@@ -2,11 +2,11 @@
    The assistant itself always runs on the local server; this only keeps the
    interface available if the browser is opened before the server finishes
    booting. API and WebSocket traffic is never cached. */
-const CACHE = "acompania-shell-v5";
+const CACHE = "acompania-shell-v6";
 const SHELL = [
   "/",
-  "/static/styles.css?v=20261210-1",
-  "/static/app.js?v=20261210-1",
+  "/static/styles.css?v=20261210-2",
+  "/static/app.js?v=20261210-2",
   "/static/audio-worklet.js",
   "/static/favicon.svg",
   "/manifest.webmanifest",
