@@ -13,7 +13,7 @@ web
 ## Stack
 
 Python/FastAPI, ONNX Runtime, llama.cpp, Vosk, Piper, Tesseract y HTML/CSS/JS
-vanilla. Todo escucha en localhost; sin contenedores, CDN, analítica ni
+vanilla. Todo escucha en localhost; sin contenedores en la inferencia, CDN, analítica ni
 inferencia alojada.
 
 ## Users

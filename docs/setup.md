@@ -4,9 +4,10 @@ Esta guía deja Acompaña funcionando desde cero en otra PC. Está pensada para
 Linux x86_64 (probado en Ubuntu 26.04). macOS funciona de forma experimental y
 Windows se usa a través de **WSL2** con Ubuntu.
 
-> **Todo es local.** La app no usa nube, CDN, Ollama ni contenedores. La única
-> conexión a internet ocurre al clonar el repositorio y al descargar modelos con
-> `make models`.
+> **Todo es local.** La app no usa nube, CDN ni Ollama. Docker es opcional y
+> solo empaqueta el mismo runtime local. La única conexión a internet ocurre al
+> clonar el repositorio y al descargar modelos con `make models` o al construir
+> la imagen.
 
 ## 1. Requisitos
 
@@ -30,17 +31,19 @@ La cámara y el micrófono se piden por `getUserMedia`, que exige **localhost** 
 ```bash
 sudo apt update
 sudo apt install -y \
-  git curl unzip bzip2 cmake build-essential \
+  git curl ca-certificates unzip bzip2 cmake build-essential \
+  libssl-dev zlib1g-dev libzstd-dev \
   ffmpeg tesseract-ocr tesseract-ocr-spa \
-  libsndfile1 libgomp1
+  libsndfile1 libgomp1 libglib2.0-0 libespeak-ng1 espeak-ng-data
 ```
 
 ### Fedora
 
 ```bash
 sudo dnf install -y \
-  git curl unzip bzip2 cmake gcc-c++ make \
-  tesseract tesseract-langpack-spa libsndfile libgomp
+  git curl ca-certificates unzip bzip2 cmake gcc-c++ make \
+  openssl-devel zlib-devel libzstd-devel \
+  tesseract tesseract-langpack-spa libsndfile libgomp glib2 espeak-ng
 ```
 
 Si `ffmpeg` no aparece, habilitá RPM Fusion y repetí:
@@ -55,14 +58,15 @@ sudo dnf install -y ffmpeg
 
 ```bash
 sudo pacman -S --needed \
-  git curl unzip bzip2 cmake base-devel \
-  ffmpeg tesseract tesseract-data-spa libsndfile
+  git curl ca-certificates unzip bzip2 cmake base-devel \
+  openssl zlib zstd \
+  ffmpeg tesseract tesseract-data-spa libsndfile glib2 espeak-ng
 ```
 
 ### macOS (experimental)
 
 ```bash
-brew install git curl unzip bzip2 cmake ffmpeg tesseract
+brew install git curl unzip bzip2 cmake ffmpeg tesseract espeak-ng glib libomp
 ```
 
 En macOS no hay `systemd`: usá `make run` y omití la sección de servicios.
@@ -184,7 +188,116 @@ VOSK_MODEL=/ruta/al/modelo make run  # forzar un modelo Vosk
 Si existe `models/voice/vosk-model-es-0.42`, `make run` lo usa automáticamente;
 si no, usa el modelo pequeño.
 
-## 9. Servicios de usuario (opcional, recomendado)
+## 9. Windows con Docker Desktop (alternativa)
+
+Docker es opcional: empaqueta la app y los modelos en un contenedor Linux local.
+La inferencia sigue en tu PC; el navegador de Windows captura cámara y
+micrófono y envía los datos al contenedor por `localhost`.
+
+### Requisitos
+
+- Windows 10/11 de 64 bits.
+- Docker Desktop con backend **WSL2**.
+- 8 GB de RAM (16 GB recomendado) y ~12 GB de disco libre: la imagen final ronda 5,5 GB y el build usa caché adicional.
+- Chrome, Edge o Brave en Windows.
+
+### Instalación
+
+1. Instalá Docker Desktop y activá **Settings → General → Use the WSL 2 based engine**.
+2. En **Settings → Resources → WSL Integration**, habilitá tu distro Ubuntu.
+3. Abrí WSL2 y cloná el repo **dentro del home de WSL** (no en `/mnt/c`, para
+   mejor rendimiento y scripts sin CRLF):
+
+```bash
+wsl
+git config --global core.autocrlf input
+git clone https://github.com/juan-villota-b/Acompana.git
+cd Acompana
+```
+
+Si preferís PowerShell, también funciona; en ese caso definí las variables de
+entorno con `$env:NOMBRE=valor` antes de `docker compose`.
+
+4. Construí y levantá:
+
+```bash
+docker compose up --build
+```
+
+La primera vez tarda 15–30 min: descarga la imagen base, instala dependencias,
+compila `llama-server` y descarga ~850 MB de modelos. La imagen final ronda
+5,5 GB. Las siguientes veces arranca en segundos.
+
+5. Abrí **http://localhost:8010** en Windows y permití cámara y micrófono.
+
+> No uses la IP de WSL (`172.x.x.x`) para la cámara: `getUserMedia` exige
+> `localhost` o HTTPS. El navegador corre en Windows y accede a los dispositivos
+> de Windows; el contenedor solo recibe los flujos.
+
+### Datos, logs y actualización
+
+```bash
+docker compose logs -f acompania
+docker compose down
+docker compose up --build -d
+```
+
+Los chats, ajustes y el conteo viven en el volumen del proyecto (por ejemplo
+`acompana_acompania-data`). Para respaldarlos, con el contenedor levantado:
+
+```bash
+docker compose cp acompania:/app/data ./data-backup
+```
+
+Para borrar todo el estado (¡incluye chats y conteo!):
+
+```bash
+docker compose down -v
+```
+
+### Puerto ocupado
+
+Si 8010 ya está en uso en Windows:
+
+```bash
+ACOMPANA_PORT=18010 docker compose up --build
+```
+
+En PowerShell:
+
+```powershell
+$env:ACOMPANA_PORT=18010
+docker compose up --build
+```
+
+### Modelo Vosk grande
+
+El contenedor usa el Vosk pequeño por defecto. Para incluir el grande:
+
+```bash
+ACOMPANA_VOSK_LARGE=1 docker compose build
+docker compose up
+```
+
+El modelo grande añade ~2,3 GB a la imagen y ~2–4 GB de RAM en ejecución.
+
+### Hilos de llama.cpp
+
+El contenedor usa 6 hilos por defecto. Si tu CPU tiene menos núcleos:
+
+```bash
+LLAMA_THREADS=4 docker compose up
+```
+
+### Notas
+
+- El contenedor es **CPU only**; no necesita GPU ni drivers NVIDIA.
+- Docker no recibe acceso directo a la cámara: la captura la hace el navegador
+  de Windows y llega por WebSocket.
+- En Linux o macOS el mismo `docker compose up --build` funciona; en macOS el
+  rendimiento puede ser menor.
+
+## 10. Servicios de usuario (opcional, recomendado)
 
 Para que la app y `llama-server` queden corriendo y se reinicien solos:
 
@@ -229,7 +342,7 @@ systemctl --user daemon-reload
 systemctl --user restart acompania-app
 ```
 
-## 10. Verificar la instalación
+## 11. Verificar la instalación
 
 ```bash
 curl -s http://127.0.0.1:8010/api/health | python3 -m json.tool
@@ -248,7 +361,7 @@ En `/api/health` los cinco modelos deben decir `"ready": true`:
 También podés ejecutar el autodiagnóstico desde **Métricas → Autodiagnóstico**
 o decir **“Acompaña, autodiagnóstico”**.
 
-## 11. Actualizar
+## 12. Actualizar
 
 ```bash
 git pull --ff-only
@@ -260,7 +373,7 @@ systemctl --user restart acompania-app acompania-llama
 
 Si usás `make run`, reiniciá el proceso con `Ctrl+C` y `make run` de nuevo.
 
-## 12. Datos y copias de seguridad
+## 13. Datos y copias de seguridad
 
 - `data/` guarda chats, métricas, ajustes, conteo, recordatorios y gastos.
   Está **ignorado por git** y nunca se sube.
@@ -274,7 +387,7 @@ tar -czf acompania-data-$(date +%F).tar.gz data/
 
 - Para empezar de cero, mové o borrá `data/` con la app detenida.
 
-## 13. Problemas comunes
+## 14. Problemas comunes
 
 ### `make models` dice que falta un ONNX
 
@@ -291,7 +404,7 @@ Si el clon no los trae, colocalos manualmente en esas rutas y repetí
 ### `make build-llama` falla
 
 ```bash
-sudo apt install -y cmake build-essential   # Ubuntu/Debian
+sudo apt install -y cmake build-essential libssl-dev zlib1g-dev libzstd-dev   # Ubuntu/Debian
 rm -rf vendor/llama.cpp
 LLAMA_JOBS=2 make build-llama
 ```
@@ -311,6 +424,8 @@ Si el puerto está ocupado, detené el proceso anterior o cambiá el puerto en
 - Abrí `http://127.0.0.1:8010`, no la IP de la LAN.
 - Revisá los permisos del sitio en el navegador.
 - En Brave, el escudo puede bloquear cámara/micrófono; permitilos para el sitio.
+- En Windows, revisá **Configuración → Privacidad y seguridad → Cámara /
+  Micrófono → Permitir que las aplicaciones de escritorio accedan**.
 - Cerrá otras apps que estén usando la cámara.
 
 ### Error de `libsndfile` o `libgomp`
@@ -341,7 +456,7 @@ ss -ltnp | grep 8010
 ACOMPANA_PORT=8011 make run
 ```
 
-## 14. Referencia rápida de comandos
+## 15. Referencia rápida de comandos
 
 | Comando | Qué hace |
 |---|---|
@@ -352,12 +467,16 @@ ACOMPANA_PORT=8011 make run
 | `make run` | Levanta llama.cpp y la app en `127.0.0.1:8010`. |
 | `make test` | Ejecuta la suite de pruebas. |
 | `make smoke` | Prueba de humo de voz (requiere modelos y `ffmpeg`). |
+| `docker compose up --build` | Construye y levanta el contenedor local. |
+| `docker compose down` | Detiene el contenedor (conserva el volumen de datos). |
+| `docker compose logs -f acompania` | Logs del contenedor en vivo. |
+| `docker compose cp acompania:/app/data ./data-backup` | Copia los datos del contenedor a una carpeta local. |
 | `bash scripts/install_systemd_user.sh` | Instala y activa los servicios de usuario. |
 | `bash scripts/install_systemd_user.sh --dry-run` | Genera las unidades en un directorio temporal sin activarlas. |
 | `curl -s http://127.0.0.1:8010/api/health` | Estado de los cinco modelos. |
 | `journalctl --user -u acompania-app -f` | Logs de la app en vivo. |
 
-## 15. Estructura mínima después de instalar
+## 16. Estructura mínima después de instalar
 
 ```text
 Acompana/
@@ -369,7 +488,9 @@ Acompana/
 │   └── llm/                       # make models
 ├── vendor/llama.cpp/build/bin/    # make build-llama
 ├── data/                          # se crea al usar la app
-└── logs/                          # se crea al usar make run
+├── logs/                          # se crea al usar make run
+├── Dockerfile                     # opcional, para docker compose
+└── docker-compose.yml             # opcional, para docker compose
 ```
 
 Con eso, cualquier PC compatible puede levantar Acompaña sin depender de esta

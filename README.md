@@ -3,7 +3,7 @@
 Aplicación web **100 % local** para identificar billetes colombianos con cámara
 en vivo, oír la denominación, leer texto impreso, contar billetes y conversar en
 español con un agente LFM. El navegador solo es la interfaz: la inferencia corre
-en el mismo equipo, sin nube, Ollama ni contenedores.
+en el mismo equipo, sin nube, Ollama ni contenedores en la inferencia. Docker es una opción de empaquetado local.
 
 La experiencia es **manos libres primero**: una persona sin visión puede pulsar
 un botón, hablar y oír. La pantalla existe para acompañantes, evaluación y
@@ -307,6 +307,15 @@ make run           # abre http://127.0.0.1:8010
 Guía completa para instalar en otra PC, con dependencias por sistema y
 solución de problemas: [`docs/setup.md`](docs/setup.md).
 
+En Windows también podés usar Docker Desktop:
+
+```bash
+docker compose up --build
+```
+
+y abrir `http://localhost:8010`. La guía está en
+[`docs/setup.md#9-windows-con-docker-desktop-alternativa`](docs/setup.md#9-windows-con-docker-desktop-alternativa).
+
 `make run` deja la app en primer plano. Para que quede corriendo y se reinicie
 sola, usá los servicios de usuario de `deploy/systemd-user/README.md`:
 
@@ -428,6 +437,8 @@ deploy/              systemd + kiosco Brave
 training/            carriles Kaggle, reportes y scripts de verificación
 assets/samples/      billetes reales para smoke tests
 scripts/             arranque, descarga de modelos, compilación de llama.cpp
+Dockerfile           imagen opcional para Docker Desktop
+docker-compose.yml   un solo contenedor con la app y llama.cpp
 models/              artefactos locales (ignorado por git)
 vendor/              llama.cpp y dependencias (ignorado por git)
 data/                chats, métricas, ajustes, conteo, recordatorios y gastos
