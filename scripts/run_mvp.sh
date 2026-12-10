@@ -2,7 +2,11 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-if [ ! -x .venv/bin/python ] \
+PYTHON_BIN=".venv/bin/python"
+if [ ! -x "$PYTHON_BIN" ]; then
+  PYTHON_BIN="$(command -v python3 || true)"
+fi
+if [ -z "$PYTHON_BIN" ] || [ ! -x "$PYTHON_BIN" ] \
   || [ ! -f models/vision/billetes_detector.onnx ] \
   || [ ! -f models/vision/billetes_classifier.onnx ]; then
   printf 'Run make install && make models first (two-stage vision artifacts required).\n' >&2
@@ -24,10 +28,11 @@ if ! curl -fsS --max-time 1 http://127.0.0.1:8080/health >/dev/null 2>&1; then
     exit 1
   fi
   export LD_LIBRARY_PATH="$PWD/vendor/llama.cpp/build/bin${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+  threads="${LLAMA_THREADS:-6}"
   mkdir -p logs
   vendor/llama.cpp/build/bin/llama-server \
     -m models/llm/LFM2.5-1.2B-Instruct-Q4_0.gguf \
-    --host 127.0.0.1 --port 8080 -c 4096 -t 6 -tb 6 -ngl 0 \
+    --host 127.0.0.1 --port 8080 -c 4096 -t "$threads" -tb "$threads" -ngl 0 \
     --jinja --no-webui > logs/llama-server.log 2>&1 &
   llama_pid=$!
   for _ in $(seq 1 90); do
@@ -42,9 +47,10 @@ if ! curl -fsS --max-time 1 http://127.0.0.1:8080/health >/dev/null 2>&1; then
   done
 fi
 
+host="${ACOMPANA_HOST:-127.0.0.1}"
 port="${ACOMPANA_PORT:-8010}"
 if [ -z "${VOSK_MODEL:-}" ] && [ -f models/voice/vosk-model-es-0.42/am/final.mdl ]; then
   export VOSK_MODEL="$PWD/models/voice/vosk-model-es-0.42"
 fi
-printf 'Acompaña: http://127.0.0.1:%s\n' "$port"
-.venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port "$port"
+printf 'Acompaña: http://127.0.0.1:%s (bind %s)\n' "$port" "$host"
+"$PYTHON_BIN" -m uvicorn app.main:app --host "$host" --port "$port"

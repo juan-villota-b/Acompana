@@ -1,5 +1,7 @@
 .PHONY: install models models-large build-llama run test smoke
 
+PYTHON ?= .venv/bin/python
+
 # Allow `VOSK_MODEL=/path make run|smoke` to reach the scripts.
 export VOSK_MODEL
 
@@ -20,7 +22,7 @@ run:
 	bash scripts/run_mvp.sh
 
 test:
-	PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 .venv/bin/python -m pytest -q
+	PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 $(PYTHON) -m pytest -q
 
 smoke: test
-	PYTHONPATH=. .venv/bin/python scripts/smoke_voice.py
+	PYTHONPATH=. $(PYTHON) scripts/smoke_voice.py
