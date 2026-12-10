@@ -45,14 +45,18 @@ recuperación, y también se puede recorrer con teclado y lector de pantalla.
   percentil móvil, cierre de la orden por ~0,9 s de silencio o 6 s máximo. Cada
   orden empieza con **“Acompaña”**; el micrófono sigue escuchando, la orden se
   procesa al detectar silencio y la respuesta se dice en voz alta. Para otra
-  orden volvés a decir “Acompaña”.
+  orden volvés a decir “Acompaña”. La **cámara sigue en vivo** mientras hablás
+  o el agente responde; la inferencia de visión baja a 3 FPS durante la escucha
+  para no competir con el ASR.
 - **Agente local LFM2.5-1.2B-Instruct** con rutas determinísticas para lo
   crítico: denominaciones, conteo, vueltas, gastos, recordatorios, alarmas,
   temporizadores, hora, navegación y ajustes. El LLM no puede inventar un
   resultado financiero.
-- **Conteo de billetes** con total, desglose, deshacer y reinicio; se guarda en
-  `data/ledger.json`. **B** activa el conteo y **Enter** suma el billete que
-  está delante, incluso si es del mismo valor.
+- **Conteo de billetes** con total, desglose al terminar, deshacer y reinicio;
+  se guarda en `data/ledger.json`. **B** activa el conteo y **Enter** suma el
+  billete que está delante, incluso si es del mismo valor. Mientras contás, el
+  anuncio dice solo la denominación y el total; el desglose por denominación
+  aparece únicamente al terminar.
 - **Contabilidad de bolsillo:** “cuánto llevo”, vueltos, gastos (“gasté 20 mil
   en taxi”) y consultas por día.
 - **Recordatorios, alarmas y temporizadores** por hora absoluta, con lista,
@@ -167,8 +171,9 @@ ruido por percentil móvil. Cada orden empieza con “Acompaña”. La orden se 
 a los ~0,9 s de silencio, a los 6 s de audio o al pulsar el botón. Al terminar,
 el micrófono sigue escuchando, el agente responde y queda a la espera de la
 próxima palabra clave. Si la sala queda en silencio 7 s, se limpia
-el reconocedor para no seguir traduciendo ruido. El TTS suena con el micrófono
-cerrado; el worklet deja de enviar audio mientras habla Piper.
+el reconocedor para no seguir traduciendo ruido. El TTS suena mientras el
+micrófono sigue escuchando; el worklet deja de enviar audio mientras habla
+Piper para no transcribir su propia voz.
 
 ### API principal
 
@@ -299,6 +304,9 @@ make build-llama   # compila llama-server, solo la primera vez
 make run           # abre http://127.0.0.1:8010
 ```
 
+Guía completa para instalar en otra PC, con dependencias por sistema y
+solución de problemas: [`docs/setup.md`](docs/setup.md).
+
 `make run` deja la app en primer plano. Para que quede corriendo y se reinicie
 sola, usá los servicios de usuario de `deploy/systemd-user/README.md`:
 
@@ -385,7 +393,7 @@ Variables de entorno útiles: `ACOMPANA_HOST`, `ACOMPANA_PORT`,
 ## Verificación
 
 ```bash
-make test    # 120 pruebas: números, horas, visión real, dos etapas, OCR,
+make test    # 121 pruebas: números, horas, visión real, dos etapas, OCR,
              # conteo, gastos, chats, métricas, ajustes, web, API, ASR y TTS
 make smoke   # además: Piper -> Vosk conserva "veinte mil pesos"
 ```
@@ -412,7 +420,7 @@ no se presentan como benchmarks de la Orange Pi.
 app/                 API, visión, voz, agente, chats, métricas y ajustes
 src/web/             index.html, styles.css, app.js, audio-worklet.js,
                      manifest.webmanifest, service-worker.js, fonts/
-tests/               120 pruebas unitarias e integración
+tests/               121 pruebas unitarias e integración
 docs/                arquitectura, modelos, accesibilidad, métricas, embebido
 docs/history/        material histórico: placa, optimización y detector retirado
 docs/qa-results/     capturas, self-test y reportes de control de calidad
@@ -447,6 +455,8 @@ advertencia de micrófono/HTTPS está en
 
 ## Documentación
 
+- [`docs/setup.md`](docs/setup.md): instalación desde cero en otra PC y guía de
+  comandos.
 - [`docs/architecture.md`](docs/architecture.md): capas, módulos, API, datos y
   flujos.
 - [`docs/models.md`](docs/models.md): contratos, métricas y licencias de los

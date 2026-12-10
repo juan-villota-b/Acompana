@@ -6,7 +6,7 @@ Wants=acompania-llama.service
 [Service]
 Type=simple
 WorkingDirectory=%h/Documentos/Semestre_VIII/orange-pi
-Environment=VOSK_MODEL=%h/Documentos/Semestre_VIII/orange-pi/models/voice/vosk-model-es-0.42
+Environment=VOSK_MODEL=%h/Documentos/Semestre_VIII/orange-pi/models/voice/vosk-model-small-es-0.42
 ExecStart=%h/Documentos/Semestre_VIII/orange-pi/.venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8010
 Restart=on-failure
 RestartSec=3

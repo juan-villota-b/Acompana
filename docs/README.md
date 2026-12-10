@@ -8,6 +8,7 @@ histórico de investigación. Si buscás cómo funciona la app, empezá a leer p
 
 | Documento | Para qué sirve |
 |---|---|
+| [`setup.md`](setup.md) | Instalación desde cero en otra PC, dependencias y guía de comandos. |
 | [`architecture.md`](architecture.md) | Capas, módulos, API, datos y flujo completo de una llamada. |
 | [`models.md`](models.md) | Qué modelo carga cada función, contratos, métricas y límites. |
 | [`accessibility.md`](accessibility.md) | Diseño para baja visión, teclado, lector de pantalla, voz y checklist. |

@@ -15,5 +15,5 @@ cmake -S vendor/llama.cpp -B vendor/llama.cpp/build \
   -DLLAMA_BUILD_EXAMPLES=OFF \
   -DLLAMA_BUILD_SERVER=ON \
   -DCMAKE_BUILD_TYPE=Release
-cmake --build vendor/llama.cpp/build --target llama-server -j "$(nproc)"
+cmake --build vendor/llama.cpp/build --target llama-server -j "${LLAMA_JOBS:-$(nproc)}"
 vendor/llama.cpp/build/bin/llama-server --version
