@@ -34,15 +34,16 @@
     cameraErrorText: $("camera-error-text"),
     agentState: $("agent-state"),
     agentStateText: $("agent-state-text"),
-    listen: $("listen"),
-    listenLabel: $("listen-label"),
+    talk: $("talk"),
+    talkLabel: $("talk-label"),
+    talkStatus: $("talk-status"),
+    talkWave: $("talk-wave"),
+    listen: $("talk"),
+    listenLabel: $("talk-label"),
     partial: $("partial"),
     listenStatus: $("listen-status"),
     repeat: $("repeat"),
     stopAudio: $("stop-audio"),
-    handsFree: $("hands-free"),
-    handsFreeLabel: $("hands-free-label"),
-    handsFreeStatus: $("hands-free-status"),
     voiceStatus: $("voice-status"),
     countState: $("count-state"),
     countTotal: $("count-total"),
@@ -55,9 +56,6 @@
     walletDetail: $("wallet-detail"),
     walletRefresh: $("wallet-refresh"),
     walletReset: $("wallet-reset"),
-    vad: $("vad"),
-    vadLabel: $("vad-label"),
-    vadLevel: $("vad-level"),
     agentLog: $("agent-log"),
     composer: $("composer"),
     textInput: $("text-input"),
@@ -102,7 +100,7 @@
     selfTestResult: $("self-test-result"),
     metricsUpdated: $("metrics-updated"),
     metricAgentCalls: $("metric-agent-calls"),
-    metricHandsfree: $("metric-handsfree"),
+    metricVoice: $("metric-voice"),
     metricSuccess: $("metric-success"),
     metricVisionMs: $("metric-vision-ms"),
     metricAgentMs: $("metric-agent-ms"),
@@ -180,9 +178,6 @@
   const MODEL_META = ["vision", "asr", "tts", "agent"];
   const MAX_FRAME_WAIT = 7000;
   const MAX_SPEECH_QUEUE = 6;
-  const VAD_SILENCE_MS = 900;
-  const VAD_MAX_MS = 6000;
-  const VAD_NO_SPEECH_MS = 7000;
   const VAD_MIN_RMS = 0.004;
   const SILENT_WAV =
     "data:audio/wav;base64,UklGRmQBAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YUABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==";
@@ -266,15 +261,14 @@
       sink: null,
       finalTimer: 0,
       finalized: false,
-      handsFree: false,
-      wakeTimer: 0,
-      wakeUntil: 0,
+      holdActive: false,
+      holdStopPending: false,
       discardFinal: false,
       manualStop: false,
       lastPartial: "",
+      heldFinal: "",
       startedAt: 0,
       segmentStartedAt: 0,
-      handsFreeSince: 0,
       partialCount: 0,
       analyser: null,
       highpass: null,
@@ -528,18 +522,18 @@
     if (name === "metrics") {
       const data = state.dashboard.data;
       const calls = data && data.totals ? data.totals.agent_calls : 0;
-      return `Estás en Métricas. ${calls} llamadas al asistente registradas. Aquí ves el modelo, la interfaz y la mecánica de manos libres. Puedes ejecutar el autodiagnóstico y exportar los datos.`;
+      return `Estás en Métricas. ${calls} llamadas al asistente registradas. Aquí ves el modelo, la interfaz y el dictado por voz. Puedes ejecutar el autodiagnóstico y exportar los datos.`;
     }
     if (name === "settings") {
       const threshold = Math.round(Number(state.settings.confidence_threshold || 0.9) * 100);
       return `Estás en Ajustes. El umbral de confianza está en ${threshold} por ciento. Puedes cambiar la voz, la cámara, el tamaño del texto y probar el micrófono, la voz y la cámara.`;
     }
     if (name === "help") {
-      return "Estás en Ayuda. La guía explica cómo activar manos libres, encender la cámara, contar billetes y usar las órdenes de voz. También puedes abrir la guía hablada.";
+      return "Estás en Ayuda. La guía explica cómo mantener presionada la tecla Hablar, encender la cámara, contar billetes y usar las órdenes de voz. También puedes abrir la guía hablada.";
     }
     const camera = state.camera.active ? "La cámara está encendida." : "La cámara está apagada.";
-    const hands = state.asr.handsFree ? "Manos libres está activo." : "Manos libres está desactivado.";
-    return `Estás en Ahora. ${camera} ${hands} Pulsa el botón Manos libres y habla, o escribe tu pregunta abajo.`;
+    const listening = state.asr.phase === "listening" ? "El micrófono está escuchando." : "El micrófono está en espera.";
+    return `Estás en Ahora. ${camera} ${listening} Mantén presionada la tecla Hablar y dicta tu orden, o escribe abajo.`;
   }
 
   function openView(name, { focus = true, speak = false } = {}) {
@@ -2329,6 +2323,22 @@
     else dom.partial.removeAttribute("data-state");
   }
 
+  function mergeTranscripts(parts) {
+    const merged = [];
+    for (const raw of parts) {
+      const text = String(raw == null ? "" : raw).trim();
+      if (!text) continue;
+      if (!merged.length) {
+        merged.push(text);
+        continue;
+      }
+      const last = merged[merged.length - 1];
+      if (text.startsWith(last)) merged[merged.length - 1] = text;
+      else if (!last.endsWith(text)) merged.push(text);
+    }
+    return merged.join(" ").trim();
+  }
+
   function setListenStatus(text, tone = "") {
     dom.listenStatus.textContent = text;
     dom.listenStatus.dataset.tone = tone;
@@ -2336,16 +2346,20 @@
 
   function updateListenUI() {
     const phase = state.asr.phase;
+    if (!dom.listen) return;
     dom.listen.setAttribute("aria-pressed", phase === "idle" ? "false" : "true");
     dom.listen.setAttribute("aria-busy", phase === "starting" || phase === "stopping" ? "true" : "false");
-    dom.listenLabel.textContent =
-      phase === "idle"
-        ? "Hablar"
-        : phase === "starting"
-          ? "Abriendo…"
-          : phase === "stopping"
-            ? "Procesando…"
-            : "Terminar";
+    dom.listen.dataset.phase = phase;
+    if (dom.listenLabel) {
+      dom.listenLabel.textContent =
+        phase === "idle"
+          ? "Hablar"
+          : phase === "starting"
+            ? "Abriendo…"
+            : phase === "stopping"
+              ? "Procesando…"
+              : "Escuchando";
+    }
     refreshAgentState();
     refreshVoiceStatus();
   }
@@ -2531,24 +2545,17 @@
   }
 
   function cleanupAsr() {
-    if (state.asr.handsFree) {
-      track("hands_free_stop", {
-        ms: Math.round(Math.max(0, performance.now() - (state.asr.handsFreeSince || performance.now()))),
-      });
-    }
     state.asr.finalized = true;
+    state.asr.holdActive = false;
+    state.asr.holdStopPending = false;
+    state.asr.heldFinal = "";
     window.clearTimeout(state.asr.finalTimer);
     state.asr.finalTimer = 0;
     window.clearTimeout(state.asr.vadEndTimer);
     state.asr.vadEndTimer = 0;
     state.asr.vad.ending = false;
     state.asr.vad.speech = false;
-    window.clearTimeout(state.asr.wakeTimer);
-    state.asr.wakeTimer = 0;
     stopVadLoop();
-    state.asr.handsFree = false;
-    state.asr.wakeUntil = 0;
-    updateHandsFreeUI();
     stopAsrCapture();
     closeAsrSocket();
     state.asr.phase = "idle";
@@ -2557,14 +2564,11 @@
   /* ---------- voice activity detection ---------- */
 
   function setVadUI(mode, level = 0) {
-    if (dom.vad) dom.vad.dataset.state = mode;
-    if (dom.vadLabel) {
-      dom.vadLabel.textContent =
-        mode === "speech" ? "Voz" : mode === "noise" ? "Ruido" : mode === "ending" ? "Cierre" : "Micrófono";
-    }
-    if (dom.vadLevel) {
-      dom.vadLevel.style.width = `${Math.max(0, Math.min(100, Math.round(level * 100)))}%`;
-    }
+    const talk = dom.talk;
+    if (!talk) return;
+    talk.dataset.vad = mode;
+    const clamped = Math.max(0, Math.min(1, level));
+    talk.style.setProperty("--wave-level", clamped.toFixed(3));
   }
 
   function stopVadLoop() {
@@ -2595,11 +2599,7 @@
     stopVadLoop();
     const vad = state.asr.vad;
     vad.listenStartedAt = performance.now();
-    vad.lastResetAt = vad.listenStartedAt;
-    vad.speech = false;
-    vad.ending = false;
     vad.levels = [];
-    vad.loudFrames = 0;
     const tick = () => {
       if (!state.asr.analyser) return;
       if (state.asr.phase !== "listening" && state.asr.phase !== "stopping") return;
@@ -2608,24 +2608,9 @@
       let sum = 0;
       for (const value of data) sum += value * value;
       const rms = Math.sqrt(sum / data.length);
-      const now = performance.now();
-      const vad = state.asr.vad;
 
-      if (state.speech.playing || vad.ending) {
-        // Never treat our own TTS as a command, and don't end twice.
-        if (!vad.ending) {
-          vad.speech = false;
-          vad.listenStartedAt = now;
-          vad.lastResetAt = now;
-        }
-        setVadUI(vad.ending ? "ending" : "idle", 0);
-        state.asr.vadRaf = requestAnimationFrame(tick);
-        return;
-      }
-
-      // A rolling 20th percentile estimates the room noise even while the
-      // person is talking. This avoids the old EMA getting stuck when noise
-      // itself triggered "speech" and the floor never adapted.
+      // Rolling low percentile estimates the room noise so the waveform
+      // follows the voice instead of the microphone gain.
       vad.levels.push(rms);
       if (vad.levels.length > 120) vad.levels.shift();
       const ordered = vad.levels.slice().sort((a, b) => a - b);
@@ -2634,122 +2619,12 @@
         Math.min(0.05, ordered[Math.floor(ordered.length * 0.2)] || VAD_MIN_RMS)
       );
       vad.noiseFloor = floor;
-      const startThreshold = Math.max(VAD_MIN_RMS, floor * 2.2);
-      const endThreshold = Math.max(0.003, floor * 1.4);
-      const loud = rms > startThreshold;
-      if (loud) {
-        vad.loudFrames += 1;
-        vad.lastVoiceAt = now;
-      } else {
-        vad.loudFrames = 0;
-      }
-
-      if (!vad.speech && vad.loudFrames >= 2) {
-        vad.speech = true;
-        vad.speechStartedAt = now;
-        vad.lastVoiceAt = now;
-        track("vad_speech_start", {
-          rms: Math.round(rms * 1000) / 1000,
-          floor: Math.round(floor * 1000) / 1000,
-        });
-      }
-
-      if (vad.speech && rms <= endThreshold && now - vad.lastVoiceAt >= VAD_SILENCE_MS) {
-        vad.speech = false;
-        finishVoiceSegment("silence");
-        return;
-      }
-      if (vad.speech && now - vad.speechStartedAt >= VAD_MAX_MS) {
-        vad.speech = false;
-        finishVoiceSegment("max");
-        return;
-      }
-
-      if (!vad.speech && now - vad.listenStartedAt >= VAD_NO_SPEECH_MS) {
-        if (state.asr.handsFree) {
-          // Clear Vosk's recognizer when the room has been silent for a while.
-          if (now - vad.lastResetAt >= VAD_NO_SPEECH_MS) {
-            vad.lastResetAt = now;
-            try {
-              if (state.asr.worklet) state.asr.worklet.port.postMessage("flush");
-            } catch (err) {
-              /* noop */
-            }
-            const ws = state.asr.ws;
-            if (ws && ws.readyState === WebSocket.OPEN) {
-              try {
-                ws.send(JSON.stringify({ type: "stop" }));
-              } catch (err) {
-                /* noop */
-              }
-            }
-            track("vad_silence_reset", {});
-          }
-        } else {
-          finishVoiceSegment("no-speech");
-          return;
-        }
-      }
-
-      const level = Math.min(1, rms / Math.max(0.02, startThreshold * 2.5));
-      setVadUI(vad.speech ? "speech" : rms > endThreshold ? "noise" : "idle", level);
+      const level = Math.min(1, rms / Math.max(0.02, floor * 3.2));
+      if (rms > Math.max(VAD_MIN_RMS, floor * 2.2)) vad.lastVoiceAt = performance.now();
+      setVadUI(level > 0.14 ? "speech" : "idle", level);
       state.asr.vadRaf = requestAnimationFrame(tick);
     };
     state.asr.vadRaf = requestAnimationFrame(tick);
-  }
-
-  function finishVoiceSegment(reason) {
-    if (state.asr.phase !== "listening" || state.asr.vad.ending) return;
-    const elapsed = Math.round(
-      Math.max(0, performance.now() - (state.asr.segmentStartedAt || performance.now()))
-    );
-    track("vad_end", {
-      reason,
-      ms: elapsed,
-      hands_free: state.asr.handsFree,
-    });
-
-    if (!state.asr.handsFree) {
-      requestAsrStop(true);
-      return;
-    }
-
-    state.asr.vad.ending = true;
-    setVadUI("ending", 1);
-    setListenStatus("Procesando tu orden…", "active");
-    try {
-      if (state.asr.worklet) state.asr.worklet.port.postMessage("flush");
-    } catch (err) {
-      /* the flush is best-effort */
-    }
-    const ws = state.asr.ws;
-    if (ws && ws.readyState === WebSocket.OPEN) {
-      try {
-        ws.send(JSON.stringify({ type: "stop" }));
-      } catch (err) {
-        /* the fallback below handles a dead socket */
-      }
-    }
-    window.clearTimeout(state.asr.vadEndTimer);
-    state.asr.vadEndTimer = window.setTimeout(() => {
-      if (!state.asr.vad.ending) return;
-      state.asr.vad.ending = false;
-      state.asr.vad.speech = false;
-      state.asr.vad.listenStartedAt = performance.now();
-      setListenStatus("Di “Acompaña” y tu orden. El micrófono sigue escuchando.", "active");
-      setVadUI("idle", 0);
-      if (state.asr.analyser) startVadLoop();
-    }, 2500);
-  }
-
-  function resetHandsFreeVadAfterFinal() {
-    window.clearTimeout(state.asr.vadEndTimer);
-    state.asr.vadEndTimer = 0;
-    state.asr.vad.ending = false;
-    state.asr.vad.speech = false;
-    state.asr.vad.listenStartedAt = performance.now();
-    state.asr.vad.lastResetAt = state.asr.vad.listenStartedAt;
-    setVadUI("idle", 0);
   }
 
   function resumeVisionAfterListening() {
@@ -2766,151 +2641,20 @@
     }
   }
 
-  function updateHandsFreeUI() {
-    if (!dom.handsFree) return;
-    const active = state.asr.handsFree;
-    if (dom.handsFreeLabel) {
-      dom.handsFreeLabel.textContent = active ? "Escuchando" : "Manos libres";
-    }
-    dom.handsFree.setAttribute("aria-pressed", active ? "true" : "false");
-    dom.handsFree.setAttribute(
-      "aria-label",
-      active
-        ? "Manos libres activo. Di Acompaña y tu orden. Pulsa para terminar."
-        : "Activar manos libres. Cada orden empieza con Acompaña."
-    );
-    if (dom.handsFreeStatus) {
-      dom.handsFreeStatus.textContent = active
-        ? "Di “Acompaña” y tu orden."
-        : "Pulsa para activar. Di “Acompaña” y tu orden.";
-    }
-  }
-
-  function normalizeSpeech(text) {
-    return String(text || "")
-      .toLowerCase()
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "");
-  }
-
-  function processHandsFreeCommand(command, procedure, elapsed) {
-    state.asr.wakeUntil = 0;
-    setPartial(command);
-    setListenStatus("Procesando tu orden…", "active");
-    track("voice_final", {
-      chars: command.length,
-      ms: Math.round(elapsed),
-      hands_free: true,
-      procedure,
-    });
-    state.asr.segmentStartedAt = performance.now();
-    askAgent(command);
-  }
-
-  function handleHandsFreeFinal(text) {
-    let clean = String(text || "").trim();
-    const partial = String(state.asr.lastPartial || "").trim();
-    if (partial && partial.split(/\s+/).length > clean.split(/\s+/).length) {
-      clean = partial;
-    }
-    if (!clean) return;
-    state.asr.lastPartial = "";
-    const elapsed = Math.max(
-      0,
-      performance.now() - (state.asr.segmentStartedAt || performance.now())
-    );
-    const terminator = /(?:^|[\s,.;:])((?:termina|termine|termines|terminen|terminar|deja|deje)(?:\s+de\s+escuchar)?|listo|ya|fin|silencio)\s*$/i.exec(
-      clean
-    );
-    if (terminator) {
-      const command = clean
-        .slice(0, terminator.index)
-        .replace(/[\s,.;:]+$/, "")
-        .trim();
-      if (command && !isWakeOnly(command)) {
-        processHandsFreeCommand(command, "terminator", elapsed);
-      } else {
-        setPartial("");
-        setListenStatus("No escuché una orden. Di “Acompaña” y tu orden.", "warn");
-      }
-      return;
-    }
-
-    const folded = normalizeSpeech(clean);
-    const wake = /(?:oye\s+)?(?:la\s+)?(?:acompan\w*|compani\w*)/i.exec(folded);
-    if (wake) {
-      const rest = clean.slice(wake.index + wake[0].length).replace(/^[\s,.;:]+/, "").trim();
-      if (rest) {
-        processHandsFreeCommand(rest, "wake", elapsed);
-      } else {
-        state.asr.wakeUntil = Date.now() + 8000;
-        setPartial("Te escucho…");
-        setListenStatus("Te escucho. Dime tu orden.", "active");
-        track("wake_word", {});
-        state.asr.segmentStartedAt = performance.now();
-      }
-      return;
-    }
-
-    if (Date.now() < state.asr.wakeUntil) {
-      processHandsFreeCommand(clean, "wake-window", elapsed);
-      return;
-    }
-
-    // No wake word: this is conversation/noise, not a command. Keep the mic
-    // in wake-word mode instead of sending it to the agent.
-    setPartial("");
-    setListenStatus("Di “Acompaña” para hablar. El micrófono no está procesando órdenes.", "idle");
-    track("voice_ignored", { chars: clean.length });
-  }
-
-  async function toggleHandsFree() {
-    unlockSpeechAudio();
-    if (state.asr.handsFree) {
-      if (state.asr.phase === "listening") {
-        requestAsrStop(true);
-      } else if (state.asr.phase === "starting" || state.asr.phase === "stopping") {
-        state.asr.handsFree = false;
-        cleanupAsr();
-      } else {
-        state.asr.handsFree = false;
-            window.clearTimeout(state.asr.wakeTimer);
-        state.asr.wakeTimer = 0;
-        haltPlayback({ clearQueue: true });
-        setListenStatus("Manos libres desactivado.", "idle");
-      }
-      updateListenUI();
-      updateHandsFreeUI();
-      return;
-    }
-    if (state.asr.phase !== "idle") {
-      setListenStatus("Termina la escucha actual antes de activar manos libres.", "warn");
-      return;
-    }
-    state.asr.handsFree = true;
-    state.asr.wakeUntil = 0;
-    window.clearTimeout(state.asr.wakeTimer);
-    state.asr.wakeTimer = 0;
-    state.asr.handsFreeSince = performance.now();
-    updateHandsFreeUI();
-    track("hands_free_start", {});
-    await startListening();
-  }
 
   async function startListening() {
     if (state.asr.phase !== "idle") return;
 
     state.asr.phase = "starting";
-    window.clearTimeout(state.asr.wakeTimer);
-    state.asr.wakeTimer = 0;
-    state.asr.wakeUntil = 0;
     state.asr.finalized = false;
     state.asr.lastPartial = "";
+    state.asr.heldFinal = "";
     state.asr.manualStop = false;
     state.asr.discardFinal = false;
     updateListenUI();
     setPartial("");
     setListenStatus("Abriendo el micrófono…", "active");
+    if (dom.talkStatus) dom.talkStatus.textContent = "Abriendo el micrófono…";
     haltPlayback({ clearQueue: false });
 
     try {
@@ -3005,7 +2749,6 @@
         if (
           (state.asr.phase === "listening" || state.asr.phase === "stopping") &&
           !state.speech.playing &&
-          !state.asr.vad.ending &&
           state.asr.ws &&
           state.asr.ws.readyState === WebSocket.OPEN
         ) {
@@ -3043,34 +2786,29 @@
           setListenStatus("La conexión de escucha falló. Intenta de nuevo.", "error");
         }
       };
-      if (state.asr.handsFree) {
-        ws.send(JSON.stringify({ type: "start", hands_free: true }));
+      try {
+        ws.send(JSON.stringify({ type: "start" }));
+      } catch (err) {
+        /* audio alone is enough for the server */
       }
 
       state.asr.phase = "listening";
-        updateHandsFreeUI();
       state.asr.segmentStartedAt = performance.now();
       resetVad();
       startVadLoop();
-      track("voice_start", { hands_free: state.asr.handsFree });
+      track("voice_start", {});
       updateListenUI();
-      if (state.asr.handsFree) {
-        window.clearTimeout(state.asr.finalTimer);
-        state.asr.finalTimer = 0;
-        setPartial("Di “Acompaña”…");
-        setListenStatus("Di “Acompaña” y tu orden. El micrófono sigue escuchando.", "active");
-      } else {
-        state.asr.finalTimer = window.setTimeout(() => {
-          if (state.asr.phase === "listening") {
-            setListenStatus("Sigo escuchando. Pulsa Terminar cuando termines.", "active");
-          }
-        }, 30000);
-        setPartial("Te escucho…");
-        setListenStatus("Escuchando. Habla ahora.", "active");
+      setPartial("Te escucho…");
+      setListenStatus("Escuchando. Suelta la tecla cuando termines.", "active");
+      if (dom.talkStatus) dom.talkStatus.textContent = "Te escucho. Suelta para enviar.";
+      if (state.asr.holdStopPending || !state.asr.holdActive) {
+        state.asr.holdStopPending = false;
+        requestAsrStop(true);
       }
     } catch (err) {
       cleanupAsr();
       updateListenUI();
+      if (dom.talkStatus) dom.talkStatus.textContent = "Mantén presionada la tecla y habla.";
       showAsrError(err);
       resumeVisionAfterListening();
       resumeSpeechQueue();
@@ -3079,40 +2817,22 @@
 
   function requestAsrStop(manual = true) {
     if (state.asr.phase !== "listening") return;
-    const wasHandsFree = state.asr.handsFree;
 
-    window.clearTimeout(state.asr.wakeTimer);
-    state.asr.wakeTimer = 0;
     window.clearTimeout(state.asr.vadEndTimer);
     state.asr.vadEndTimer = 0;
     state.asr.vad.ending = false;
     state.asr.vad.speech = false;
     stopVadLoop();
 
-    if (state.asr.handsFree) {
-      state.asr.handsFree = false;
-      state.asr.wakeUntil = 0;
-      track("hands_free_stop", {
-        ms: Math.round(Math.max(0, performance.now() - (state.asr.handsFreeSince || performance.now()))),
-      });
-      if (manual) {
-        state.asr.manualStop = true;
-        state.asr.discardFinal = false;
-      } else {
-        state.asr.manualStop = false;
-        state.asr.discardFinal = true;
-      }
-      updateHandsFreeUI();
-    }
+    state.asr.manualStop = manual;
+    state.asr.discardFinal = !manual;
     state.asr.phase = "stopping";
     updateListenUI();
-    const discarding = state.asr.discardFinal && !state.asr.manualStop;
     setListenStatus(
-      discarding
-        ? "Desactivando manos libres…"
-        : "Procesando lo que dijiste…",
+      manual ? "Procesando lo que dijiste…" : "Cancelando la escucha…",
       "active"
     );
+    if (dom.talkStatus) dom.talkStatus.textContent = manual ? "Procesando…" : "Cancelando…";
     window.clearTimeout(state.asr.finalTimer);
     state.asr.finalTimer = 0;
     try {
@@ -3139,38 +2859,31 @@
         state.asr.finalized = true;
         updateListenUI();
         if (state.asr.manualStop) {
-          const text = String(state.asr.lastPartial || "").trim();
+          const text = mergeTranscripts([state.asr.heldFinal, state.asr.lastPartial]);
           state.asr.manualStop = false;
+          state.asr.heldFinal = "";
           if (text) {
             setListenStatus("Procesando tu orden…", "active");
             track("voice_final", {
               chars: text.length,
               ms: Math.round(Math.max(0, performance.now() - (state.asr.segmentStartedAt || performance.now()))),
-              hands_free: true,
-              procedure: "manual-stop",
+              procedure: "hold",
             });
             state.asr.segmentStartedAt = performance.now();
-            askAgent(text);
+            askAgent(text, { source: "voice" });
           } else {
-            setListenStatus("Manos libres desactivado.", "idle");
+            setListenStatus("No escuché nada. Mantén presionada la tecla y habla.", "warn");
+            if (dom.talkStatus) dom.talkStatus.textContent = "No escuché nada. Intenta de nuevo.";
           }
-        } else if (discarding) {
-          state.asr.discardFinal = false;
-          setListenStatus("Manos libres desactivado.", "idle");
-        } else if (wasHandsFree) {
-          setListenStatus("Manos libres desactivado.", "idle");
         } else {
-          setListenStatus("No escuché nada. Intenta de nuevo.", "warn");
+          state.asr.discardFinal = false;
+          setListenStatus("Escucha cancelada.", "idle");
+          if (dom.talkStatus) dom.talkStatus.textContent = "Mantén presionada la tecla y habla.";
         }
         resumeVisionAfterListening();
         resumeSpeechQueue();
       }, 10000);
     }, 180);
-  }
-
-  function isWakeOnly(text) {
-    const folded = normalizeSpeech(text).trim();
-    return /^(?:oye\s+)?(?:la\s+)?(?:acompan\w*|compani\w*)[\s,.;:]*$/i.test(folded);
   }
 
   function finalizeAsr(text) {
@@ -3180,9 +2893,11 @@
     const discard = state.asr.discardFinal;
     const manual = state.asr.manualStop;
     const fallback = state.asr.lastPartial;
+    const held = state.asr.heldFinal;
     state.asr.discardFinal = false;
     state.asr.manualStop = false;
     state.asr.lastPartial = "";
+    state.asr.heldFinal = "";
     state.asr.finalized = true;
     window.clearTimeout(state.asr.finalTimer);
     state.asr.finalTimer = 0;
@@ -3203,39 +2918,28 @@
     resumeVisionAfterListening();
     resumeSpeechQueue();
 
-    let clean = String(text == null ? "" : text).trim() || (manual ? String(fallback || "").trim() : "");
-    if (fallback && fallback.split(/\s+/).length > clean.split(/\s+/).length) {
-      clean = fallback;
-    }
+    let clean = mergeTranscripts([held, text, manual ? fallback : ""]);
     if (discard) {
       setPartial("");
-      setListenStatus("Manos libres desactivado.", "idle");
-      updateHandsFreeUI();
-      return;
-    }
-    if (manual && (!clean || isWakeOnly(clean))) {
-      setPartial("");
-      setListenStatus("Manos libres desactivado.", "idle");
-      updateHandsFreeUI();
+      setListenStatus("Escucha cancelada.", "idle");
+      if (dom.talkStatus) dom.talkStatus.textContent = "Mantén presionada la tecla y habla.";
       return;
     }
     if (clean) {
       setPartial(clean);
-      setListenStatus("Entendido.", "active");
+      setListenStatus("Entendido. Decidiendo la acción…", "active");
+      if (dom.talkStatus) dom.talkStatus.textContent = "Pensando qué acción usar…";
       track("voice_final", {
         chars: clean.length,
         ms: Math.round(Math.max(0, performance.now() - (state.asr.segmentStartedAt || performance.now()))),
-        hands_free: false,
-        procedure: manual ? "manual" : "auto",
+        procedure: manual ? "hold" : "auto",
       });
       state.asr.segmentStartedAt = performance.now();
-      askAgent(clean);
-    } else if (manual) {
-      setPartial("");
-      setListenStatus("Manos libres desactivado.", "idle");
+      askAgent(clean, { source: "voice" });
     } else {
       setPartial("");
-      setListenStatus("No escuché nada. Intenta de nuevo.", "warn");
+      setListenStatus("No escuché nada. Mantén presionada la tecla y habla.", "warn");
+      if (dom.talkStatus) dom.talkStatus.textContent = "No escuché nada. Intenta de nuevo.";
     }
   }
 
@@ -3254,34 +2958,22 @@
         const text = String(message.text == null ? "" : message.text).trim();
         if (text) {
           state.asr.lastPartial = text;
-          setPartial(text);
-          if (state.asr.handsFree) {
-            const folded = normalizeSpeech(text);
-            if (/(?:acompan|compani)/i.test(folded)) {
-              state.asr.wakeUntil = Date.now() + 8000;
-            }
-          }
+          setPartial(mergeTranscripts([state.asr.heldFinal, text]));
         }
       }
       return;
     }
 
     if (message.type === "final") {
-      if (state.asr.handsFree) {
-        resetHandsFreeVadAfterFinal();
-        if (state.asr.phase === "stopping") {
-          state.asr.phase = "listening";
-          updateListenUI();
+      const finalText = String(message.text == null ? "" : message.text).trim();
+      if (state.asr.phase === "listening" && state.asr.holdActive) {
+        if (finalText) {
+          state.asr.heldFinal = mergeTranscripts([state.asr.heldFinal, finalText]);
+          setPartial(state.asr.heldFinal);
         }
-        if (state.asr.analyser) startVadLoop();
-        const finalText = String(message.text == null ? "" : message.text).trim();
-        if (!finalText) {
-          setListenStatus("Di “Acompaña” y tu orden. El micrófono sigue escuchando.", "active");
-        }
-        handleHandsFreeFinal(finalText);
         return;
       }
-      finalizeAsr(message.text);
+      finalizeAsr(finalText);
     }
   }
 
@@ -3291,10 +2983,11 @@
     const wasStopping = state.asr.phase === "stopping";
     const discarding = state.asr.discardFinal;
     const manual = state.asr.manualStop;
-    const fallback = String(state.asr.lastPartial || "").trim();
+    const fallback = mergeTranscripts([state.asr.heldFinal, state.asr.lastPartial]);
     state.asr.discardFinal = false;
     state.asr.manualStop = false;
     state.asr.lastPartial = "";
+    state.asr.heldFinal = "";
     state.asr.finalized = true;
     window.clearTimeout(state.asr.finalTimer);
     state.asr.finalTimer = 0;
@@ -3302,17 +2995,7 @@
     state.asr.vadEndTimer = 0;
     state.asr.vad.ending = false;
     state.asr.vad.speech = false;
-    window.clearTimeout(state.asr.wakeTimer);
-    state.asr.wakeTimer = 0;
     stopVadLoop();
-    if (state.asr.handsFree) {
-      track("hands_free_stop", {
-        ms: Math.round(Math.max(0, performance.now() - (state.asr.handsFreeSince || performance.now()))),
-      });
-    }
-    state.asr.handsFree = false;
-    state.asr.wakeUntil = 0;
-    updateHandsFreeUI();
     stopAsrCapture();
     state.asr.ws = null;
     state.asr.phase = "idle";
@@ -3320,31 +3003,33 @@
     resumeVisionAfterListening();
     resumeSpeechQueue();
     if (manual) {
-      if (fallback && !isWakeOnly(fallback)) {
+      if (fallback) {
         setPartial(fallback);
         setListenStatus("Procesando tu orden…", "active");
+        if (dom.talkStatus) dom.talkStatus.textContent = "Procesando…";
         track("voice_final", {
           chars: fallback.length,
           ms: Math.round(Math.max(0, performance.now() - (state.asr.segmentStartedAt || performance.now()))),
-          hands_free: true,
           procedure: "socket-close",
         });
         state.asr.segmentStartedAt = performance.now();
-        askAgent(fallback);
+        askAgent(fallback, { source: "voice" });
       } else {
         setPartial("");
-        setListenStatus("Manos libres desactivado.", "idle");
+        setListenStatus("No escuché nada. Mantén presionada la tecla y habla.", "warn");
+        if (dom.talkStatus) dom.talkStatus.textContent = "No escuché nada. Intenta de nuevo.";
       }
       return;
     }
     setListenStatus(
       discarding
-        ? "Manos libres desactivado."
+        ? "Escucha cancelada."
         : wasStopping
           ? "No llegó la transcripción. Intenta de nuevo."
           : "Se cortó la escucha. Intenta de nuevo.",
       discarding ? "idle" : "warn"
     );
+    if (dom.talkStatus) dom.talkStatus.textContent = "Mantén presionada la tecla y habla.";
   }
 
   /* ---------- agent ---------- */
@@ -3428,11 +3113,9 @@
     if (action === "camera_stop" && state.camera.active) {
       stopCamera();
     }
-    if (action === "hands_free_start" && !state.asr.handsFree) {
-      toggleHandsFree();
-    }
-    if (action === "hands_free_stop" && state.asr.handsFree) {
-      toggleHandsFree();
+    if (action === "hands_free_start" || action === "hands_free_stop") {
+      setListenStatus("La escucha es con la tecla Hablar: manténla presionada.", "warn");
+      if (dom.talkStatus) dom.talkStatus.textContent = "Mantén presionada la tecla Hablar mientras hablas.";
     }
     if (action === "view_now") openView("now", { speak: false });
     if (action === "view_chats") openView("chats", { speak: false });
@@ -3453,8 +3136,6 @@
   }
 
   function agentSource() {
-    if (state.asr.handsFree) return "hands_free";
-    if (state.asr.phase === "listening" || state.asr.phase === "stopping") return "voice";
     return "text";
   }
 
@@ -3536,6 +3217,14 @@
 
     const action = data && typeof data.action === "string" ? data.action : "none";
     const speak = data && typeof data.speak === "string" ? data.speak.trim() : "";
+    const decided = action === "none" || action === "chat" ? "Listo." : `Decidí: ${actionLabel(action)}.`;
+    if (dom.talkStatus) {
+      dom.talkStatus.textContent = `${decided} Mantén presionada la tecla para hablar de nuevo.`;
+    }
+    setListenStatus(
+      action === "none" || action === "chat" ? "Listo." : `Acción: ${actionLabel(action)}.`,
+      "active"
+    );
     if (data && data.count) renderCount(data.count);
     refreshWallet();
 
@@ -3558,9 +3247,6 @@
       fallback: Boolean(data && data.fallback),
       chat_id: data && data.chat ? data.chat.id : null,
     });
-    if (state.asr.handsFree) {
-      setListenStatus("Di “Acompaña” y tu orden. El micrófono sigue escuchando.", "active");
-    }
   }
 
   async function recordErrorChat(text, message, source) {
@@ -3617,7 +3303,7 @@
 
   function sourceLabel(source) {
     return {
-      hands_free: "Manos libres",
+      hands_free: "Dictado por voz",
       voice: "Voz",
       text: "Texto",
       quick: "Acción rápida",
@@ -3663,8 +3349,8 @@
       help: "Ayuda",
       camera_start: "Cámara",
       camera_stop: "Cámara",
-      hands_free_start: "Manos libres",
-      hands_free_stop: "Manos libres",
+      hands_free_start: "Dictado",
+      hands_free_stop: "Dictado",
       repeat: "Repetir",
       stop: "Silenciar",
       view_chats: "Navegación",
@@ -3726,7 +3412,7 @@
     if (!items.length) {
       const empty = document.createElement("p");
       empty.className = "muted";
-      empty.textContent = "Todavía no hay llamadas guardadas. Pulsa Manos libres y habla, o escribe una pregunta.";
+      empty.textContent = "Todavía no hay llamadas guardadas. Mantén presionada la tecla Hablar mientras hablas, o escribe una pregunta.";
       dom.chatList.append(empty);
       return;
     }
@@ -4054,7 +3740,7 @@
     const totals = data.totals || {};
     const uiNames = (data.ui && data.ui.names) || {};
     setText(dom.metricAgentCalls, String(totals.agent_calls || 0));
-    setText(dom.metricHandsfree, String(uiNames.hands_free_start || 0));
+    setText(dom.metricVoice, String(uiNames.voice_start || 0));
     setText(dom.metricSuccess, String((data.vision && data.vision.statuses && data.vision.statuses.single) || 0));
     setText(dom.metricVisionMs, formatDuration(data.vision && data.vision.p50_ms));
     setText(dom.metricAgentMs, formatDuration(data.agent && data.agent.p50_ms));
@@ -4105,11 +3791,9 @@
       ["Duración media de escucha", formatDuration(data.asr && data.asr.avg_ms)],
       ["Latencia final p95", formatDuration(data.asr_final && data.asr_final.p95_ms)],
       ["Síntesis de voz p50 / p95", `${formatDuration(data.tts && data.tts.p50_ms)} / ${formatDuration(data.tts && data.tts.p95_ms)}`],
-      ["Activaciones manos libres", String(uiNames.hands_free_start || 0)],
+      ["Dictados iniciados", String(uiNames.voice_start || 0)],
       ["Comandos por voz", String(uiNames.voice_final || 0)],
       ["Detecciones de voz (VAD)", String(uiNames.vad_speech_start || 0)],
-      ["Cortes por VAD", String(uiNames.vad_end || 0)],
-      ["Limpiezas por silencio", String(uiNames.vad_silence_reset || 0)],
       ["Conteo manual", String(uiNames.count_manual || 0)],
       ["Errores de voz", String((uiNames.voice_error || 0) + (uiNames.agent_error || 0))],
     ];
@@ -4635,13 +4319,13 @@
         "<p>Todo se queda en este equipo: la cámara, el micrófono, el texto y las respuestas.</p>",
     },
     {
-      title: "Manos libres",
+      title: "La tecla Hablar",
       speak:
-        "El botón grande y redondo es Manos libres. Al pulsarlo, el micrófono queda abierto esperando la palabra Acompaña. Decí Acompaña y tu orden, por ejemplo: Acompaña, ¿qué billete tengo? El micrófono sigue escuchando; cuando dejás de hablar, la orden se procesa y la respuesta se dice en voz alta. Para otra orden volvés a decir Acompaña. Pulsa el botón otra vez para terminar.",
+        "El botón grande y redondo es la tecla Hablar. Mantenla presionada mientras hablas y suéltala cuando termines. Acompaña escucha solo mientras la mantienes presionada. Al soltar, transcribe tu orden, decide la acción y responde en voz alta. No necesitas decir ninguna palabra clave.",
       html:
-        "<p>El botón grande y redondo es <strong>Manos libres</strong>.</p>" +
-        "<ul><li>Púlsalo una vez: el micrófono queda abierto.</li><li>Di <strong>“Acompaña”</strong> y tu orden.</li><li>Vuelve a pulsarlo para terminar.</li></ul>" +
-        "<p class='onboard-callout'>Ejemplo: “Acompaña, ¿qué billete tengo?”</p>",
+        "<p>El botón grande y redondo es la <strong>tecla Hablar</strong>.</p>" +
+        "<ul><li>Manténla presionada mientras hablas.</li><li>Suelta para que Acompaña decida la acción.</li><li>No necesitas decir “Acompaña”.</li></ul>" +
+        "<p class='onboard-callout'>Ejemplo: mantén presionada y di “¿qué billete tengo?”.</p>",
     },
     {
       title: "La cámara",
@@ -4676,10 +4360,10 @@
     {
       title: "Listo para empezar",
       speak:
-        "La guía terminó. Pulsa Terminar y luego Manos libres. Si necesitas ayuda, di Acompaña, ayuda, o abre la sección Ayuda. Puedes repetir esta guía desde Ajustes.",
+        "La guía terminó. Mantén presionada la tecla Hablar mientras hablas y suéltala para enviar. Si necesitas ayuda, abre la sección Ayuda o mantén presionada la tecla y di ayuda. Puedes repetir esta guía desde Ajustes.",
       html:
         "<p>Ya conoces lo esencial.</p>" +
-        "<ul><li>Pulsa <strong>Manos libres</strong> y habla.</li><li>Enciende la cámara para los billetes.</li><li>Di <strong>“Acompaña, ayuda”</strong> cuando quieras.</li></ul>" +
+        "<ul><li>Mantén presionada <strong>Hablar</strong> y suelta para enviar.</li><li>Enciende la cámara para los billetes.</li><li>Pide <strong>“ayuda”</strong> cuando quieras.</li></ul>" +
         "<p class='onboard-callout'>La guía se puede repetir desde Ajustes o desde Ayuda.</p>",
     },
   ];
@@ -4786,8 +4470,8 @@
     if (dom.onboarding && dom.onboarding.open) dom.onboarding.close();
     else if (dom.onboarding) dom.onboarding.removeAttribute("open");
     window.setTimeout(() => {
-      if (state.view === "now" && dom.handsFree) {
-        focusElement(dom.handsFree);
+      if (state.view === "now" && dom.talk) {
+        focusElement(dom.talk);
       } else {
         const view = dom.views[state.view];
         const heading = view ? view.querySelector("h1, h2") : null;
@@ -4804,8 +4488,58 @@
     state.onboarding.done = true;
     state.onboarding.open = false;
     closeOnboarding();
-    announce("Guía terminada. Pulsa Manos libres y habla cuando quieras.");
+    announce("Guía terminada. Mantén presionada la tecla Hablar mientras hablas.");
     track("onboarding_done", { step: state.onboarding.step + 1 });
+  }
+
+  function beginTalkHold() {
+    if (state.asr.phase !== "idle") return;
+    state.asr.holdActive = true;
+    state.asr.holdStopPending = false;
+    if (dom.talkStatus) dom.talkStatus.textContent = "Abriendo el micrófono…";
+    startListening();
+  }
+
+  function endTalkHold() {
+    state.asr.holdActive = false;
+    if (state.asr.phase === "starting") {
+      state.asr.holdStopPending = true;
+      if (dom.talkStatus) dom.talkStatus.textContent = "Preparando el micrófono…";
+      return;
+    }
+    if (state.asr.phase === "listening") requestAsrStop(true);
+  }
+
+  function bindTalkButton() {
+    const btn = dom.talk;
+    if (!btn) return;
+    btn.addEventListener("pointerdown", (event) => {
+      if (event.button !== 0) return;
+      event.preventDefault();
+      try {
+        btn.setPointerCapture(event.pointerId);
+      } catch (err) {
+        /* pointer capture is best-effort */
+      }
+      beginTalkHold();
+    });
+    for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
+      btn.addEventListener(type, () => endTalkHold());
+    }
+    btn.addEventListener("keydown", (event) => {
+      if (event.key !== " " && event.key !== "Enter") return;
+      event.preventDefault();
+      if (event.repeat) return;
+      beginTalkHold();
+    });
+    btn.addEventListener("keyup", (event) => {
+      if (event.key !== " " && event.key !== "Enter") return;
+      event.preventDefault();
+      endTalkHold();
+    });
+    btn.addEventListener("contextmenu", (event) => {
+      if (state.asr.holdActive) event.preventDefault();
+    });
   }
 
   function onGlobalKeydown(event) {
@@ -4820,30 +4554,13 @@
 
     if (event.code === "Space" || event.key === " ") {
       if (event.shiftKey || interactive || dialogOpen) return;
-      if (state.asr.handsFree) {
-        if (state.asr.phase === "listening") {
-          event.preventDefault();
-          requestAsrStop();
-        }
-        return;
-      }
-      if (state.asr.phase === "idle") {
-        event.preventDefault();
-        startListening();
-      } else if (state.asr.phase === "listening") {
-        event.preventDefault();
-        requestAsrStop();
-      }
+      event.preventDefault();
+      if (state.asr.phase === "idle") beginTalkHold();
       return;
     }
 
     if (interactive || dialogOpen) return;
     const key = event.key.toLowerCase();
-    if (key === "h") {
-      event.preventDefault();
-      toggleHandsFree();
-      return;
-    }
     if (key === "b") {
       event.preventDefault();
       toggleCount();
@@ -4887,8 +4604,16 @@
     }
   }
 
+  function onGlobalKeyup(event) {
+    if (event.code !== "Space" && event.key !== " ") return;
+    if (state.asr.holdActive || state.asr.phase === "starting" || state.asr.phase === "listening") {
+      endTalkHold();
+    }
+  }
+
   function onVisibilityChange() {
     if (document.hidden) {
+      state.asr.holdActive = false;
       if (state.asr.phase === "listening") requestAsrStop(false);
       window.clearTimeout(state.dashboard.timer);
       state.dashboard.timer = 0;
@@ -4935,15 +4660,7 @@
 
     dom.visionRetry.addEventListener("click", retryVision);
 
-    dom.listen.addEventListener("click", () => {
-      if (state.asr.handsFree) {
-        toggleHandsFree();
-        return;
-      }
-      if (state.asr.phase === "idle") startListening();
-      else if (state.asr.phase === "listening") requestAsrStop();
-    });
-
+    bindTalkButton();
 
     dom.repeat.addEventListener("click", repeatLast);
     dom.stopAudio.addEventListener("click", stopAudio);
@@ -4957,7 +4674,6 @@
       const response = await fetchWithTimeout("/api/wallet", { method: "DELETE" }, 5000);
       if (response.ok) refreshWallet();
     });
-    dom.handsFree.addEventListener("click", toggleHandsFree);
 
     dom.composer.addEventListener("submit", (event) => {
       event.preventDefault();
@@ -5108,6 +4824,7 @@
     document.addEventListener("pointerdown", unlockSpeechAudio, { once: true });
     document.addEventListener("keydown", unlockSpeechAudio, { once: true });
     document.addEventListener("keydown", onGlobalKeydown);
+    document.addEventListener("keyup", onGlobalKeyup);
     document.addEventListener("visibilitychange", onVisibilityChange);
     window.addEventListener("pagehide", onPageHide);
     dom.video.addEventListener("resize", onVideoResize);
@@ -5134,7 +4851,6 @@
     resetMetrics();
     updateListenUI();
     updateCameraButtons();
-    updateHandsFreeUI();
     refreshVoiceStatus();
     syncSettingsControls();
     refreshHealth();
@@ -5166,7 +4882,8 @@
         view: state.view,
         asr: {
           phase: state.asr.phase,
-          handsFree: state.asr.handsFree,
+          holdActive: state.asr.holdActive,
+          holdStopPending: state.asr.holdStopPending,
           hasAnalyser: Boolean(state.asr.analyser),
           hasWorklet: Boolean(state.asr.worklet),
           hasSocket: Boolean(state.asr.ws),
@@ -5183,7 +4900,14 @@
       };
     },
     ask: askAgent,
-    simulateFinal: handleHandsFreeFinal,
+    simulateFinal(text) {
+      if (state.asr.phase === "listening" || state.asr.phase === "stopping") {
+        finalizeAsr(text);
+        return;
+      }
+      const clean = String(text == null ? "" : text).trim();
+      if (clean) askAgent(clean, { source: "voice" });
+    },
     count: countCurrentBill,
     toggleCount,
     openView,

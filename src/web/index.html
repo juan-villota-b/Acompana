@@ -11,12 +11,12 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="preload" href="/static/fonts/plex-sans-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/static/fonts/plex-sans-600.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/static/styles.css?v=20261209-31">
-  <script src="/static/app.js?v=20261209-31" defer></script>
+  <link rel="stylesheet" href="/static/styles.css?v=20261210-1">
+  <script src="/static/app.js?v=20261210-1" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Saltar al contenido</a>
-  <a class="skip-link skip-link--second" href="#hands-free">Ir a Manos libres</a>
+  <a class="skip-link skip-link--second" href="#talk">Ir a la tecla Hablar</a>
 
   <div class="app">
     <aside class="rail" aria-label="Navegación principal">
@@ -97,33 +97,26 @@
 
       <main id="main" class="main" tabindex="-1">
         <section id="view-now" class="view view--now" role="tabpanel" aria-labelledby="tab-now" tabindex="-1">
-          <h1 class="sr-only" id="now-title">Acompaña · manos libres</h1>
+          <h1 class="sr-only" id="now-title">Acompaña · dictado por voz</h1>
 
           <section class="panel mic-dock" aria-labelledby="mic-dock-title">
             <div class="mic-dock__orb">
-              <button class="orb orb--dock" id="hands-free" type="button" aria-pressed="false" aria-describedby="hands-free-status hands-free-help">
+              <button class="orb orb--dock" id="talk" type="button" aria-pressed="false" aria-keyshortcuts="Space" aria-describedby="talk-status talk-help">
                 <span class="orb__ring" aria-hidden="true"></span>
-                <span class="orb__icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" width="30" height="30" focusable="false"><rect x="9" y="2.8" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+                <span class="orb__wave" id="talk-wave" aria-hidden="true">
+                  <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
                 </span>
-                <span class="orb__label" id="hands-free-label">Manos libres</span>
+                <span class="orb__label" id="talk-label">Hablar</span>
               </button>
             </div>
             <div class="mic-dock__info">
               <p class="eyebrow" id="mic-dock-title">Micrófono</p>
-              <p class="orb__status" id="hands-free-status" role="status" aria-live="polite">Pulsa para activar. Di “Acompaña” y tu orden.</p>
-              <div class="vad" id="vad" data-state="idle" aria-hidden="true">
-                <span class="vad__label" id="vad-label">Micrófono</span>
-                <span class="vad__track"><span id="vad-level"></span></span>
-              </div>
+              <p class="orb__status" id="talk-status" role="status" aria-live="polite">Mantén presionada la tecla y habla. Suelta para enviar.</p>
               <p class="listen-status" id="listen-status" role="status" aria-live="polite">Micrófono listo.</p>
               <p class="partial sr-only" id="partial" aria-live="off">El texto de lo que digas aparecerá aquí.</p>
-              <p class="sr-only" id="hands-free-help">Al activarlo, el micrófono queda abierto. Di Acompaña y tu orden, por ejemplo: Acompaña, ¿qué billete tengo? Pulsa de nuevo para terminar.</p>
+              <p class="sr-only" id="talk-help">Mantén presionada la tecla Hablar mientras hablas. Al soltarla, Acompaña transcribe tu orden, decide la acción y responde. No necesitas decir una palabra clave.</p>
               <p class="sr-only" id="agent-state" data-state="idle"><span id="agent-state-text">En espera</span></p>
               <p class="voice-status mic-dock__voice" id="voice-status" role="status" aria-live="polite">Voz en espera.</p>
-              <button id="listen" type="button" aria-pressed="false" aria-keyshortcuts="Space" hidden>
-                <span id="listen-label">Hablar</span>
-              </button>
             </div>
             <div class="mic-dock__actions" role="group" aria-label="Acciones rápidas">
               <button class="btn" id="repeat" type="button">Repetir</button>
@@ -255,7 +248,7 @@
             <div class="agent-log" id="agent-log" role="log" aria-live="polite" aria-relevant="additions" aria-label="Última llamada al asistente" tabindex="0">
               <article class="turn" data-role="assistant">
                 <p class="turn__role">Acompaña</p>
-                <p class="turn__text">Hola. Pulsa Manos libres y dime qué necesitas: un billete, la hora, un recordatorio, una alarma, una cuenta o tu billetera. También puedes escribir abajo.</p>
+                <p class="turn__text">Hola. Mantén presionada la tecla Hablar y dime qué necesitas: un billete, la hora, un recordatorio, una alarma, una cuenta o tu billetera. Al soltar, Acompaña decide la acción. También puedes escribir abajo.</p>
               </article>
             </div>
 
@@ -329,7 +322,7 @@
             <div>
               <p class="eyebrow">Evaluación</p>
               <h1 id="metrics-title">Métricas</h1>
-              <p>Modelo, interfaz y mecánica de manos libres. Los datos se guardan solo en este equipo.</p>
+              <p>Modelo, interfaz y dictado por voz. Los datos se guardan solo en este equipo.</p>
             </div>
             <div class="view-actions">
               <button class="btn" id="metrics-refresh" type="button">Actualizar</button>
@@ -345,7 +338,7 @@
 
           <section class="stat-grid" aria-label="Resumen de métricas">
             <article class="stat"><p class="stat__label">Llamadas al asistente</p><p class="stat__value" id="metric-agent-calls">—</p><p class="stat__note">Cada llamada crea un chat</p></article>
-            <article class="stat"><p class="stat__label">Manos libres</p><p class="stat__value" id="metric-handsfree">—</p><p class="stat__note">Activaciones registradas</p></article>
+            <article class="stat"><p class="stat__label">Dictado por voz</p><p class="stat__value" id="metric-voice">—</p><p class="stat__note">Veces que se usó la tecla Hablar</p></article>
             <article class="stat"><p class="stat__label">Anuncios de billete</p><p class="stat__value" id="metric-success">—</p><p class="stat__note">Billetes por encima del umbral</p></article>
             <article class="stat"><p class="stat__label">Visión</p><p class="stat__value" id="metric-vision-ms">—</p><p class="stat__note">Mediana por fotograma</p></article>
             <article class="stat"><p class="stat__label">Asistente</p><p class="stat__value" id="metric-agent-ms">—</p><p class="stat__note">Mediana por llamada</p></article>
@@ -362,7 +355,7 @@
               <div id="agent-metrics"><p class="muted">Cargando…</p></div>
             </section>
             <section class="panel" aria-labelledby="voice-metrics-title">
-              <h2 id="voice-metrics-title">Manos libres y voz</h2>
+              <h2 id="voice-metrics-title">Dictado y voz</h2>
               <div id="voice-metrics"><p class="muted">Cargando…</p></div>
             </section>
             <section class="panel" aria-labelledby="ui-metrics-title">
@@ -502,7 +495,7 @@
             <section class="panel" aria-labelledby="help-start-title">
               <h2 id="help-start-title">Empieza en tres pasos</h2>
               <ol class="help-steps">
-                <li><strong>Pulsa Manos libres.</strong> El micrófono queda abierto. Di “Acompaña” y tu orden.</li>
+                <li><strong>Mantén presionada la tecla Hablar</strong> mientras dices tu orden. Al soltarla, Acompaña decide la acción y responde. No necesitas decir una palabra clave.</li>
                 <li><strong>Enciende la cámara</strong> y muestra un billete a la vez, a unos 30 cm.</li>
                 <li><strong>Escucha.</strong> Si la confianza no llega al 90 %, te pide acercarte en vez de arriesgar una denominación.</li>
               </ol>
@@ -539,8 +532,7 @@
                 <caption class="sr-only">Atajos de teclado</caption>
                 <thead><tr><th scope="col">Tecla</th><th scope="col">Acción</th></tr></thead>
                 <tbody>
-                  <tr><td><kbd>Espacio</kbd></td><td>Hablar o terminar de hablar.</td></tr>
-                  <tr><td><kbd>H</kbd></td><td>Activar o desactivar manos libres.</td></tr>
+                  <tr><td><kbd>Espacio</kbd></td><td>Mantener presionado para hablar; soltar para enviar.</td></tr>
                   <tr><td><kbd>L</kbd></td><td>Leer la pantalla actual.</td></tr>
                   <tr><td><kbd>R</kbd></td><td>Repetir la última respuesta.</td></tr>
                   <tr><td><kbd>S</kbd></td><td>Detener el audio.</td></tr>

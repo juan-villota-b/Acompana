@@ -948,10 +948,10 @@ async def _agent_turn_core(request: Request, payload: AgentRequest, persist: boo
         response_text = "Apago la cámara."
         speak = response_text
     elif action == "hands_free_start":
-        response_text = "Activo manos libres. Di “Acompaña” y luego tu orden."
+        response_text = "En esta página, mantén presionada la tecla Hablar mientras hablas."
         speak = response_text
     elif action == "hands_free_stop":
-        response_text = "Desactivo manos libres."
+        response_text = "La tecla Hablar se usa manteniéndola presionada."
         speak = response_text
     elif action == "repeat_last":
         response_text = "Repito lo último."

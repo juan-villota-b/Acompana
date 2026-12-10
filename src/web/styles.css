@@ -746,6 +746,11 @@ kbd {
     0 0 90px color-mix(in srgb, var(--accent) 24%, transparent),
     inset 0 2px 0 rgba(255, 255, 255, 0.45);
   transition: transform 180ms ease, box-shadow 180ms ease;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  cursor: pointer;
 }
 
 .orb:hover {
@@ -764,9 +769,38 @@ kbd {
   animation: orbit 16s linear infinite;
 }
 
-.orb__icon {
-  display: grid;
-  place-items: center;
+.orb__wave {
+  display: flex;
+  height: 38px;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.orb__wave span {
+  display: block;
+  width: 4px;
+  height: 100%;
+  border-radius: 999px;
+  background: currentColor;
+  opacity: 0.82;
+  transform: scaleY(clamp(0.24, calc(0.22 + var(--wave-level, 0) * var(--gain, 1)), 1));
+  transform-origin: center;
+  transition: transform 70ms linear, opacity 120ms ease;
+}
+
+.orb__wave span:nth-child(1) { --gain: 0.38; }
+.orb__wave span:nth-child(2) { --gain: 0.72; }
+.orb__wave span:nth-child(3) { --gain: 1.18; }
+.orb__wave span:nth-child(4) { --gain: 0.84; }
+.orb__wave span:nth-child(5) { --gain: 1.42; }
+.orb__wave span:nth-child(6) { --gain: 0.66; }
+.orb__wave span:nth-child(7) { --gain: 1.06; }
+.orb__wave span:nth-child(8) { --gain: 0.52; }
+.orb__wave span:nth-child(9) { --gain: 0.9; }
+
+.orb[aria-pressed="true"] .orb__wave span {
+  opacity: 1;
 }
 
 .orb__label {
@@ -832,9 +866,13 @@ kbd {
   inset: -9px;
 }
 
-.mic-dock .orb__icon svg {
-  width: 28px;
-  height: 28px;
+.mic-dock .orb__wave {
+  height: 30px;
+  gap: 3px;
+}
+
+.mic-dock .orb__wave span {
+  width: 3px;
 }
 
 .mic-dock .orb__label {
@@ -2547,9 +2585,13 @@ select {
     min-width: 88px;
   }
 
-  .mic-dock .orb__icon svg {
-    width: 24px;
+  .mic-dock .orb__wave {
     height: 24px;
+    gap: 2px;
+  }
+
+  .mic-dock .orb__wave span {
+    width: 2px;
   }
 
   .mic-dock .orb__label {

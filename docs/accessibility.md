@@ -19,7 +19,7 @@ Al abrir la página por primera vez aparece una guía de 6 pasos con un diálogo
 modal accesible:
 
 1. Bienvenida y promesa del producto.
-2. Cómo funciona Manos libres.
+2. Cómo funciona la tecla Hablar.
 3. Cómo se muestra un billete.
 4. Órdenes que se pueden decir.
 5. Prueba de micrófono, voz y cámara.
@@ -30,23 +30,28 @@ omitir. Se guarda en `localStorage` (`acompania.onboarding.v1`) y se puede
 reabrir desde **Guía rápida**, **Ajustes** o **Ayuda**.
 
 La primera pantalla no depende de un tutorial visual: el botón grande dice
-**Manos libres**, el estado del micrófono está en una región viva y la entrada de
-texto tiene etiqueta. Si la persona usa lector de pantalla, el diálogo se anuncia
-con su título y el foco queda en la guía.
+**Hablar**, el estado del micrófono está en una región viva y la entrada de texto
+tiene etiqueta. Si la persona usa lector de pantalla, el diálogo se anuncia con
+su título y el foco queda en la guía.
 
-## Manos libres
+## Tecla Hablar
 
-- El botón grande es el control principal. Tiene `aria-pressed`, etiqueta
-  dinámica (“Manos libres” / “Escuchando”) y una descripción con instrucciones.
-- Al activarlo se abre el micrófono y se anuncia: “Manos libres activo. Habla
-  directamente o di Acompaña”.
-- La palabra de activación es **Acompaña**; también se acepta **la compañía**
-  cuando Vosk la confunde.
-- Cada orden empieza con **“Acompaña”**. El micrófono queda siempre escuchando; al detectar silencio se procesa la orden, el asistente habla y queda a la espera de la próxima “Acompaña”. La cámara sigue en vivo mientras hablás, para que “¿qué billetes hay?” use un frame actual y no una imagen congelada.
-- El cierre es por VAD: ~0,9 s de silencio, 6 s máximo de orden o el botón/`Espacio`. El VAD usa un percentil móvil de ruido y un filtro pasa-altos de 120 Hz para separar voz de ruido; la interfaz muestra “Voz”/“Ruido” y el nivel.
-- Si no hay voz durante 7 s, se limpia el reconocedor para no seguir traduciendo ruido. Si decís “termina de escuchar”, se procesa la orden pendiente.
-- Si se pulsa el botón para terminar, se procesa el último parcial; si se
-  desactiva por visibilidad, se descarta.
+- El botón grande es el control principal. Se mantiene presionado mientras se
+  habla y se suelta para enviar. Tiene `aria-pressed`, etiqueta dinámica
+  (“Hablar” / “Abriendo…” / “Escuchando” / “Procesando…”) y una descripción con
+  instrucciones.
+- La onda de nueve barras muestra el nivel del micrófono en tiempo real.
+- Al presionar se abre el micrófono y se anuncia que se está escuchando; al
+  soltar se procesa la orden y el agente decide la herramienta.
+- No hay palabra de activación: cualquier orden dictada con la tecla se procesa.
+- La cámara sigue en vivo mientras hablás, para que “¿qué billetes hay?” use un
+  frame actual y no una imagen congelada.
+- El VAD solo alimenta la onda y la detección visual de voz/ruido; no cierra la
+  captura. El cierre lo decide soltar la tecla.
+- Si se suelta antes de que el micrófono termine de abrir, la captura se cierra
+  en cuanto queda lista y se avisa que no se escuchó nada.
+- Si la pestaña se oculta o se pierde el foco durante la captura, la orden se
+  descarta para no enviar audio incompleto.
 - Los errores de micrófono se explican en voz y en pantalla: permiso bloqueado,
   contexto inseguro, micrófono ocupado, timeout, etc.
 
@@ -61,7 +66,7 @@ con su título y el foco queda en la guía.
 - El foco visible es un contorno cian de 3 px con offset, independiente del
   color del botón.
 - Los diálogos usan `<dialog>` nativo, `showModal()`, `aria-labelledby` y
-  `aria-describedby`; el foco vuelve a Manos libres o al título de la vista.
+  `aria-describedby`; el foco vuelve a la tecla Hablar o al título de la vista.
 - Las regiones `aria-live` se usan con moderación:
   - `polite` para estado de cámara, micrófono, voz, modelos y resultados.
   - `assertive` para la guía, errores y confirmaciones importantes.
@@ -73,8 +78,7 @@ con su título y el foco queda en la guía.
 
 | Tecla | Acción |
 |---|---|
-| `Espacio` | Hablar / terminar de hablar. |
-| `H` | Activar o desactivar Manos libres. |
+| `Espacio` | Mantener presionado para hablar; soltar para enviar. |
 | `L` | Leer por voz la vista actual. |
 | `R` | Repetir la última respuesta. |
 | `S` | Detener el audio. |
@@ -146,8 +150,8 @@ abierto.
 4. **Lector de pantalla**: con Orca (Linux) o VoiceOver, comprobar que el título
    de la vista se anuncia al cambiar de pestaña y que la última respuesta se
    lee en la región `role="log"`.
-5. **Manos libres real**: decir “Acompaña, ¿qué hora es?” y verificar que se crea
-   un chat con fuente `Manos libres`, acción `Hora` y estado OK.
+5. **Tecla Hablar real**: mantener presionada, decir “¿qué hora es?” y soltar;
+   verificar que se crea un chat con fuente `Voz`, acción `Hora` y estado OK.
 6. **Lighthouse**: ejecutar la auditoría de accesibilidad; no debe haber
    violaciones críticas.
 7. **Autodiagnóstico**: en Métricas, comprobar visión 20.000/10.000/dos
@@ -157,8 +161,9 @@ abierto.
 
 - El micrófono exige `localhost`, `127.0.0.1` o HTTPS. Abrir `http://IP-LAN:8010`
   bloquea `getUserMedia`.
-- Vosk puede confundir la palabra de activación en ambientes ruidosos; por eso
-  existe una ventana corta de 8 s después de decir “Acompaña” a secas.
+- Vosk puede confundir órdenes en ambientes ruidosos; la ventana de la tecla
+  Hablar ayuda a acotar el audio, pero conviene hablar claro y cerca del
+  micrófono.
 - El modelo de visión no verifica autenticidad ni cuenta pilas; cuenta un
   billete por presentación.
 - La interfaz está en español colombiano y el TTS es `es_MX`; no se ha evaluado

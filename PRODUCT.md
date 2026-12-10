@@ -27,9 +27,10 @@ un PC; el segundo escenario es un quiosco embebido dedicado.
 
 Acompaña es un asistente local en español que identifica billetes, anuncia solo
 denominaciones de alta confianza, cuenta dinero, lleva la billetera, pone
-recordatorios y cuentas simples, y responde por voz. Está pensado **manos libres
-primero**: un botón grande abre el micrófono, la persona habla y oye la
-respuesta. La página visual existe para acompañantes, evaluación y recuperación.
+recordatorios y cuentas simples, y responde por voz. Está pensado **voz primero
+con pulsar y mantener**: una tecla grande abre el micrófono mientras se sostiene,
+la persona habla y, al soltarla, oye la respuesta. La página visual existe para
+acompañantes, evaluación y recuperación.
 
 ## Positioning
 
@@ -41,9 +42,9 @@ importante tiene una métrica local y un autodiagnóstico cerrado.
 ## Operating Context
 
 Navegador de escritorio o quiosco en `localhost`, un billete por vez,
-push-to-talk con botón o Espacio, palabra clave “Acompaña” en manos libres y voz
-automática tras detecciones estables por encima de 0,90 de confianza. No
-requiere internet.
+push-to-talk con la tecla Hablar o Espacio (se escucha solo mientras está
+hundida), sin palabra clave, y voz automática tras detecciones estables por
+encima de 0,90 de confianza. No requiere internet.
 
 ## Capabilities and Constraints
 
@@ -72,14 +73,12 @@ requiere internet.
   Ollama solo redacta ese resultado; si Ollama se desvía o no está, se usa la
   frase determinística.
 - **Detección de actividad de voz:** un filtro pasa-altos de 120 Hz y un VAD con
-  piso de ruido adaptativo separan voz de ruido, muestran Voz/Ruido, cierran la
-  orden tras ~0,9 s de silencio o 6 s máximo y limpian el reconocedor tras 7 s
-  sin habla. Cada orden empieza con “Acompaña”; el micrófono sigue escuchando,
-  la orden se procesa al detectar silencio y la respuesta se dice en voz alta.
-  Para otra orden volvés a decir “Acompaña”. La cámara sigue en vivo mientras
-  hablás o el asistente responde; la inferencia baja a 3 FPS durante la escucha
-  para no competir con el ASR. “Termina de escuchar” procesa la orden pendiente
-  en vez de mandar esa frase al asistente.
+  piso de ruido adaptativo alimentan la onda de la tecla Hablar y distinguen voz
+  de ruido. La captura dura exactamente lo que la tecla está hundida; al soltar,
+  se transcribe la orden, el agente decide la herramienta y la respuesta se dice
+  en voz alta. No hay palabra clave. La cámara sigue en vivo mientras hablás o
+  el asistente responde; la inferencia baja a 3 FPS durante la escucha para no
+  competir con el ASR.
 - **Modo conteo:** B activa/desactiva y Enter o “Contar este” suma el billete que
   está delante, incluidos dos billetes iguales seguidos. Los billetes iguales
   también cuentan tras una ausencia corta de 0,6 s. Al sumar, el anuncio dice
@@ -136,7 +135,7 @@ papel y tinta.
 
 ## Accessibility & Inclusion
 
-Manos libres primero, contraste visual alto (temas oscuro y claro), controles
+Tecla Hablar de mantener presionado, contraste visual alto (temas oscuro y claro), controles
 grandes, escalado de texto, soporte de movimiento reducido, navegación por
 teclado, foco visible, landmarks y regiones vivas para lectores de pantalla,
 alternativas de texto para la voz y alternativas de voz para los resultados

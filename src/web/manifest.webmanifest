@@ -21,10 +21,10 @@
   ],
   "shortcuts": [
     {
-      "name": "Manos libres",
+      "name": "Hablar",
       "short_name": "Hablar",
-      "description": "Abrir el asistente y activar el micrófono",
-      "url": "/?action=hands-free"
+      "description": "Ir a la tecla Hablar para dictar una orden",
+      "url": "/#talk"
     },
     {
       "name": "Chats",

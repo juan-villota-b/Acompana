@@ -49,7 +49,12 @@ def test_shell_has_tabs_views_and_accessible_landmarks():
     assert 'role="tablist"' in HTML
     assert 'aria-live="polite"' in HTML
     assert 'aria-live="assertive"' in HTML
-    assert 'id="hands-free"' in HTML
+    assert 'id="talk"' in HTML
+    assert 'id="talk-wave"' in HTML
+    assert 'id="hands-free"' not in HTML
+    assert "Mantén presionada" in HTML
+    assert "beginTalkHold" in JS
+    assert "state.asr.handsFree" not in JS
     assert 'id="agent-log"' in HTML
     assert 'id="chat-list"' in HTML
     assert 'id="metrics-recent"' in HTML

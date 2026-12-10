@@ -35,11 +35,11 @@
 | **Billetera** | Efectivo inicial, compras, saldo e historial de aperturas. |
 | **Gastos** | Anota compras, consulta el total y la lista del día. |
 | **Recordatorios** | Recordatorios, alarmas y temporizadores locales. |
-| **Voz** | Vosk para escuchar y Piper para hablar, en el servidor local. |
+| **Voz** | Tecla Hablar: Vosk escucha solo mientras está presionada y Piper responde. |
 | **Conversación** | Ollama local para charla; nunca decide dinero, hora, conteo ni recordatorios. |
 | **Router** | El mismo modelo TF-IDF de 32 clases que Eco Android. |
 | **Multi-orden** | “Dime la hora y anota cinco mil en pan”. |
-| **Accesibilidad** | Interfaz con foco visible, atajos, lectura de pantalla y modo manos libres. |
+| **Accesibilidad** | Interfaz con foco visible, atajos, lectura de pantalla y tecla Hablar de mantener presionado. |
 | **PWA** | Instalable desde el navegador; funciona en la red local. |
 
 ## Cómo está pensado

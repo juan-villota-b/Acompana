@@ -1,5 +1,15 @@
 # Changelog
 
+## Sin publicar
+
+### Web
+
+- Se reemplazó el botón de manos libres por una tecla Hablar de mantener
+  presionado, con onda de nivel en tiempo real.
+- La captura termina al soltar la tecla; el agente decide la herramienta sin
+  palabra clave.
+- Se actualizaron guía, ayuda, atajos, métricas y el texto del asistente.
+
 ## 1.0.0 — 2026-12-10
 
 ### Backend
