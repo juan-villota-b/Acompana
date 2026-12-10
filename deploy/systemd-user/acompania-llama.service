@@ -1,6 +1,5 @@
 [Unit]
 Description=Acompaña · llama.cpp LFM2.5 local
-After=default.target
 
 [Service]
 Type=simple
