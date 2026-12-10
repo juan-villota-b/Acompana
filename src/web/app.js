@@ -264,7 +264,6 @@
       finalTimer: 0,
       finalized: false,
       handsFree: false,
-      awaitingWake: false,
       wakeTimer: 0,
       wakeUntil: 0,
       discardFinal: false,
@@ -351,7 +350,9 @@
   }
 
   function frameInterval() {
-    const fps = state.settings.low_power ? 2 : Number(state.settings.camera_fps) || 6;
+    const base = state.settings.low_power ? 2 : Number(state.settings.camera_fps) || 6;
+    const listening = state.asr.phase === "listening" || state.asr.phase === "starting";
+    const fps = listening ? Math.min(base, 3) : base;
     return 1000 / Math.max(2, Math.min(8, fps));
   }
 
@@ -621,12 +622,17 @@
     dom.countUndo.disabled = state.count.count === 0;
     dom.countReset.disabled = state.count.count === 0;
     if (dom.countAdd) dom.countAdd.disabled = !state.count.counting;
-    const parts = Object.entries(by)
-      .sort((a, b) => Number(b[0]) - Number(a[0]))
-      .map(([value, amount]) => `${amount} de ${denominationText(Number(value))}`);
-    dom.countDetail.textContent = parts.length
-      ? parts.join(" · ")
-      : "Sin billetes contados.";
+    if (!state.count.count) {
+      dom.countDetail.textContent = "Sin billetes contados.";
+    } else if (state.count.counting) {
+      const label = state.count.count === 1 ? "billete" : "billetes";
+      dom.countDetail.textContent = `Llevas ${COP_FMT.format(state.count.total)} en ${state.count.count} ${label}.`;
+    } else {
+      const parts = countParts();
+      dom.countDetail.textContent = parts.length
+        ? parts.join(" · ")
+        : "Sin billetes contados.";
+    }
   }
 
   async function refreshLedger() {
@@ -657,7 +663,22 @@
 
   function countSummary() {
     if (!state.count.count) return "Todavía no has contado billetes.";
-    return `Llevas ${COP_FMT.format(state.count.total)} pesos en ${state.count.count} billetes.`;
+    const label = state.count.count === 1 ? "billete" : "billetes";
+    return `Llevas ${COP_FMT.format(state.count.total)} pesos en ${state.count.count} ${label}.`;
+  }
+
+  function countParts() {
+    return Object.entries(state.count.by_denomination || {})
+      .sort((a, b) => Number(b[0]) - Number(a[0]))
+      .map(([value, amount]) => `${amount} de ${denominationText(Number(value))}`);
+  }
+
+  function countBreakdown() {
+    if (!state.count.count) return "Todavía no has contado billetes.";
+    const parts = countParts();
+    const label = state.count.count === 1 ? "billete" : "billetes";
+    const detail = parts.length ? `: ${parts.join(" y ")}` : "";
+    return `Llevas ${COP_FMT.format(state.count.total)} pesos en ${state.count.count} ${label}${detail}.`;
   }
 
   async function toggleCount() {
@@ -666,7 +687,7 @@
     if (!ok) return;
     const text = starting
       ? "Modo conteo activado. Conteo en cero. Muestra un billete a la vez."
-      : `Conteo terminado. ${countSummary()}`;
+      : `Conteo terminado. ${countBreakdown()}`;
     addTurn("assistant", text);
     enqueueSpeech(text);
   }
@@ -1321,7 +1342,6 @@
       clearCameraError();
       updateCameraButtons();
       connectVision();
-      if (state.asr.phase !== "idle") pauseVisionForListening();
       track("camera_start", {});
       focusElement(dom.cameraToggle);
     } catch (err) {
@@ -2070,7 +2090,6 @@
     state.speech.currentText = "";
     refreshVoiceStatus();
     playNextSpeech();
-    window.setTimeout(maybeResumeHandsFreeWake, 300);
   }
 
   function onSpeechError() {
@@ -2079,7 +2098,6 @@
     state.speech.currentText = "";
     state.speech.queue.length = 0;
     setVoiceStatus("No pude reproducir la voz. El texto sigue en pantalla.", "error");
-    window.setTimeout(maybeResumeHandsFreeWake, 500);
   }
 
   function haltPlayback({ clearQueue = false } = {}) {
@@ -2098,7 +2116,6 @@
     state.speech.currentText = "";
     if (clearQueue) state.speech.queue.length = 0;
     refreshVoiceStatus();
-    if (state.asr.awaitingWake) window.setTimeout(maybeResumeHandsFreeWake, 300);
   }
 
   function unlockSpeechAudio() {
@@ -2502,7 +2519,6 @@
     state.asr.vadEndTimer = 0;
     state.asr.vad.ending = false;
     state.asr.vad.speech = false;
-    state.asr.awaitingWake = false;
     window.clearTimeout(state.asr.wakeTimer);
     state.asr.wakeTimer = 0;
     stopVadLoop();
@@ -2696,7 +2712,7 @@
       state.asr.vad.ending = false;
       state.asr.vad.speech = false;
       state.asr.vad.listenStartedAt = performance.now();
-      setListenStatus("Di “Acompaña” y tu orden. Al terminar, el micrófono se cierra.", "active");
+      setListenStatus("Di “Acompaña” y tu orden. El micrófono sigue escuchando.", "active");
       setVadUI("idle", 0);
       if (state.asr.analyser) startVadLoop();
     }, 2500);
@@ -2712,20 +2728,9 @@
     setVadUI("idle", 0);
   }
 
-  function pauseVisionForListening() {
-    if (!state.camera.active) return;
-    state.camera.paused = true;
-    state.camera.inFlight = false;
-    state.camera.detections = [];
-    clearOverlay();
-    setMetricFps(null);
-    setScene("Visión en pausa mientras escuchas.", "idle");
-  }
-
   function resumeVisionAfterListening() {
-    const wasPaused = state.camera.paused;
+    if (!state.camera.active) return;
     state.camera.paused = false;
-    if (!wasPaused || !state.camera.active) return;
     state.camera.lastFrameAt = 0;
     if (state.vision.open) {
       setScene("Buscando billetes…", "live");
@@ -2740,25 +2745,20 @@
   function updateHandsFreeUI() {
     if (!dom.handsFree) return;
     const active = state.asr.handsFree;
-    const waiting = state.asr.awaitingWake;
     if (dom.handsFreeLabel) {
-      dom.handsFreeLabel.textContent = active && !waiting ? "Escuchando" : "Manos libres";
+      dom.handsFreeLabel.textContent = active ? "Escuchando" : "Manos libres";
     }
     dom.handsFree.setAttribute("aria-pressed", active ? "true" : "false");
     dom.handsFree.setAttribute(
       "aria-label",
       active
-        ? waiting
-          ? "Manos libres activo. Micrófono cerrado esperando la respuesta. Pulsa para terminar."
-          : "Manos libres activo. Di Acompaña y tu orden. Pulsa para terminar."
+        ? "Manos libres activo. Di Acompaña y tu orden. Pulsa para terminar."
         : "Activar manos libres. Cada orden empieza con Acompaña."
     );
     if (dom.handsFreeStatus) {
       dom.handsFreeStatus.textContent = active
-        ? waiting
-          ? "Micrófono cerrado. Esperando la respuesta."
-          : "Di “Acompaña” y tu orden."
-        : "Pulsa y di “Acompaña”. Cada orden se cierra sola.";
+        ? "Di “Acompaña” y tu orden."
+        : "Pulsa para activar. Di “Acompaña” y tu orden.";
     }
   }
 
@@ -2767,29 +2767,6 @@
       .toLowerCase()
       .normalize("NFD")
       .replace(/[\u0300-\u036f]/g, "");
-  }
-
-  function closeHandsFreeMic() {
-    window.clearTimeout(state.asr.finalTimer);
-    state.asr.finalTimer = 0;
-    window.clearTimeout(state.asr.vadEndTimer);
-    state.asr.vadEndTimer = 0;
-    state.asr.vad.ending = false;
-    state.asr.vad.speech = false;
-    state.asr.wakeUntil = 0;
-    stopVadLoop();
-    stopAsrCapture();
-    closeAsrSocket();
-    state.asr.phase = "idle";
-    state.asr.finalized = true;
-    state.asr.awaitingWake = Boolean(state.asr.handsFree);
-    updateListenUI();
-    updateHandsFreeUI();
-    if (state.asr.awaitingWake) {
-      setListenStatus("Micrófono cerrado. Esperando la respuesta…", "active");
-      window.clearTimeout(state.asr.wakeTimer);
-      state.asr.wakeTimer = window.setTimeout(maybeResumeHandsFreeWake, 12000);
-    }
   }
 
   function processHandsFreeCommand(command, procedure, elapsed) {
@@ -2803,18 +2780,7 @@
       procedure,
     });
     state.asr.segmentStartedAt = performance.now();
-    closeHandsFreeMic();
     askAgent(command);
-  }
-
-  function maybeResumeHandsFreeWake() {
-    if (!state.asr.handsFree || !state.asr.awaitingWake) return;
-    if (state.speech.playing || state.speech.fetching || state.speech.queue.length) return;
-    if (state.asr.phase !== "idle") return;
-    state.asr.awaitingWake = false;
-    window.clearTimeout(state.asr.wakeTimer);
-    state.asr.wakeTimer = 0;
-    startListening();
   }
 
   function handleHandsFreeFinal(text) {
@@ -2884,8 +2850,7 @@
         cleanupAsr();
       } else {
         state.asr.handsFree = false;
-        state.asr.awaitingWake = false;
-        window.clearTimeout(state.asr.wakeTimer);
+            window.clearTimeout(state.asr.wakeTimer);
         state.asr.wakeTimer = 0;
         haltPlayback({ clearQueue: true });
         setListenStatus("Manos libres desactivado.", "idle");
@@ -2899,7 +2864,6 @@
       return;
     }
     state.asr.handsFree = true;
-    state.asr.awaitingWake = false;
     state.asr.wakeUntil = 0;
     window.clearTimeout(state.asr.wakeTimer);
     state.asr.wakeTimer = 0;
@@ -2913,7 +2877,6 @@
     if (state.asr.phase !== "idle") return;
 
     state.asr.phase = "starting";
-    state.asr.awaitingWake = false;
     window.clearTimeout(state.asr.wakeTimer);
     state.asr.wakeTimer = 0;
     state.asr.wakeUntil = 0;
@@ -3057,12 +3020,11 @@
         }
       };
       if (state.asr.handsFree) {
-        ws.send(JSON.stringify({ type: "start" }));
+        ws.send(JSON.stringify({ type: "start", hands_free: true }));
       }
 
       state.asr.phase = "listening";
-      state.asr.awaitingWake = false;
-      updateHandsFreeUI();
+        updateHandsFreeUI();
       state.asr.segmentStartedAt = performance.now();
       resetVad();
       startVadLoop();
@@ -3072,7 +3034,7 @@
         window.clearTimeout(state.asr.finalTimer);
         state.asr.finalTimer = 0;
         setPartial("Di “Acompaña”…");
-        setListenStatus("Di “Acompaña” y tu orden. Al terminar, el micrófono se cierra y la respuesta se dice en voz alta.", "active");
+        setListenStatus("Di “Acompaña” y tu orden. El micrófono sigue escuchando.", "active");
       } else {
         state.asr.finalTimer = window.setTimeout(() => {
           if (state.asr.phase === "listening") {
@@ -3081,7 +3043,6 @@
         }, 30000);
         setPartial("Te escucho…");
         setListenStatus("Escuchando. Habla ahora.", "active");
-        pauseVisionForListening();
       }
     } catch (err) {
       cleanupAsr();
@@ -3098,7 +3059,6 @@
 
     window.clearTimeout(state.asr.wakeTimer);
     state.asr.wakeTimer = 0;
-    state.asr.awaitingWake = false;
     window.clearTimeout(state.asr.vadEndTimer);
     state.asr.vadEndTimer = 0;
     state.asr.vad.ending = false;
@@ -3291,8 +3251,8 @@
         }
         if (state.asr.analyser) startVadLoop();
         const finalText = String(message.text == null ? "" : message.text).trim();
-        if (!finalText && !state.asr.awaitingWake) {
-          setListenStatus("Di “Acompaña” y tu orden. Al terminar, el micrófono se cierra.", "active");
+        if (!finalText) {
+          setListenStatus("Di “Acompaña” y tu orden. El micrófono sigue escuchando.", "active");
         }
         handleHandsFreeFinal(finalText);
         return;
@@ -3318,7 +3278,6 @@
     state.asr.vadEndTimer = 0;
     state.asr.vad.ending = false;
     state.asr.vad.speech = false;
-    state.asr.awaitingWake = false;
     window.clearTimeout(state.asr.wakeTimer);
     state.asr.wakeTimer = 0;
     stopVadLoop();
@@ -3575,11 +3534,7 @@
       chat_id: data && data.chat ? data.chat.id : null,
     });
     if (state.asr.handsFree) {
-      if (state.asr.awaitingWake) {
-        setListenStatus("Micrófono cerrado. Esperando la respuesta…", "active");
-      } else {
-        setListenStatus("Di “Acompaña” y tu orden. Al terminar, el micrófono se cierra.", "active");
-      }
+      setListenStatus("Di “Acompaña” y tu orden. El micrófono sigue escuchando.", "active");
     }
   }
 
@@ -3632,9 +3587,6 @@
       .finally(() => {
         state.agent.pending = Math.max(0, state.agent.pending - 1);
         refreshAgentState();
-        if (state.asr.handsFree && state.asr.awaitingWake) {
-          window.setTimeout(maybeResumeHandsFreeWake, 700);
-        }
       });
   }
 
@@ -3657,6 +3609,7 @@
       count_stop: "Conteo",
       count_total: "Conteo",
       count_add: "Conteo",
+      count_continue: "Conteo",
       reminder_set: "Recordatorio",
       reminder_list: "Recordatorios",
       reminder_cancel: "Recordatorio",
@@ -4652,7 +4605,7 @@
     {
       title: "Manos libres",
       speak:
-        "El botón grande y redondo es Manos libres. Al pulsarlo, el micrófono queda abierto esperando la palabra Acompaña. Decí Acompaña y tu orden, por ejemplo: Acompaña, ¿qué billete tengo? Al terminar, el micrófono se cierra, la respuesta se dice en voz alta y para otra orden volvés a decir Acompaña. Pulsa el botón otra vez para terminar.",
+        "El botón grande y redondo es Manos libres. Al pulsarlo, el micrófono queda abierto esperando la palabra Acompaña. Decí Acompaña y tu orden, por ejemplo: Acompaña, ¿qué billete tengo? El micrófono sigue escuchando; cuando dejás de hablar, la orden se procesa y la respuesta se dice en voz alta. Para otra orden volvés a decir Acompaña. Pulsa el botón otra vez para terminar.",
       html:
         "<p>El botón grande y redondo es <strong>Manos libres</strong>.</p>" +
         "<ul><li>Púlsalo una vez: el micrófono queda abierto.</li><li>Di <strong>“Acompaña”</strong> y tu orden.</li><li>Vuelve a pulsarlo para terminar.</li></ul>" +
@@ -5179,7 +5132,6 @@
         asr: {
           phase: state.asr.phase,
           handsFree: state.asr.handsFree,
-          awaitingWake: state.asr.awaitingWake,
           hasAnalyser: Boolean(state.asr.analyser),
           hasWorklet: Boolean(state.asr.worklet),
           hasSocket: Boolean(state.asr.ws),

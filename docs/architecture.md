@@ -99,9 +99,15 @@ La voz pasa por un filtro pasa-altos de 120 Hz y un VAD de energía con piso de
 ruido por percentil móvil. Cada orden empieza con “Acompaña”. La orden se cierra
 a los ~0,9 s de silencio, a los 6 s de audio o al pulsar el botón. Al terminar,
 el micrófono sigue escuchando, el agente responde y queda a la espera de la
-próxima palabra clave. Si la sala queda en silencio 7 s, se limpia
-el reconocedor para no seguir traduciendo ruido. El TTS suena con el micrófono
-cerrado; el worklet deja de enviar audio mientras habla Piper.
+próxima palabra clave. La cámara no se pausa al escuchar: el video sigue en
+vivo y la inferencia de visión baja a 3 FPS mientras el ASR está activo. Si la
+sala queda en silencio 7 s, se limpia
+el reconocedor para no seguir traduciendo ruido. El TTS suena mientras el
+micrófono sigue escuchando; el worklet deja de enviar audio mientras habla
+Piper para no transcribir su propia voz. En modo conteo, las frases claras de
+terminar se resuelven con reglas y las variantes ambiguas pasan por el
+clasificador local del LLM; el desglose por denominación se reserva para el
+cierre.
 
 ## Modelos
 

@@ -25,7 +25,7 @@ VAD, salida de voz y conteo manual: [`20261209-vad-count.md`](20261209-vad-count
 
 | Prueba | Resultado |
 |---|---|
-| `make test` | **117 passed** |
+| `make test` | **121 passed** |
 | `GET /api/self-test` | **10/10 OK**, 281,6 ms |
 | Visión 20.000 | 0,98456 · single |
 | Visión 10.000 | 0,97594 · single |

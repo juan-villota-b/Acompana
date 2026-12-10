@@ -214,7 +214,10 @@ async def _analyze(request: Request, data: bytes, announcer: TemporalAnnouncer, 
     if update.counting:
         if update.added:
             announcement = {
-                "text": f"{denomination_to_words(update.added)}. {_count_summary(update)}"
+                "text": (
+                    f"{denomination_to_words(update.added)}. "
+                    f"Llevas {amount_to_words(update.total)}."
+                )
             }
         elif announcement and (
             announcement.get("text", "").startswith("Veo más de un billete")
@@ -230,17 +233,19 @@ async def _analyze(request: Request, data: bytes, announcer: TemporalAnnouncer, 
     return result
 
 
-def _count_summary(update: CountUpdate) -> str:
+def _count_summary(update: CountUpdate, detail: bool = True) -> str:
     if update.count == 0:
         return "Todavía no has contado billetes."
     label = "billete" if update.count == 1 else "billetes"
     if update.count == 1:
         return f"Llevas {amount_to_words(update.total)} en 1 {label}."
-    detail = " y ".join(
+    if not detail:
+        return f"Llevas {amount_to_words(update.total)} en {update.count} {label}."
+    detail_text = " y ".join(
         f"{count} de {denomination_to_words(value, include_currency=False)}"
         for value, count in sorted(update.by_denomination.items(), reverse=True)
     )
-    return f"Llevas {amount_to_words(update.total)} en {update.count} {label}: {detail}."
+    return f"Llevas {amount_to_words(update.total)} en {update.count} {label}: {detail_text}."
 
 
 @app.get("/api/health")
@@ -550,6 +555,32 @@ async def agent_turn(request: Request, payload: AgentRequest):
     reminders: ReminderStore | None = getattr(request.app.state, "reminders", None)
     expenses: ExpenseStore | None = getattr(request.app.state, "expenses", None)
 
+    # While counting, ambiguous "terminar" phrases are classified by the LLM.
+    # Explicit deterministic stop still works if the LLM is unavailable.
+    if ledger is not None and ledger.counting:
+        snapshot = ledger.snapshot()
+        intent = agent.classify_count_intent(payload.text)
+        if action == "count_stop" and agent.is_count_question(payload.text):
+            action = "none"
+        if action not in {"count_start", "count_total", "count_add"}:
+            if intent == "stop":
+                action = "count_stop"
+            elif intent == "continue":
+                action = "count_continue"
+            elif agent.needs_count_classifier(payload.text):
+                # Weak or unusual phrasing: let the local LLM decide whether
+                # the user wants to finish counting.
+                llm_stop = await asyncio.to_thread(
+                    agent.should_stop_counting,
+                    payload.text,
+                    snapshot.count,
+                    snapshot.total,
+                )
+                if llm_stop is True:
+                    action = "count_stop"
+                elif llm_stop is False and action == "count_stop":
+                    action = "count_continue"
+
     if action == "threshold_set":
         value = round(max(50, min(99, int(decision.arguments.get("value", 90)))) / 100, 3)
         settings = settings_store.update({"confidence_threshold": value})
@@ -702,7 +733,11 @@ async def agent_turn(request: Request, payload: AgentRequest):
                 value = int(detections[0]["denomination"])
                 update = ledger.add_manual(value)
                 count_payload = update.as_dict()
-                response_text = f"Conté {denomination_to_words(value)}. {_count_summary(update)}"
+                response_text = f"Conté {denomination_to_words(value)}. {_count_summary(update, detail=False)}"
+        speak = response_text
+    elif action == "count_continue" and ledger is not None:
+        count_payload = ledger.snapshot().as_dict()
+        response_text = "Sigo contando. " + _count_summary(ledger.snapshot(), detail=False)
         speak = response_text
     elif action == "count_stop" and ledger is not None:
         count_payload = ledger.stop().as_dict()
@@ -710,7 +745,7 @@ async def agent_turn(request: Request, payload: AgentRequest):
         speak = response_text
     elif action == "count_total" and ledger is not None:
         count_payload = ledger.snapshot().as_dict()
-        response_text = _count_summary(ledger.snapshot())
+        response_text = _count_summary(ledger.snapshot(), detail=False)
         speak = response_text
     elif action == "ledger_undo" and ledger is not None:
         before = ledger.snapshot()
@@ -718,7 +753,7 @@ async def agent_turn(request: Request, payload: AgentRequest):
         response_text = (
             "No había nada que deshacer."
             if before.count == 0
-            else "Quité el último billete. " + _count_summary(ledger.snapshot())
+            else "Quité el último billete. " + _count_summary(ledger.snapshot(), detail=False)
         )
         speak = response_text
     elif action == "ledger_reset" and ledger is not None:

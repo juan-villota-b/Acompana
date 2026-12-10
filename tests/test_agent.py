@@ -134,3 +134,33 @@ def test_system_time_tool_and_llm_fallback():
     agent = LocalAgent("http://127.0.0.1:1")
     fallback = agent.phrase_time("¿Qué hora es?", tool, "time")
     assert fallback == tool["spoken"]
+
+
+def test_count_stop_classifier_falls_back_without_llm():
+    agent = LocalAgent("http://127.0.0.1:1")
+    assert agent.should_stop_counting("termina de contar", 2, 30_000) is None
+
+
+def test_count_intent_classifier_handles_variants():
+    agent = LocalAgent("http://127.0.0.1:1")
+    for text in (
+        "terminada de contar",
+        "termine el conteo",
+        "ya terminé",
+        "suficiente",
+        "ya está",
+        "hasta aquí",
+        "deja de contar",
+        "listo",
+    ):
+        assert agent.classify_count_intent(text) == "stop", text
+    for text in (
+        "sigue contando",
+        "no termines",
+        "cuenta el siguiente",
+        "un momento",
+        "otro billete",
+    ):
+        assert agent.classify_count_intent(text) == "continue", text
+    for text in ("¿cuánto llevo?", "¿qué billete es este?", "veinte mil"):
+        assert agent.classify_count_intent(text) is None, text

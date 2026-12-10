@@ -5,8 +5,8 @@
 const CACHE = "acompania-shell-v4";
 const SHELL = [
   "/",
-  "/static/styles.css?v=20261209-24",
-  "/static/app.js?v=20261209-24",
+  "/static/styles.css?v=20261209-31",
+  "/static/app.js?v=20261209-31",
   "/static/audio-worklet.js",
   "/static/favicon.svg",
   "/manifest.webmanifest",

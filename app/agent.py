@@ -123,6 +123,125 @@ class LocalAgent:
             pass
         return fallback
 
+    _COUNT_CONTINUE_RE = re.compile(
+        r"\b(sigue|seguir|contin[uú]a|continuar|no\s+termines|no\s+terminar"
+        r"|todav[íi]a\s+no|espera|esper[ae]|un\s+momento|otro\s+billete"
+        r"|siguiente\s+billete|cuenta\s+este|cuenta\s+el)\b",
+        re.IGNORECASE,
+    )
+    _COUNT_STOP_RE = re.compile(
+        r"\b(termin\w*|finaliz\w*|acab\w*|suficiente|basta"
+        r"|deja\s+de\s+contar|deje\s+de\s+contar|hasta\s+aqu[íi]"
+        r"|cierra\s+el\s+conteo|cerrar\s+el\s+conteo|fin\s+del\s+conteo)\b"
+        r"|^\s*(ya\s+est[áa]|listo|fin|silencio|ya)\s*[.!]*\s*$",
+        re.IGNORECASE,
+    )
+    _COUNT_STOP_HINT_RE = re.compile(
+        r"\b(termin\w*|finaliz\w*|acab\w*|listo|suficiente|basta|ya|fin"
+        r"|deja|deje|parar|detener|cierra|cerrar|corta)\b",
+        re.IGNORECASE,
+    )
+    _COUNT_BILL_RE = re.compile(
+        r"\b(billete|billetes|plata|denominaci[oó]n|cu[aá]nto|qu[eé])\b",
+        re.IGNORECASE,
+    )
+    _COUNT_QUESTION_RE = re.compile(
+        r"^\s*(cu[aá]ndo|cu[aá]nto|qu[eé]|c[oó]mo|d[oó]nde|por\s+qu[eé]|qui[eé]n)\b"
+        r"|\?\s*$",
+        re.IGNORECASE,
+    )
+
+    @classmethod
+    def classify_count_intent(cls, text: str) -> str | None:
+        """Resolve clear count stop/continue phrases before asking the LLM.
+
+        The small local model is unreliable on short negations such as
+        "sigue contando" or "no termines". Clear phrases are resolved here;
+        only phrases with a weak stop hint and no clear meaning reach
+        :meth:`should_stop_counting`.
+        """
+        folded = str(text or "").strip()
+        if not folded or cls._COUNT_QUESTION_RE.search(folded):
+            return None
+        if cls._COUNT_CONTINUE_RE.search(folded):
+            return "continue"
+        if cls._COUNT_STOP_RE.search(folded):
+            return "stop"
+        return None
+
+    @classmethod
+    def is_count_question(cls, text: str) -> bool:
+        return bool(cls._COUNT_QUESTION_RE.search(str(text or "")))
+
+    @classmethod
+    def needs_count_classifier(cls, text: str) -> bool:
+        """Use the LLM only for weak stop hints that are not bill questions."""
+        folded = str(text or "")
+        if cls._COUNT_QUESTION_RE.search(folded) or cls._COUNT_BILL_RE.search(folded):
+            return False
+        return bool(cls._COUNT_STOP_HINT_RE.search(folded))
+
+    def should_stop_counting(self, text: str, count: int = 0, total: int = 0) -> bool | None:
+        """Ask the LLM whether a count-related phrase means "finish counting".
+
+        Returns True/False when the model answers clearly, or None when it is
+        unavailable/ambiguous so the deterministic router can decide.
+        """
+        messages = [
+            {
+                "role": "system",
+                "content": (
+                    "Eres un clasificador de intención para Acompaña, un asistente local "
+                    "de conteo de billetes. El usuario está en modo conteo. Decide si su "
+                    "frase pide TERMINAR el conteo ahora. Responde SOLO con SI o NO.\n"
+                    "SI significa terminar, finalizar o cerrar el conteo: "
+                    "\"termina de contar\", \"termine el conteo\", \"ya está\", "
+                    "\"suficiente\", \"deja de contar\", \"finaliza\".\n"
+                    "NO significa cualquier otra cosa: contar otro billete, contar el "
+                    "billete actual, preguntar cuánto lleva, preguntar qué billete es, "
+                    "seguir contando, o hablar de otro tema.\n"
+                    "Ejemplos:\n"
+                    "Frase: termina de contar -> SI\n"
+                    "Frase: ya está, suficiente -> SI\n"
+                    "Frase: cuenta este billete -> NO\n"
+                    "Frase: cuánto llevo -> NO\n"
+                    "Frase: sigue contando -> NO\n"
+                    "Frase: este billete es de veinte mil -> NO"
+                ),
+            },
+            {
+                "role": "user",
+                "content": (
+                    f"Frase: {text}\n"
+                    f"Conteo actual: {count} billetes, total {total} pesos.\n"
+                    "¿Quiere terminar el conteo? Responde SI o NO."
+                ),
+            },
+        ]
+        try:
+            response = self.client.post(
+                f"{self.base_url}/chat/completions",
+                json={
+                    "model": config.LLM_MODEL_NAME,
+                    "messages": messages,
+                    "temperature": 0.0,
+                    "top_k": 20,
+                    "max_tokens": 4,
+                    "stream": False,
+                },
+            )
+            response.raise_for_status()
+            content = (
+                response.json()["choices"][0]["message"].get("content") or ""
+            ).strip().lower()
+            if content.startswith("si") or content.startswith("sí"):
+                return True
+            if content.startswith("no"):
+                return False
+        except (httpx.HTTPError, KeyError, IndexError, ValueError, TypeError):
+            pass
+        return None
+
     @staticmethod
     def _expected_amount(text: str) -> str:
         """Extract the longest complete amount phrase without accepting partial parses."""

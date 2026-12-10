@@ -75,15 +75,18 @@ def test_counting_flow_over_api(client):
     assert second["count"]["added"] == 20_000
     assert third["count"]["added"] is None
 
+    assert "1 de" not in second["announcement"]["text"]
     total = client.post("/api/agent", json={"text": "¿Cuánto llevo?", "history": []}).json()
     assert total["action"] == "count_total"
     assert "veinte mil pesos" in total["speak"]
+    assert "1 de" not in total["speak"]
     assert total["count"]["count"] == 1
 
     undo = client.post("/api/agent", json={"text": "Deshaz el último", "history": []}).json()
     assert undo["count"]["count"] == 0
 
-    client.post("/api/agent", json={"text": "Termina de contar", "history": []})
+    stopped = client.post("/api/agent", json={"text": "Termina de contar", "history": []}).json()
+    assert stopped["action"] == "count_stop"
     state = client.get("/api/ledger").json()
     assert state["counting"] is False
 
@@ -101,6 +104,52 @@ def test_manual_count_counts_equal_bills(client):
     assert second.json()["total"] == 40_000
     assert second.json()["count"] == 2
     client.post("/api/ledger/stop")
+
+
+def test_count_summary_hides_breakdown_until_the_end():
+    from app.ledger import CountUpdate
+    from app.main import _count_summary
+
+    update = CountUpdate(
+        added=10_000,
+        total=30_000,
+        count=2,
+        by_denomination={20_000: 1, 10_000: 1},
+        counting=True,
+    )
+    assert "1 de" in _count_summary(update, detail=True)
+    assert "1 de" not in _count_summary(update, detail=False)
+    assert "treinta mil" in _count_summary(update, detail=False)
+
+
+def test_ambiguous_count_stop_uses_llm_decision(client):
+    agent = client.app.state.services["agent"]
+    original = agent.should_stop_counting
+    try:
+        client.post("/api/ledger/start")
+        agent.should_stop_counting = lambda text, count=0, total=0: True
+        stop = client.post(
+            "/api/agent", json={"text": "ya fue", "history": []}
+        ).json()
+        assert stop["action"] == "count_stop"
+
+        client.post("/api/ledger/start")
+        agent.should_stop_counting = lambda text, count=0, total=0: False
+        keep = client.post(
+            "/api/agent", json={"text": "ya fue", "history": []}
+        ).json()
+        assert keep["action"] != "count_stop"
+        assert client.get("/api/ledger").json()["counting"] is True
+
+        # A clear stop phrase is resolved without depending on the model.
+        agent.should_stop_counting = lambda text, count=0, total=0: False
+        stop = client.post(
+            "/api/agent", json={"text": "terminada de contar", "history": []}
+        ).json()
+        assert stop["action"] == "count_stop"
+    finally:
+        agent.should_stop_counting = original
+        client.post("/api/ledger/stop")
 
 
 def test_calculator_and_reminder_routes(client):

@@ -2526,6 +2526,22 @@ select {
     text-align: left;
   }
 
+  .mic-dock .eyebrow {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .mic-dock .vad__label {
+    display: none;
+  }
+
   .mic-dock .orb {
     width: 88px;
     min-width: 88px;

@@ -42,7 +42,7 @@ con su título y el foco queda en la guía.
   directamente o di Acompaña”.
 - La palabra de activación es **Acompaña**; también se acepta **la compañía**
   cuando Vosk la confunde.
-- Cada orden empieza con **“Acompaña”**. Después de procesarla, el micrófono se cierra, el asistente habla y el micrófono se reabre solo para escuchar la próxima palabra clave.
+- Cada orden empieza con **“Acompaña”**. El micrófono queda siempre escuchando; al detectar silencio se procesa la orden, el asistente habla y queda a la espera de la próxima “Acompaña”. La cámara sigue en vivo mientras hablás, para que “¿qué billetes hay?” use un frame actual y no una imagen congelada.
 - El cierre es por VAD: ~0,9 s de silencio, 6 s máximo de orden o el botón/`Espacio`. El VAD usa un percentil móvil de ruido y un filtro pasa-altos de 120 Hz para separar voz de ruido; la interfaz muestra “Voz”/“Ruido” y el nivel.
 - Si no hay voz durante 7 s, se limpia el reconocedor para no seguir traduciendo ruido. Si decís “termina de escuchar”, se procesa la orden pendiente.
 - Si se pulsa el botón para terminar, se procesa el último parcial; si se

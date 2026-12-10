@@ -74,11 +74,16 @@ requiere internet.
   orden tras ~0,9 s de silencio o 6 s máximo y limpian el reconocedor tras 7 s
   sin habla. Cada orden empieza con “Acompaña”; el micrófono sigue escuchando,
   la orden se procesa al detectar silencio y la respuesta se dice en voz alta.
-  Para otra orden volvés a decir “Acompaña”. “Termina de escuchar” procesa la
-  orden pendiente en vez de mandar esa frase al agente.
+  Para otra orden volvés a decir “Acompaña”. La cámara sigue en vivo mientras
+  hablás o el agente responde; la inferencia baja a 3 FPS durante la escucha
+  para no competir con el ASR. “Termina de escuchar” procesa la orden pendiente
+  en vez de mandar esa frase al agente.
 - **Modo conteo:** B activa/desactiva y Enter o “Contar este” suma el billete que
   está delante, incluidos dos billetes iguales seguidos. Los billetes iguales
-  también cuentan tras una ausencia corta de 0,6 s.
+  también cuentan tras una ausencia corta de 0,6 s. Al sumar, el anuncio dice
+  solo la denominación y el total; el desglose por denominación se dice al
+  terminar. Las frases claras de terminar se resuelven al instante y las
+  variantes ambiguas las clasifica el LLM local.
 - **Cinco vistas accesibles:** Ahora, Chats, Métricas, Ajustes y Ayuda. Las
   pestañas usan ARIA, foco móvil, regiones vivas, una guía hablada de 6 pasos y
   atajos de teclado.
