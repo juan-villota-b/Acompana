@@ -181,6 +181,9 @@ ACOMPANA_PORT=8011 make run          # otro puerto
 VOSK_MODEL=/ruta/al/modelo make run  # forzar un modelo Vosk
 ```
 
+Si existe `models/voice/vosk-model-es-0.42`, `make run` lo usa automáticamente;
+si no, usa el modelo pequeño.
+
 ## 9. Servicios de usuario (opcional, recomendado)
 
 Para que la app y `llama-server` queden corriendo y se reinicien solos:
@@ -208,6 +211,9 @@ Para que arranquen al encender la PC sin iniciar sesión gráfica:
 ```bash
 loginctl enable-linger "$USER"
 ```
+
+Si tu CPU tiene menos de 6 núcleos, ajustá `-t 6 -tb 6` en
+`acompania-llama.service` (por ejemplo, `-t 4 -tb 4`) antes de activarlo.
 
 El servicio usa por defecto el Vosk pequeño. Para usar el grande, editá
 `~/.config/systemd/user/acompania-app.service` y cambiá:
