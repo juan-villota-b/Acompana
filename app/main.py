@@ -21,7 +21,8 @@ from .agent import LocalAgent
 from .chats import ChatStore
 from .ledger import CountLedger, CountUpdate, ExpenseStore, ReminderStore
 from .metrics import MetricsStore
-from .ocr import OcrError, SpanishOcr
+from .multi import split_commands
+from .online import NO_CONNECTION, news as online_news, weather as online_weather
 from .selftest import run_self_test
 from .settings import SettingsStore, settings_path
 from .spanish_numbers import amount_to_words, cardinal_to_words, denomination_to_words, parse_spanish_amount
@@ -30,6 +31,7 @@ from .temporal import FrameState, TemporalAnnouncer
 from .tools import system_time
 from .two_stage import TwoStageDetector
 from .vision import VisionError
+from .wallet import WalletStore
 from .voice import PiperService, VoskService
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
@@ -67,75 +69,6 @@ def _build_vision():
     return TwoStageDetector()
 
 
-def _llama_running() -> bool:
-    try:
-        with socket.create_connection(("127.0.0.1", 8080), timeout=0.5):
-            return True
-    except OSError:
-        return False
-
-
-def _start_llama() -> None:
-    if _llama_running():
-        return
-    binary = config.LLAMA_SERVER
-    model = config.LLM_MODEL
-    if not binary.is_file() or not model.is_file():
-        log.warning("llama-server artifacts missing; cannot restart the agent")
-        return
-    log_path = config.ROOT / "logs" / "llama-server.log"
-    log_path.parent.mkdir(parents=True, exist_ok=True)
-    environment = os.environ.copy()
-    library = str(binary.parent)
-    environment["LD_LIBRARY_PATH"] = (
-        library + ":" + environment["LD_LIBRARY_PATH"]
-        if environment.get("LD_LIBRARY_PATH")
-        else library
-    )
-    with log_path.open("ab") as handle:
-        subprocess.Popen(
-            [
-                str(binary),
-                "-m",
-                str(model),
-                "--host",
-                "127.0.0.1",
-                "--port",
-                "8080",
-                "-c",
-                "4096",
-                "-t",
-                "6",
-                "-tb",
-                "6",
-                "-ngl",
-                "0",
-                "--jinja",
-                "--no-webui",
-            ],
-            cwd=config.ROOT,
-            env=environment,
-            stdout=handle,
-            stderr=subprocess.STDOUT,
-            start_new_session=True,
-        )
-    log.info("llama-server restart requested")
-
-
-async def _watch_agent(app: FastAPI) -> None:
-    while True:
-        await asyncio.sleep(15)
-        agent = app.state.services.get("agent")
-        if agent is None:
-            continue
-        try:
-            ready = await asyncio.to_thread(agent.ping, 0)
-        except Exception:  # keep the watchdog alive
-            ready = False
-        if not ready:
-            await asyncio.to_thread(_start_llama)
-
-
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     services = {}
@@ -144,7 +77,6 @@ async def lifespan(app: FastAPI):
         ("vision", _build_vision),
         ("asr", VoskService),
         ("tts", PiperService),
-        ("ocr", SpanishOcr),
         ("agent", LocalAgent),
     ):
         try:
@@ -167,16 +99,12 @@ async def lifespan(app: FastAPI):
     app.state.ledger = CountLedger(config.DATA / "ledger.json")
     app.state.reminders = ReminderStore(config.DATA / "reminders.json")
     app.state.expenses = ExpenseStore(config.DATA / "expenses.json")
-    app.state.agent_watchdog = asyncio.create_task(_watch_agent(app))
+    app.state.wallet = WalletStore(config.DATA / "wallet.json")
+    app.state.delivered_news = set()
     yield
-    app.state.agent_watchdog.cancel()
-    try:
-        await app.state.agent_watchdog
-    except asyncio.CancelledError:
-        pass
 
 
-app = FastAPI(title="Acompaña", version="0.2.0", lifespan=lifespan)
+app = FastAPI(title="Acompaña", version="1.0.0", lifespan=lifespan)
 
 
 def _service(request: Request, name: str):
@@ -255,7 +183,7 @@ async def health(request: Request):
     settings = request.app.state.settings.snapshot()
     return {
         "local": True,
-        "version": "0.2.0",
+        "version": "1.0.0",
         "uptime_s": round(time.time() - request.app.state.started_at, 1),
         "vision": {
             "ready": vision is not None,
@@ -271,12 +199,11 @@ async def health(request: Request):
             "model": "Vosk large es" if "small" not in config.VOSK_MODEL.name else "Vosk small es",
         },
         "tts": {"ready": "tts" in services, "model": "Piper es_MX-ald-medium"},
-        "ocr": {"ready": "ocr" in services, "model": "Tesseract 5 spa"},
         "agent": {
             "ready": (
                 await asyncio.to_thread(services["agent"].ping) if "agent" in services else False
             ),
-            "model": "LFM2.5-1.2B-Instruct Q4_0",
+            "model": config.OLLAMA_MODEL,
         },
         "chats": request.app.state.chats.stats(),
         "errors": request.app.state.service_errors,
@@ -504,7 +431,7 @@ def _money_response(result: dict | None, expected_text: str) -> str:
 
 def _help_text() -> str:
     return (
-        "Puedo identificar un billete, leer texto impreso, contar billetes y llevar el total, "
+        "Puedo identificar un billete, contar billetes, llevar la billetera y los gastos, "
         "calcular vueltos, poner recordatorios y alarmas a una hora, temporizadores, decirte la hora, "
         "cuánto falta para una hora y conversar. También puedes decir abre la cámara, activa manos libres, "
         "abre los chats, abre las métricas, abre los ajustes, lee la pantalla, estado del sistema o "
@@ -523,8 +450,7 @@ def _delay_text(seconds: int) -> str:
     return "un minuto" if minutes == 1 else f"{cardinal_to_words(minutes)} minutos"
 
 
-@app.post("/api/agent")
-async def agent_turn(request: Request, payload: AgentRequest):
+async def _agent_turn_core(request: Request, payload: AgentRequest, persist: bool = True):
     started = time.perf_counter()
     agent = _service(request, "agent")
     chats: ChatStore = request.app.state.chats
@@ -554,11 +480,10 @@ async def agent_turn(request: Request, payload: AgentRequest):
     ledger: CountLedger | None = getattr(request.app.state, "ledger", None)
     reminders: ReminderStore | None = getattr(request.app.state, "reminders", None)
     expenses: ExpenseStore | None = getattr(request.app.state, "expenses", None)
+    wallet: WalletStore | None = getattr(request.app.state, "wallet", None)
 
-    # While counting, ambiguous "terminar" phrases are classified by the LLM.
-    # Explicit deterministic stop still works if the LLM is unavailable.
+    # The count intent is deterministic, exactly like the phone.
     if ledger is not None and ledger.counting:
-        snapshot = ledger.snapshot()
         intent = agent.classify_count_intent(payload.text)
         if action == "count_stop" and agent.is_count_question(payload.text):
             action = "none"
@@ -567,19 +492,6 @@ async def agent_turn(request: Request, payload: AgentRequest):
                 action = "count_stop"
             elif intent == "continue":
                 action = "count_continue"
-            elif agent.needs_count_classifier(payload.text):
-                # Weak or unusual phrasing: let the local LLM decide whether
-                # the user wants to finish counting.
-                llm_stop = await asyncio.to_thread(
-                    agent.should_stop_counting,
-                    payload.text,
-                    snapshot.count,
-                    snapshot.total,
-                )
-                if llm_stop is True:
-                    action = "count_stop"
-                elif llm_stop is False and action == "count_stop":
-                    action = "count_continue"
 
     if action == "threshold_set":
         value = round(max(50, min(99, int(decision.arguments.get("value", 90)))) / 100, 3)
@@ -700,18 +612,6 @@ async def agent_turn(request: Request, payload: AgentRequest):
                 "classifier_confidence": detection.get("classifier_confidence"),
             }
 
-    elif action == "read_text":
-        ocr = _service(request, "ocr")
-        jpeg, _ = request.app.state.frames.snapshot(max_age=60)
-        if not jpeg:
-            response_text = "Primero enciende la cámara y apunta al texto que quieres leer."
-        else:
-            try:
-                result = await asyncio.to_thread(ocr.read, jpeg)
-                response_text = f"Leo: {result['text']}" if result["text"] else "No alcancé a leer texto. Acerca el documento y evita los reflejos."
-            except OcrError as exc:
-                response_text = str(exc)
-        speak = response_text
     elif action == "count_start" and ledger is not None:
         count_payload = ledger.start().as_dict()
         response_text = (
@@ -759,6 +659,112 @@ async def agent_turn(request: Request, payload: AgentRequest):
     elif action == "ledger_reset" and ledger is not None:
         count_payload = ledger.reset().as_dict()
         response_text = "Conteo reiniciado. Llevas cero pesos."
+        speak = response_text
+    elif action == "wallet_open" and wallet is not None:
+        if decision.arguments.get("from_count") and ledger is not None:
+            cash = ledger.snapshot().total
+        else:
+            cash = int(decision.arguments.get("cash", 0) or 0)
+        if cash <= 0:
+            response_text = "Dime con cuánto efectivo empiezas. Por ejemplo: empecé el día con cien mil pesos."
+        else:
+            summary = wallet.open_cash(cash)
+            response_text = (
+                f"Billetera abierta con {amount_to_words(summary['opening_cash'])}. "
+                "Cada compra que anotes se descontará de ese efectivo."
+            )
+        speak = response_text
+    elif action == "wallet_add" and wallet is not None:
+        cash = int(decision.arguments.get("amount", 0) or 0)
+        if cash <= 0:
+            response_text = "Dime cuánto agregas a la billetera."
+        else:
+            summary = wallet.add_cash(cash)
+            response_text = (
+                f"Agregué {amount_to_words(cash)} a la billetera. "
+                f"Tienes {amount_to_words(summary['opening_cash'])} y "
+                f"te quedan {amount_to_words(summary['remaining'])}."
+            )
+        speak = response_text
+    elif action == "wallet_summary" and wallet is not None:
+        summary = wallet.summary(expenses)
+        if summary["opened_at"] <= 0:
+            response_text = "Todavía no has abierto la billetera hoy. Dime con cuánto efectivo empiezas."
+        else:
+            purchases = 1 if summary['purchases'] == 1 else summary['purchases']
+            label = "compra" if purchases == 1 else "compras"
+            response_text = (
+                f"Tienes {amount_to_words(summary['opening_cash'])}, "
+                f"has gastado {amount_to_words(summary['spent'])} en "
+                f"{purchases} {label}. "
+                f"Te quedan {amount_to_words(summary['remaining'])}."
+            )
+        speak = response_text
+    elif action == "wallet_history" and wallet is not None:
+        history = wallet.history(limit=5)
+        if not history:
+            response_text = "Todavía no hay movimientos de billetera."
+        else:
+            parts = []
+            for item in reversed(history):
+                when = spoken_datetime(datetime.fromtimestamp(item["at"]).astimezone())
+                if item["kind"] == "open":
+                    parts.append(f"Abrí la billetera {when} con {amount_to_words(item['balance_after'])}.")
+                elif item["kind"] == "add":
+                    parts.append(f"Agregué {amount_to_words(item['amount'])} {when}.")
+                else:
+                    parts.append(f"Reinicié la billetera {when}.")
+            response_text = " ".join(parts)
+        speak = response_text
+    elif action == "wallet_reset" and wallet is not None:
+        wallet.reset()
+        if expenses is not None:
+            expenses.clear_today()
+        response_text = "Billetera y compras de hoy reiniciadas."
+        speak = response_text
+    elif action == "memory":
+        field = str(decision.arguments.get("field", "last_user"))
+        recent = chats.list(limit=1)
+        messages = chats.messages(recent[0]["id"]) if recent else []
+        if field == "last_answer":
+            answer = next((item["content"] for item in reversed(messages) if item["role"] == "assistant"), "")
+            response_text = f"Mi última respuesta fue: {answer}" if answer else "Todavía no tengo una respuesta anterior."
+        elif field == "last_expense" and expenses is not None:
+            today = expenses.today()
+            if not today:
+                response_text = "Hoy no has anotado ningún gasto."
+            else:
+                item = today[-1]
+                response_text = f"El último gasto fue {amount_to_words(item.amount)} en {item.concept}."
+        elif field == "summary":
+            titles = [item["title"] for item in chats.list(limit=3)]
+            response_text = (
+                "Esto es lo último que hablamos: " + "; ".join(titles) + "."
+                if titles else "Todavía no tenemos una conversación para resumir."
+            )
+        else:
+            question = next((item["content"] for item in reversed(messages) if item["role"] == "user"), "")
+            response_text = f"Lo último que me preguntaste fue: {question}" if question else "Todavía no me has preguntado nada."
+        speak = response_text
+    elif action == "weather":
+        city = str(decision.arguments.get("city", "") or "").strip() or None
+        response_text = await asyncio.to_thread(online_weather, city)
+        speak = response_text
+    elif action == "news":
+        count = max(1, min(5, int(decision.arguments.get("count", 1) or 1)))
+        topic = str(decision.arguments.get("topic", "") or "").strip() or None
+        delivered = request.app.state.delivered_news
+        items = await asyncio.to_thread(online_news, topic, 10)
+        fresh = [item for item in items if item not in delivered]
+        if not fresh:
+            response_text = "No pude consultar noticias nuevas. Revisa la conexión o intenta más tarde."
+        else:
+            selected = fresh[:count]
+            delivered.update(selected)
+            body = " ".join(
+                f"{index}) {title}" for index, title in enumerate(selected, start=1)
+            ) if len(selected) > 1 else selected[0]
+            response_text = ("Titulares: " if len(selected) > 1 else "Titular: ") + body
         speak = response_text
     elif action == "expense_add" and expenses is not None:
         amount = int(decision.arguments.get("amount", 0))
@@ -968,28 +974,30 @@ async def agent_turn(request: Request, payload: AgentRequest):
         meta.update(detection_meta)
     if tool_meta:
         meta.update(tool_meta)
-    chat = chats.append(
-        payload.chat_id,
-        payload.text.strip(),
-        response_text,
-        action=public_action,
-        source=payload.source,
-        status=status,
-        meta=meta,
-    )
-    metrics.record(
-        "agent",
-        ms=latency_ms,
-        action=public_action,
-        source=payload.source,
-        fallback=bool(decision.fallback),
-        ok=status == "ok",
-        chat_id=chat.id,
-        text_len=len(payload.text),
-        response_len=len(response_text),
-        view=payload.view,
-        tool=tool_meta["tool"] if tool_meta else None,
-    )
+    chat = None
+    if persist:
+        chat = chats.append(
+            payload.chat_id,
+            payload.text.strip(),
+            response_text,
+            action=public_action,
+            source=payload.source,
+            status=status,
+            meta=meta,
+        )
+        metrics.record(
+            "agent",
+            ms=latency_ms,
+            action=public_action,
+            source=payload.source,
+            fallback=bool(decision.fallback),
+            ok=status == "ok",
+            chat_id=chat.id,
+            text_len=len(payload.text),
+            response_len=len(response_text),
+            view=payload.view,
+            tool=tool_meta["tool"] if tool_meta else None,
+        )
     body = {
         "response": response_text,
         "action": public_action,
@@ -997,7 +1005,7 @@ async def agent_turn(request: Request, payload: AgentRequest):
         "fallback": decision.fallback,
         "status": status,
         "latency_ms": latency_ms,
-        "chat": chat.as_dict(),
+        "chat": chat.as_dict() if chat else None,
         "settings": settings,
     }
     if count_payload is not None:
@@ -1006,6 +1014,75 @@ async def agent_turn(request: Request, payload: AgentRequest):
         body["detection"] = detection_meta
     if tool_meta:
         body["tool"] = tool_meta
+    return body
+
+
+@app.post("/api/agent")
+async def agent_turn(request: Request, payload: AgentRequest):
+    clauses = split_commands(payload.text)
+    if len(clauses) <= 1:
+        return await _agent_turn_core(request, payload)
+
+    started = time.perf_counter()
+    results = []
+    for clause in clauses:
+        sub = await _agent_turn_core(
+            request,
+            payload.model_copy(update={"text": clause, "chat_id": None}),
+            persist=False,
+        )
+        results.append(sub)
+        if sub.get("action") == "clarify" or sub.get("status") == "error":
+            break
+
+    response = " ".join(
+        item.get("response", "") for item in results if item.get("response")
+    ).strip() or "No pude completar las órdenes."
+    speak = " ".join(
+        item.get("speak", "") for item in results if item.get("speak")
+    ).strip() or response
+    latency_ms = round((time.perf_counter() - started) * 1000, 1)
+    tools = [item.get("action", "") for item in results if item.get("action")]
+    chats: ChatStore = request.app.state.chats
+    chat = chats.append(
+        None,
+        payload.text.strip(),
+        response,
+        action="multi",
+        source=payload.source,
+        status="ok",
+        meta={"tools": ",".join(tools)},
+    )
+    request.app.state.metrics.record(
+        "agent",
+        ms=latency_ms,
+        action="multi",
+        source=payload.source,
+        fallback=any(bool(item.get("fallback")) for item in results),
+        ok=True,
+        chat_id=chat.id,
+        text_len=len(payload.text),
+        response_len=len(response),
+        view=payload.view,
+        tool="multi",
+    )
+    body = {
+        "response": response,
+        "action": "multi",
+        "speak": speak,
+        "fallback": any(bool(item.get("fallback")) for item in results),
+        "status": "ok",
+        "latency_ms": latency_ms,
+        "chat": chat.as_dict(),
+        "settings": results[-1].get("settings") if results else None,
+    }
+    for key in ("count", "detection", "tool"):
+        value = next(
+            (item[key] for item in reversed(results) if item.get(key) is not None),
+            None,
+        )
+        if value is not None:
+            body[key] = value
     return body
 
 
@@ -1200,6 +1277,25 @@ async def ledger_count(request: Request):
 @app.get("/api/reminders")
 async def reminders_pending(request: Request):
     return {"reminders": [item.as_dict() for item in request.app.state.reminders.pending()]}
+
+
+@app.get("/api/wallet")
+async def wallet_summary(request: Request):
+    wallet = request.app.state.wallet
+    expenses = request.app.state.expenses
+    return wallet.summary(expenses)
+
+
+@app.get("/api/wallet/history")
+async def wallet_history(request: Request, limit: int = 20):
+    return {"movements": request.app.state.wallet.history(limit)}
+
+
+@app.delete("/api/wallet")
+async def wallet_reset(request: Request):
+    request.app.state.wallet.reset()
+    removed = request.app.state.expenses.clear_today()
+    return {"remaining": request.app.state.wallet.summary(request.app.state.expenses), "expenses_removed": removed}
 
 
 @app.get("/api/expenses")

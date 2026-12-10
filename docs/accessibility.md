@@ -131,7 +131,7 @@ abierto.
   reproducción se explican con una acción concreta.
 - Micrófono: permisos, contexto inseguro, micrófono ocupado, timeout, WebSocket
   caído y worklet no disponible.
-- Agente: timeout, HTTP, respuesta ilegible y fallback del LLM. El error se
+- Asistente: timeout, HTTP, respuesta ilegible y fallback del asistente. El error se
   guarda como chat con estado `error`, se anuncia y no se inventa una respuesta.
 - Visión: si no hay confianza, se pide acercar o mejorar la luz; no se adivina.
 - Datos: exportar, reiniciar y borrar siempre piden confirmación.
@@ -151,7 +151,7 @@ abierto.
 6. **Lighthouse**: ejecutar la auditoría de accesibilidad; no debe haber
    violaciones críticas.
 7. **Autodiagnóstico**: en Métricas, comprobar visión 20.000/10.000/dos
-   billetes, TTS, Vosk, agente, chats, métricas, ajustes y recursos.
+   billetes, TTS, Vosk, asistente, chats, métricas, ajustes y recursos.
 
 ## Límites conocidos
 

@@ -325,6 +325,18 @@ class ReminderStore:
             self._save()
             return count
 
+    def clear_today(self, now: float | None = None) -> int:
+        now = time.time() if now is None else now
+        day = datetime.fromtimestamp(now).date()
+        with self._lock:
+            before = len(self._items)
+            self._items = [
+                item for item in self._items
+                if datetime.fromtimestamp(item.at).date() != day
+            ]
+            self._save()
+            return before - len(self._items)
+
     def _load(self) -> None:
         if not self.path or not self.path.is_file():
             return
@@ -413,6 +425,18 @@ class ExpenseStore:
             self._items = []
             self._save()
             return count
+
+    def clear_today(self, now: float | None = None) -> int:
+        now = time.time() if now is None else now
+        day = datetime.fromtimestamp(now).date()
+        with self._lock:
+            before = len(self._items)
+            self._items = [
+                item for item in self._items
+                if datetime.fromtimestamp(item.at).date() != day
+            ]
+            self._save()
+            return before - len(self._items)
 
     def _load(self) -> None:
         if not self.path or not self.path.is_file():

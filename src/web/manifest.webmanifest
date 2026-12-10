@@ -1,7 +1,7 @@
 {
   "name": "Acompaña · asistente local de baja visión",
   "short_name": "Acompaña",
-  "description": "Asistente local para contar billetes colombianos, leer texto y conversar sin internet.",
+  "description": "Asistente local para contar billetes colombianos, llevar la billetera y conversar sin internet.",
   "lang": "es-CO",
   "dir": "ltr",
   "start_url": "/",

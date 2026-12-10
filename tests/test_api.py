@@ -23,7 +23,6 @@ def test_health_and_index(client):
     assert payload["vision"]["threshold"] == 0.90
     assert payload["asr"]["ready"] is True
     assert payload["tts"]["ready"] is True
-    assert payload["ocr"]["ready"] is True
     assert client.get("/").status_code == 200
 
 
@@ -122,34 +121,18 @@ def test_count_summary_hides_breakdown_until_the_end():
     assert "treinta mil" in _count_summary(update, detail=False)
 
 
-def test_ambiguous_count_stop_uses_llm_decision(client):
-    agent = client.app.state.services["agent"]
-    original = agent.should_stop_counting
-    try:
-        client.post("/api/ledger/start")
-        agent.should_stop_counting = lambda text, count=0, total=0: True
-        stop = client.post(
-            "/api/agent", json={"text": "ya fue", "history": []}
-        ).json()
-        assert stop["action"] == "count_stop"
+def test_count_stop_is_deterministic(client):
+    """The phone resolves count intent without an LLM; the web does the same."""
+    client.post("/api/ledger/start")
+    keep = client.post("/api/agent", json={"text": "ya fue", "history": []}).json()
+    assert keep["action"] != "count_stop"
+    assert client.get("/api/ledger").json()["counting"] is True
 
-        client.post("/api/ledger/start")
-        agent.should_stop_counting = lambda text, count=0, total=0: False
-        keep = client.post(
-            "/api/agent", json={"text": "ya fue", "history": []}
-        ).json()
-        assert keep["action"] != "count_stop"
-        assert client.get("/api/ledger").json()["counting"] is True
-
-        # A clear stop phrase is resolved without depending on the model.
-        agent.should_stop_counting = lambda text, count=0, total=0: False
-        stop = client.post(
-            "/api/agent", json={"text": "terminada de contar", "history": []}
-        ).json()
-        assert stop["action"] == "count_stop"
-    finally:
-        agent.should_stop_counting = original
-        client.post("/api/ledger/stop")
+    stop = client.post(
+        "/api/agent", json={"text": "termina de contar", "history": []}
+    ).json()
+    assert stop["action"] == "count_stop"
+    assert client.get("/api/ledger").json()["counting"] is False
 
 
 def test_calculator_and_reminder_routes(client):
@@ -380,3 +363,30 @@ def test_voice_navigation_and_self_test(client):
     assert payload["ok"] is True
     assert len(payload["checks"]) >= 7
     assert all("label" in check and "ms" in check for check in payload["checks"])
+
+
+def test_wallet_multi_and_memory_endpoints(client):
+    client.delete("/api/wallet")
+    opened = client.post(
+        "/api/agent", json={"text": "empecé el día con cien mil pesos", "history": []}
+    ).json()
+    assert opened["action"] == "wallet_open"
+    added = client.post(
+        "/api/agent", json={"text": "agrega cincuenta mil a la billetera", "history": []}
+    ).json()
+    assert added["action"] == "wallet_add"
+    summary = client.get("/api/wallet").json()
+    assert summary["opening_cash"] == 150_000
+
+    multi = client.post(
+        "/api/agent",
+        json={"text": "dime la hora y anota cinco mil en pan", "history": []},
+    ).json()
+    assert multi["action"] == "multi"
+    assert "cinco mil" in multi["response"]
+
+    memory = client.post(
+        "/api/agent", json={"text": "¿qué me dijiste?", "history": []}
+    ).json()
+    assert memory["action"] == "memory"
+    assert "última respuesta" in memory["response"]

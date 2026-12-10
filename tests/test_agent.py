@@ -19,9 +19,8 @@ def test_amount_comparison_extracts_each_denomination():
         assert decision.arguments["expected_amount_text"] == f"{words} pesos"
 
 
-def test_ocr_repeat_and_stop_routes():
+def test_repeat_and_stop_routes():
     agent = LocalAgent("http://127.0.0.1:1")
-    assert agent.decide("Lee el documento", []).action == "read_text"
     assert agent.decide("Repite, por favor", []).action == "repeat_last"
     assert agent.decide("Detén el audio", []).action == "stop_audio"
 

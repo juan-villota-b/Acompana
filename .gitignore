@@ -65,6 +65,13 @@ Thumbs.db
 .idea/
 .vscode/
 
+# Herramientas de agentes (fuera del proyecto)
+.opencode/
+.agents/
+.slim/
+AGENTS.md
+opencode.jsonc
+
 # Entornos y secretos
 .env
 .env.*

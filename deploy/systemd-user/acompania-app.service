@@ -1,12 +1,12 @@
 [Unit]
 Description=Acompaña · FastAPI y UI local
-After=acompania-llama.service
-Wants=acompania-llama.service
+After=network.target
 
 [Service]
 Type=simple
 WorkingDirectory=%h/Documentos/Semestre_VIII/orange-pi
 Environment=VOSK_MODEL=%h/Documentos/Semestre_VIII/orange-pi/models/voice/vosk-model-small-es-0.42
+Environment=OLLAMA_BASE_URL=http://127.0.0.1:11434
 ExecStart=%h/Documentos/Semestre_VIII/orange-pi/.venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8010
 Restart=on-failure
 RestartSec=3

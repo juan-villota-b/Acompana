@@ -26,7 +26,7 @@ La confianza que se anuncia es `P(caja) × P(clase)`. El clasificador se evalúa
 con cuatro rotaciones y el recorte adaptativo; la ficha completa está en
 `training/TEST_REPORT.md`.
 
-### Agente
+### Asistente
 
 | Métrica | Origen | Para qué sirve |
 |---|---|---|
@@ -34,7 +34,7 @@ con cuatro rotaciones y el recorte adaptativo; la ficha completa está en
 | Latencia p50/p95 | `latency_ms` | Tiempo percibido por la persona. |
 | Acciones | `action` | Qué herramientas se usan de verdad. |
 | Fuentes | `source` (`text`, `voice`, `hands_free`, `quick`) | Cuánto del producto pasa por voz. |
-| Correctas / fallback | `ok`, `fallback` | Salud del LLM y de las rutas. |
+| Correctas / fallback | `ok`, `fallback` | Salud del asistente y de las rutas. |
 | Herramienta | `tool=system_time` | La hora se consultó al reloj del sistema. |
 | Chats | `data/chats.json` | Trazabilidad de cada llamada. |
 
@@ -49,7 +49,7 @@ exportar a CSV para analizarlo con pandas/Excel.
 | Activaciones | `ui:hands_free_start` | Cuántas veces se usó el modo principal. |
 | Desactivaciones | `ui:hands_free_stop` | Duración de la sesión. |
 | Inicios de escucha | `ui:voice_start` | Aperturas de micrófono. |
-| Finales de voz | `ui:voice_final` | Comandos que llegaron al agente. |
+| Finales de voz | `ui:voice_final` | Comandos que llegaron al asistente. |
 | Procedimiento | `wake`, `direct`, `manual`, `socket-close` | Cómo se cerró la orden. |
 | Latencia final | `asr_final.p50/p95` | Del último audio al texto final. |
 | Duración de escucha | `asr.avg_ms` | Cuánto tarda una sesión. |
@@ -57,7 +57,7 @@ exportar a CSV para analizarlo con pandas/Excel.
 | VAD · inicio de voz | `ui:vad_speech_start` | Cuántas veces se detectó voz sobre el ruido. |
 | VAD · fin de orden | `ui:vad_end` (`silence`, `max`, `no-speech`) | Por qué se cerró la orden y cuánto duró. |
 | VAD · limpieza de silencio | `ui:vad_silence_reset` | Veces que se limpió Vosk por una sala silenciosa. |
-| Voz ignorada | `ui:voice_ignored` | Frases sin “Acompaña” que no se enviaron al agente. |
+| Voz ignorada | `ui:voice_ignored` | Frases sin “Acompaña” que no se enviaron al asistente. |
 | Errores | `voice_error`, `camera_error` | Puntos de fricción. |
 
 ### Interfaz
@@ -99,7 +99,7 @@ exportar a CSV para analizarlo con pandas/Excel.
 
 ## Cómo leer el resumen
 
-- `totals.agent_calls`: llamadas al agente desde el último reinicio.
+- `totals.agent_calls`: llamadas al asistente desde el último reinicio.
 - `agent.p50_ms` / `p95_ms`: percentiles de latencia; p95 es el caso lento que
   percibe la persona.
 - `agent.sources.hands_free`: proporción del producto que realmente es manos
@@ -120,7 +120,7 @@ exportar a CSV para analizarlo con pandas/Excel.
 3. Visión con `dos-billetes.jpg` → 5.000 y 100.000.
 4. TTS: WAV válido.
 5. Vosk: recognizer listo.
-6. Agente: rutas de hora y suma.
+6. Asistente: rutas de hora y suma.
 7. Chats: crear, leer y borrar un chat temporal.
 8. Métricas: escribir un evento.
 9. Ajustes: umbral y fps.

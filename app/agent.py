@@ -8,10 +8,11 @@ from dataclasses import dataclass
 import httpx
 
 from . import config
+from .nlu.router import IntentRouter
 from .spanish_numbers import parse_spanish_amount
 from .spanish_time import parse_when, spoken_datetime
 
-CHAT_PROMPT = """Eres Acompaña, el interlocutor principal de un asistente local para una persona con baja visión. Habla español colombiano claro, cálido y natural, en máximo dos frases y sin emojis. El sistema puede identificar siete denominaciones de billetes colombianos y leer texto impreso mediante herramientas separadas; no afirmes que viste un billete ni inventes denominaciones, montos, texto OCR o resultados. No verifica autenticidad ni cuenta montones. Si el usuario quiere una acción visual que el enrutador no entendió, invítalo a pedirla con palabras sencillas. No incluyas notas, opciones, formato Markdown ni descripciones de mecanismos internos."""
+CHAT_PROMPT = """Eres Acompaña, el interlocutor principal de un asistente local para una persona con baja visión. Habla español colombiano claro, cálido y natural, en máximo dos frases y sin emojis. El sistema puede identificar siete denominaciones de billetes colombianos, contar efectivo, llevar la billetera, poner recordatorios y calcular; no afirmes que viste un billete ni inventes denominaciones, montos o resultados. No verifica autenticidad ni cuenta montones. Si el usuario quiere una acción visual que el enrutador no entendió, invítalo a pedirla con palabras sencillas. No incluyas notas, opciones, formato Markdown ni descripciones de mecanismos internos."""
 
 
 SUPPORTED_BILLS_ANSWER = (
@@ -20,7 +21,7 @@ SUPPORTED_BILLS_ANSWER = (
 )
 
 COMMAND_HINT = (
-    "Puedo identificar billetes, leer texto, contar, llevar gastos, calcular, "
+    "Puedo identificar billetes, contar, llevar la billetera y los gastos, calcular, "
     "poner recordatorios, alarmas y temporizadores, y decirte la hora. "
     "Dime la orden con una hora o un monto, por ejemplo: recuérdame a las cuatro y media tomar agua."
 )
@@ -35,23 +36,46 @@ class AgentDecision:
 
 
 class LocalAgent:
-    def __init__(self, base_url=config.LLM_BASE_URL) -> None:
+    def __init__(self, base_url=config.OLLAMA_BASE_URL) -> None:
         self.base_url = base_url.rstrip("/")
         self.client = httpx.Client(timeout=httpx.Timeout(30.0, connect=1.5))
         self._ping_ready = False
         self._ping_at = 0.0
+        self.router: IntentRouter | None = None
+        try:
+            self.router = IntentRouter(config.INTENT_MODEL)
+        except (OSError, ValueError, KeyError, TypeError):
+            self.router = None
 
     def ping(self, max_age: float = 10.0) -> bool:
         """Report llama.cpp health, reusing the last result for `max_age` seconds."""
         if self._ping_at and time.monotonic() - self._ping_at < max_age:
             return self._ping_ready
         try:
-            response = self.client.get(f"{self.base_url}/models", timeout=1.0)
+            response = self.client.get(f"{self.base_url}/api/tags", timeout=1.0)
             self._ping_ready = response.status_code == 200
         except httpx.HTTPError:
             self._ping_ready = False
         self._ping_at = time.monotonic()
         return self._ping_ready
+
+    def _chat(self, messages: list[dict], max_tokens: int = 100, temperature: float = 0.2) -> str:
+        response = self.client.post(
+            f"{self.base_url}/api/chat",
+            json={
+                "model": config.OLLAMA_MODEL,
+                "messages": messages,
+                "stream": False,
+                "options": {
+                    "temperature": temperature,
+                    "num_predict": max_tokens,
+                    "top_k": 50,
+                    "repeat_penalty": 1.05,
+                },
+            },
+        )
+        response.raise_for_status()
+        return (response.json().get("message", {}).get("content") or "").strip()
 
     def phrase_time(self, text: str, tool_result: dict, scope: str = "time") -> str:
         """Ask the LLM to phrase a system_time tool result, with a safe fallback.
@@ -90,22 +114,7 @@ class LocalAgent:
             },
         ]
         try:
-            response = self.client.post(
-                f"{self.base_url}/chat/completions",
-                json={
-                    "model": config.LLM_MODEL_NAME,
-                    "messages": messages,
-                    "temperature": 0.1,
-                    "top_k": 40,
-                    "repeat_penalty": 1.05,
-                    "max_tokens": 60,
-                    "stream": False,
-                },
-            )
-            response.raise_for_status()
-            content = (
-                response.json()["choices"][0]["message"].get("content") or ""
-            ).strip()
+            content = self._chat(messages, max_tokens=60, temperature=0.1)
             if content:
                 low = content.lower()
                 if scope == "date":
@@ -219,21 +228,7 @@ class LocalAgent:
             },
         ]
         try:
-            response = self.client.post(
-                f"{self.base_url}/chat/completions",
-                json={
-                    "model": config.LLM_MODEL_NAME,
-                    "messages": messages,
-                    "temperature": 0.0,
-                    "top_k": 20,
-                    "max_tokens": 4,
-                    "stream": False,
-                },
-            )
-            response.raise_for_status()
-            content = (
-                response.json()["choices"][0]["message"].get("content") or ""
-            ).strip().lower()
+            content = self._chat(messages, max_tokens=4, temperature=0.0).lower()
             if content.startswith("si") or content.startswith("sí"):
                 return True
             if content.startswith("no"):
@@ -647,6 +642,62 @@ class LocalAgent:
             return AgentDecision("theme_light", {})
         if re.search(r"\b(tema|modo)\b[^.?!]*\b(oscuro|noche)\b", folded):
             return AgentDecision("theme_dark", {})
+        if re.search(
+            r"\b(qu[eé] me dijiste|que me dijiste|qu[eé] me respondiste|que me respondiste"
+            r"|[uú]ltima respuesta|ultima respuesta|resumen de la conversaci[oó]n"
+            r"|en qu[eé] quedamos|qu[eé] est[aá]bamos hablando)\b",
+            folded,
+        ):
+            field = "last_answer"
+            if re.search(r"\b(resumen|hablando|quedamos)\b", folded):
+                field = "summary"
+            return AgentDecision("memory", {"field": field})
+
+        if re.search(
+            r"\b(cu[aá]nto me queda|cu[aá]nto hay en la billetera|cu[aá]nta plata me queda"
+            r"|saldo de la billetera|resumen de la billetera|estado de la billetera)\b",
+            folded,
+        ):
+            return AgentDecision("wallet_summary", {})
+        if re.search(r"\b(historial|movimientos|c[oó]mo abr[ií]|[uú]ltima apertura)\b[^.?!]*\b(billetera|caja)\b", folded):
+            return AgentDecision("wallet_history", {})
+        if re.search(r"\b(reinicia|reiniciar|borra|borrar|limpia|limpiar|cierra|cerrar)\b[^.?!]*\b(billetera|caja)\b", folded):
+            return AgentDecision("wallet_reset", {})
+        if re.search(
+            r"\b(agrega|agregar|a[ñn]ade|a[ñn]adir|suma|sumar|pon|poner)\b[^.?!]*\b(billetera|caja)\b",
+            folded,
+        ):
+            amounts = cls._amounts(text, 1)
+            if amounts:
+                return AgentDecision("wallet_add", {"amount": amounts[0]})
+            return AgentDecision(
+                "none", {}, "Dime cuánto agregas a la billetera. Por ejemplo: agrega cincuenta mil."
+            )
+        if re.search(
+            r"\b(empec[eé]|empezar|abre|abrir|inicia|iniciar|tengo|traigo|cargo)\b[^.?!]*\b(billetera|efectivo|bolsillo|caja|d[ií]a)\b",
+            folded,
+        ):
+            amounts = cls._amounts(text, 1)
+            if amounts:
+                return AgentDecision("wallet_open", {"cash": amounts[0]})
+            if re.search(r"\b(conteo|contado|contados)\b", folded):
+                return AgentDecision("wallet_open", {"from_count": True})
+            return AgentDecision("none", {}, "Dime con cuánto efectivo empiezas. Por ejemplo: empecé el día con cien mil pesos.")
+
+        if re.search(r"\bclima\b|\btemperatura\b", folded):
+            match = re.search(r"\ben\s+([a-záéíóúüñ ]{3,30})$", text, re.IGNORECASE)
+            return AgentDecision("weather", {"city": match.group(1).strip() if match else ""})
+        if re.search(r"\bnoticias?\b", folded):
+            match = re.search(r"\b(una|un|dos|tres|cuatro|cinco|\d)\b", folded)
+            count = 1
+            if match:
+                token = match.group(1)
+                count = {"una": 1, "un": 1, "dos": 2, "tres": 3, "cuatro": 4, "cinco": 5}.get(token, 1)
+                if token.isdigit():
+                    count = max(1, min(5, int(token)))
+            topic = "deportes" if "deporte" in folded else "tecnología" if "tecnolog" in folded else ""
+            return AgentDecision("news", {"count": count, "topic": topic})
+
         if re.search(r"\b(cu[aá]nto llevo gastado)\b", folded):
             return AgentDecision("expense_total", {})
         if re.search(
@@ -857,8 +908,6 @@ class LocalAgent:
             r"\b(cu[aá]nto es|cu[aá]nto suman|suma|sumar|total de)\b", folded
         ) or ("más" in folded and len(cls._amounts(text)) >= 2):
             return AgentDecision("calc_sum", {"amounts": cls._amounts(text)})
-        if re.search(r"\b(lee|leer|dice|texto|documento|rótulo|rotulo|transcribe)\b", folded):
-            return AgentDecision("read_text", {})
         if re.search(
             r"\b(qu[eé]|cu[aá]les)\s+(billetes|denominaciones)\b"
             r"[^.?!]*(puedes|sabes|reconoce|reconoces|reconocer|detecta|detectas|detectar"
@@ -877,7 +926,7 @@ class LocalAgent:
         return AgentDecision(
             "none",
             {},
-            "Puedo identificar un billete o leer texto. El agente conversacional no está disponible ahora, pero esas funciones siguen activas.",
+            "Puedo identificar un billete, contar, llevar la billetera y poner recordatorios. La conversación no está disponible ahora.",
             fallback=True,
         )
 
@@ -885,32 +934,128 @@ class LocalAgent:
         command = self._command_route(text)
         if command is not None:
             return command
+
+        if self.router is not None:
+            routed = self.router.route(text)
+            if routed is not None:
+                if routed.tool and not routed.needs_clarification:
+                    mapped = self._route_from_tool(routed.tool, text)
+                    if mapped is not None:
+                        return mapped
+                if routed.label == "chat":
+                    return self._chat_decision(text, history)
+                if routed.needs_clarification:
+                    return AgentDecision(
+                        "none",
+                        {},
+                        "No entendí esa orden. Puedo ayudarte con la hora, recordatorios, "
+                        "billetera, billetes, cálculos, clima o noticias.",
+                    )
+
         if re.search(
             r"^\s*(pon|ponme|configura|programa|agenda|cambia|mueve|cancela|borra"
-            r"|anota|registra|gast[eé])\b",
+            r"|anota|registra|gast[eé]|abre|agrega)\b",
             text.lower(),
         ):
             return AgentDecision("none", {}, COMMAND_HINT)
+        return self._chat_decision(text, history)
+
+    def _route_from_tool(self, tool: str, text: str) -> AgentDecision | None:
+        folded = text.lower().strip()
+        if tool == "time_now":
+            scope = "date" if re.search(r"\b(d[ií]a|fecha)\b", folded) else "time"
+            return AgentDecision("time", {"scope": scope})
+        if tool == "help":
+            return AgentDecision("help", {})
+        if tool == "repeat_last":
+            return AgentDecision("repeat_last", {})
+        if tool == "system_status":
+            return AgentDecision("system_status", {})
+        if tool == "weather":
+            match = re.search(r"\ben\s+([a-záéíóúüñ ]{3,30})$", text, re.IGNORECASE)
+            return AgentDecision("weather", {"city": match.group(1).strip() if match else ""})
+        if tool == "news":
+            match = re.search(r"\b(una|un|dos|tres|cuatro|cinco|\d)\b", folded)
+            count = 1
+            if match:
+                token = match.group(1)
+                count = {"una": 1, "un": 1, "dos": 2, "tres": 3, "cuatro": 4, "cinco": 5}.get(token, 1)
+                if token.isdigit():
+                    count = max(1, min(5, int(token)))
+            topic = "deportes" if "deporte" in folded else "tecnología" if "tecnolog" in folded else ""
+            return AgentDecision("news", {"count": count, "topic": topic})
+        if tool == "wallet_summary":
+            return AgentDecision("wallet_summary", {})
+        if tool == "wallet_reset":
+            return AgentDecision("wallet_reset", {})
+        if tool == "wallet_open":
+            amounts = self._amounts(text, 1)
+            if amounts:
+                return AgentDecision("wallet_open", {"cash": amounts[0]})
+            if re.search(r"\b(conteo|contado|contados)\b", folded):
+                return AgentDecision("wallet_open", {"from_count": True})
+            return AgentDecision("none", {}, "Dime con cuánto efectivo empiezas.")
+        if tool == "expense_add":
+            amounts = self._amounts(text, 1)
+            if not amounts:
+                return AgentDecision("none", {}, "Dime cuánto gastaste y en qué.")
+            return AgentDecision(
+                "expense_add",
+                {"amount": amounts[0], "concept": self._expense_concept(text)},
+            )
+        if tool == "expense_total":
+            return AgentDecision("expense_total", {})
+        if tool == "expense_list":
+            return AgentDecision("expense_list", {})
+        if tool in {"reminder", "reminder_clock"}:
+            when = parse_when(text)
+            if when is None:
+                return AgentDecision("none", {}, "Dime cuándo te lo recuerdo.")
+            return AgentDecision(
+                "reminder_set",
+                {
+                    "due_at": when.due.timestamp(),
+                    "text": self._reminder_text(text, when, default=self._reminder_kind(text).capitalize()),
+                    "kind": self._reminder_kind(text),
+                },
+            )
+        if tool == "reminder_list":
+            return AgentDecision("reminder_list", {})
+        if tool == "reminder_cancel":
+            return AgentDecision("reminder_cancel_last", {})
+        if tool == "count_start":
+            return AgentDecision("count_start", {})
+        if tool == "count_add":
+            return AgentDecision("count_add", {})
+        if tool == "count_stop":
+            return AgentDecision("count_stop", {})
+        if tool == "count_total":
+            return AgentDecision("count_total", {})
+        if tool == "inspect_money":
+            return AgentDecision("inspect_money", {"expected_amount_text": self._expected_amount(text)})
+        if tool == "memory":
+            field = "last_user"
+            if re.search(r"\b(gast|compra|compr)", folded):
+                field = "last_expense"
+            elif re.search(r"\b(resumen|hablamos|quedamos|conversaci[oó]n)\b", folded):
+                field = "summary"
+            elif re.search(r"\b(respuesta|respondiste|dijiste)\b", folded):
+                field = "last_answer"
+            return AgentDecision("memory", {"field": field})
+        if tool in {"torch", "hands_free", "volume_control", "battery_status"}:
+            return AgentDecision(
+                "none",
+                {},
+                "Ese control pertenece al teléfono; en la web usa los botones de la página.",
+            )
+        return None
+
+    def _chat_decision(self, text: str, history: list[dict]) -> AgentDecision:
         messages = [{"role": "system", "content": CHAT_PROMPT}]
         messages.extend(history[-8:])
         messages.append({"role": "user", "content": text})
         try:
-            response = self.client.post(
-                f"{self.base_url}/chat/completions",
-                json={
-                    "model": config.LLM_MODEL_NAME,
-                    "messages": messages,
-                    "temperature": 0.2,
-                    "top_k": 50,
-                    "repeat_penalty": 1.05,
-                    "max_tokens": 100,
-                    "stream": False,
-                },
-            )
-            response.raise_for_status()
-            content = (
-                response.json()["choices"][0]["message"].get("content") or ""
-            ).strip()
+            content = self._chat(messages, max_tokens=100, temperature=0.2)
             if not content:
                 raise ValueError("The agent returned an empty response")
             return AgentDecision("none", {}, content)

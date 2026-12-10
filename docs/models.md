@@ -1,179 +1,55 @@
-# Modelos de Acompaña
+# Modelos
 
-Este documento describe **los modelos que usa la aplicación en tiempo de
-ejecución**: qué archivo carga cada uno, qué contrato de entrada y salida
-expone, cómo se combinan sus resultados y qué límites tienen. Las métricas de
-entrenamiento y los protocolos de evaluación viven en `training/`.
+Todo corre en el equipo. `models/` no se versiona; se prepara con
+`scripts/download_models.sh` y Ollama.
 
-## Resumen
+| Función | Modelo | Ruta / runtime | Tamaño | Licencia |
+|---|---|---|---:|---|
+| Billetes | YOLO26n 1 clase + clasificador 7 clases | `models/vision/*.onnx` + ONNX Runtime | ~16 MB | Proyecto Acompaña |
+| Voz a texto | Vosk español small 0.42 | `models/voice/vosk-model-small-es-0.42` | ~58 MB | Apache 2.0 |
+| Texto a voz | Piper `es_MX-ald-medium` | `models/voice/vits-piper-es_MX-ald-medium` | ~63 MB | MIT / voz |
+| Router | TF-IDF + regresión logística | `app/nlu/intent_model.json` | 5,2 MB | Proyecto Acompaña |
+| Conversación | Ollama `eco-lfm2.5:latest` | `127.0.0.1:11434` | ~696 MB | Según modelo |
 
-| Función | Artefacto | Ruta de ejecución | Runtime | Tamaño aproximado |
-|---|---|---|---|---|
-| Detectar cajas de billetes | YOLO26n, 1 clase `billete` | `models/vision/billetes_detector.onnx` | ONNX Runtime CPU | 9,9 MB |
-| Clasificar la denominación | YOLO26n-cls, 7 clases | `models/vision/billetes_classifier.onnx` | ONNX Runtime CPU | 6,2 MB |
-| Voz a texto (ASR) | Vosk español 0.42 | `models/voice/vosk-model-small-es-0.42/` o `vosk-model-es-0.42/` | Vosk / Kaldi | 58 MB / 2,3 GB en disco |
-| Texto a voz (TTS) | Piper `es_MX-ald-medium` | `models/voice/vits-piper-es_MX-ald-medium/` | piper-tts | ~79 MB |
-| Leer texto impreso | Tesseract 5, español | `models/ocr/spa.traineddata` | Tesseract | ~2 MB |
-| Conversación | LFM2.5-1.2B-Instruct Q4_0 | `models/llm/LFM2.5-1.2B-Instruct-Q4_0.gguf` | llama.cpp | 696 MB |
+## Visión
 
-`models/` no se versiona: `make models` descarga voz, OCR y LLM, y copia los dos
-ONNX de visión producidos por los carriles de `training/`. Si falta uno de los
-dos, la app no levanta la visión y lo reporta en `/api/health`.
-
-## Visión: detector de cajas + clasificador
-
-La app usa **siempre** un pipeline de dos etapas. La primera etapa localiza; la
-segunda decide la denominación. Separar las tareas mejora el recall en billetes
-verticales, pequeños o rotados frente al detector de siete clases que se usaba
-antes.
-
-```text
-JPEG de la cámara
-      │
-      ▼
-Detector de cajas (1 clase)          caja normalizada + confianza de caja
-      │
-      ├─ borde del 3 % si el billete llena el cuadro
-      ▼
-Recorte adaptativo                   margen 0 % si la caja mide ≥ 160 px;
-      │                              margen 5 % si es más pequeña
-      ▼
-Clasificador de recortes (7 clases)  probabilidad por denominación
-      │
-      ▼
-P(caja) × P(clase)  ──>  umbral 0,90  ──>  anuncio de voz
-```
-
-### Etapa 1 — detector de cajas
-
-- **Archivo:** `models/vision/billetes_detector.onnx`.
-- **Origen:** `training/detector/artifacts/billetes_detector.onnx`.
-- **Arquitectura:** YOLO26n de una sola clase, `billete`.
-- **Entrada:** `[1, 3, 640, 640]`, RGB, `float32`, valores `0..1`.
-- **Salida:** `[1, 300, 6]`, end-to-end, sin NMS externo:
-  `x1, y1, x2, y2, score, class_id`.
-- **Contrato verificado:** `onnx.checker` correcto; metadatos
-  `names={0: 'billete'}`; opset 17.
-- **Entrenamiento:** 50 épocas, 2,822 h, Tesla T4, Ultralytics 8.4.220.
-- **Métricas:** mAP50-95 0,9552 en test; 0,9480 en validación; 0,9530 y 0,9520
-  en test rotado 90° y 270°.
-- **Recall de instancia a confianza ≥ 0,90:** 0,9373 en test general, 0,9272 en
-  vertical y 0,6556 en billetes pequeños.
-- **Borde de calibración:** se añade un 3 % del lado mayor antes de la
-  inferencia. Sin ese borde, los primeros planos que llenan el cuadro bajaban a
-  0,54 de acierto en la muestra de 20.000; con él suben a 0,98.
-
-El detector **no clasifica** la denominación y **no verifica autenticidad**.
-
-### Etapa 2 — clasificador de denominación
-
-- **Archivo:** `models/vision/billetes_classifier.onnx`.
-- **Origen:** `training/classifier/artifacts/billetes_classifier.onnx`.
-- **Arquitectura:** YOLO26n-cls afinado para 7 clases.
-- **Entrada:** `[1, 3, 224, 224]`, RGB, `float32`.
-- **Salida:** `[1, 7]`, softmax ya aplicado.
-- **Preprocesado:** se rellena el recorte a un cuadrado de 256 px con gris 114,
-  se redimensiona a 224 px y se normaliza solo con `/255`. **No** se usan la
-  media ni la desviación de ImageNet.
-- **Rotaciones:** se clasifican las cuatro orientaciones (0°, 90°, 180°, 270°) y
-  se conserva la de mayor probabilidad.
-- **Métricas:** exactitud 0,9959 en test real y 0,9975 en test vertical; 0,9978
-  en validación real. El error 20.000→5.000 fue 0/374 en test real.
-
-Orden de clases del ONNX, que debe coincidir con el índice del detector:
-
-| Índice | 0 | 1 | 2 | 3 | 4 | 5 | 6 |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| COP | 100.000 | 5.000 | 50.000 | 10.000 | 2.000 | 20.000 | 1.000 |
-
-### Confianza combinada y guardias
-
-La app no usa la confianza del detector ni la del clasificador por separado.
-Anuncia una denominación solo cuando se cumplen **todas** estas condiciones:
-
-1. `P(caja) × P(clase) ≥ umbral` (0,90 por defecto, configurable entre 0,50 y
-   0,995).
-2. La caja mide al menos 120 px en su lado mayor.
-3. No hay ambigüedad fuerte entre 5.000 y 10.000/20.000: si la mejor clase es
-   5.000, la segunda es 10.000 o 20.000 y el margen es menor que 0,60, no se
-   anuncia.
-4. Hay una sola denominación estable en dos fotogramas consecutivos.
-
-Si la confianza combinada queda entre 0,55 y el umbral, el resultado se devuelve
-como **candidato** y la app pide acercar el billete o mejorar la luz. Nunca se
-adivina una denominación. La confirmación temporal y el antirrebote viven en
-`app/temporal.py`; la lógica de negocio del conteo, en `app/ledger.py`.
-
-El detector antiguo de siete clases fue retirado de la aplicación: ya no se
-carga ni existe como respaldo. Su ficha queda en el archivo histórico,
-[`history/legacy-yolo26n-v2.md`](history/legacy-yolo26n-v2.md), solo como
-evidencia de la comparación que motivó el pipeline actual.
+- Detector de una clase y clasificador de siete denominaciones.
+- ONNX Runtime en CPU, sin OCR y sin servicios externos.
+- Los artefactos se generan en `training/` y se copian a `models/vision/`.
 
 ## Voz
 
-### Voz a texto: Vosk
+- **Vosk**: PCM16 16 kHz → texto; se usa en `/ws/asr`.
+- **Piper**: texto → WAV; se usa en `/api/tts`.
+- La app Android usa Moonshine/sherpa-onnx, pero el backend web mantiene
+  Vosk/Piper para no duplicar el runtime nativo en el servidor.
 
-- **Modelo pequeño:** `vosk-model-small-es-0.42`, 39 MB comprimido y 58 MB en
-  disco. Es el valor por defecto de `app/config.py`.
-- **Modelo grande:** `vosk-model-es-0.42`, 1,4 GB comprimido y 2,3 GB en disco.
-  `scripts/run_mvp.sh` lo usa automáticamente si existe; también se puede forzar
-  con `VOSK_MODEL=/ruta/al/modelo`.
-- **Entrada:** PCM16 mono a 16 kHz por WebSocket.
-- **Licencia:** Apache 2.0.
+## Router
 
-El modelo grande mejora la transcripción de frases largas y nombres; el pequeño
-basta para órdenes cortas. El ASR no decide nada: su texto pasa por las rutas
-determinísticas del agente.
+- Mismo JSON que `Eco Android`: 32 clases, 18.000 features.
+- Features idénticas: palabras `w:` + n-gramas de caracteres 3–5.
+- Si la confianza es baja, el asistente pide aclaración.
 
-### Texto a voz: Piper
+## Ollama
 
-- **Modelo:** `vits-piper-es_MX-ald-medium`.
-- **Entrada:** texto en español; **salida:** WAV mono a 22.050 Hz.
-- **Runtime:** `piper-tts`, que carga el ONNX y `espeak-ng-data` incluidos.
-- **Caché:** `app/voice.py` guarda hasta 32 síntesis para repetir sin volver a
-  inferir.
-- **Licencia:** revisar la `MODEL_CARD` incluida; el runtime `piper-tts` es
-  GPLv3.
+```bash
+ollama pull eco-lfm2.5:latest
+# o
+ollama pull llama3.2:3b
+export OLLAMA_MODEL=llama3.2:3b
+```
 
-## OCR: Tesseract 5
+- Solo se usa para conversación abierta.
+- No decide dinero, hora, conteo, vueltas, billetera ni recordatorios.
+- Si no responde, el asistente usa un fallback local y falla cerrado.
 
-- **Datos:** `models/ocr/spa.traineddata`, de `tessdata_fast`.
-- **Entrada:** el último frame JPEG en memoria; nunca se guarda en disco.
-- **Salida:** texto y confianza media. Por debajo de 30 % de confianza o sin
-  palabras significativas, se devuelve texto vacío para no inventar contenido.
-- **Licencia:** Apache 2.0.
+## Preparación
 
-## Conversación: LFM2.5-1.2B-Instruct
+```bash
+make install
+make models
+make run
+```
 
-- **Archivo:** `models/llm/LFM2.5-1.2B-Instruct-Q4_0.gguf`, 695.751.488 bytes.
-- **Runtime:** `llama-server` de `llama.cpp`, escuchando en
-  `127.0.0.1:8080`, contexto 4096, 6 hilos.
-- **Uso:** conversación abierta y redacción de resultados de herramientas.
-- **Regla de diseño:** el LLM **no** decide denominaciones, conteos, vueltas,
-  recordatorios ni horas. Esas rutas son determinísticas en `app/agent.py`; si
-  el LLM falla, la app falla cerrada y usa la frase determinística.
-- **Licencia:** LFM Open License v1.0.
-
-El agente se inicia con `make run` o con `scripts/build_llama.sh`; el *watchdog*
-de `app/main.py` lo reinicia si se cae mientras la app está viva.
-
-## Licencias y atribución
-
-| Componente | Licencia | Nota |
-|---|---|---|
-| Artefactos YOLO26n (detector y clasificador) | AGPL-3.0 | Metadatos Ultralytics. |
-| Vosk español 0.42 | Apache 2.0 | Modelos de Alphacephei. |
-| Piper `es_MX-ald-medium` | Revisar `MODEL_CARD` | Voces de Rhasspy; runtime GPLv3. |
-| LFM2.5-1.2B-Instruct | LFM Open License v1.0 | Pesos de Liquid AI. |
-| Tesseract y `tessdata_fast` | Apache 2.0 | Datos de idioma español. |
-| llama.cpp | MIT | Motor de inferencia local. |
-
-## Qué no hacen estos modelos
-
-- No verifican autenticidad ni detectan billetes falsos.
-- No cuentan montones ni billetes superpuestos de forma confiable.
-- No leen texto con calidad garantizada bajo reflejos o poca luz.
-- No garantizan una denominación si la caja es pequeña o el clasificador duda:
-  en esos casos la respuesta correcta es pedir acercar el billete.
-- Las métricas se midieron en el PC de desarrollo; no son un benchmark del
-  equipo embebido. La latencia y el consumo deben medirse en el hardware final.
+`make models` descarga Vosk y Piper y copia los ONNX de visión. Ollama se
+gestiona aparte con `ollama serve`.

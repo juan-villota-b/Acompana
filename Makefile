@@ -1,4 +1,4 @@
-.PHONY: install models models-large build-llama run test smoke
+.PHONY: install models models-large run test smoke
 
 PYTHON ?= .venv/bin/python
 
@@ -14,9 +14,6 @@ models:
 
 models-large:
 	ACOMPANA_VOSK_LARGE=1 bash scripts/download_models.sh
-
-build-llama:
-	bash scripts/build_llama.sh
 
 run:
 	bash scripts/run_mvp.sh

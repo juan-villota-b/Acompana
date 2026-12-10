@@ -4,31 +4,18 @@
 # envía los datos a este contenedor, que corre en la misma máquina. No se usa
 # nube, CDN ni servicios externos en tiempo de ejecución.
 
-FROM python:3.11-slim-bookworm AS llama-builder
-
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends \
-        git cmake build-essential ca-certificates \
-        libssl-dev zlib1g-dev libzstd-dev \
-    && rm -rf /var/lib/apt/lists/*
-
-WORKDIR /src
-COPY scripts/build_llama.sh scripts/build_llama.sh
-RUN sed -i 's/\r$//' scripts/build_llama.sh \
-    && bash scripts/build_llama.sh
-
-
 FROM python:3.11-slim-bookworm
 
 ENV DEBIAN_FRONTEND=noninteractive \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
     ACOMPANA_HOST=0.0.0.0 \
-    ACOMPANA_PORT=8010
+    ACOMPANA_PORT=8010 \
+    OLLAMA_BASE_URL=http://host.docker.internal:11434
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
-        ffmpeg tesseract-ocr \
+        ffmpeg \
         libsndfile1 libgomp1 libstdc++6 libssl3 zlib1g libzstd1 libglib2.0-0 \
         espeak-ng-data libespeak-ng1 \
         curl unzip bzip2 ca-certificates \
@@ -51,8 +38,6 @@ COPY training/detector/artifacts/billetes_detector.onnx \
 COPY training/classifier/artifacts/billetes_classifier.onnx \
      ./training/classifier/artifacts/billetes_classifier.onnx
 
-COPY --from=llama-builder /src/vendor/llama.cpp/build/bin \
-     ./vendor/llama.cpp/build/bin
 
 RUN sed -i 's/\r$//' scripts/*.sh
 

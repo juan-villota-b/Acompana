@@ -1,7 +1,6 @@
 [Unit]
 Description=Acompaña · asistente local de baja visión
 After=network.target sound.target
-Wants=llama.service
 
 [Service]
 Type=simple
@@ -11,7 +10,8 @@ WorkingDirectory=/opt/acompania
 Environment=PYTHONUNBUFFERED=1
 Environment=ACOMPANA_HOST=127.0.0.1
 Environment=ACOMPANA_PORT=8010
-Environment=VOSK_MODEL=/opt/acompania/models/voice/vosk-model-es-0.42
+Environment=VOSK_MODEL=/opt/acompania/models/voice/vosk-model-small-es-0.42
+Environment=OLLAMA_BASE_URL=http://127.0.0.1:11434
 ExecStart=/opt/acompania/.venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8010
 Restart=on-failure
 RestartSec=3

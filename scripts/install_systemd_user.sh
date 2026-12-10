@@ -21,7 +21,6 @@ required=(
   "models/llm/LFM2.5-1.2B-Instruct-Q4_0.gguf"
   "models/voice/vosk-model-small-es-0.42/am/final.mdl"
   "models/voice/vits-piper-es_MX-ald-medium/es_MX-ald-medium.onnx"
-  "vendor/llama.cpp/build/bin/llama-server"
 )
 
 missing=0
@@ -32,7 +31,7 @@ for path in "${required[@]}"; do
   fi
 done
 if [ "$missing" -ne 0 ]; then
-  printf '\nEjecutá primero:\n  make install\n  make models\n  make build-llama\n' >&2
+  printf '\nEjecutá primero:\n  make install\n  make models\n  \n' >&2
   exit 1
 fi
 
@@ -43,7 +42,7 @@ else
 fi
 mkdir -p "$UNIT_DIR"
 
-for unit in acompania-app.service acompania-llama.service; do
+for unit in acompania-app.service; do
   source="deploy/systemd-user/$unit"
   target="$UNIT_DIR/$unit"
   if [ "$DRY_RUN" != "--dry-run" ] && [ -f "$target" ]; then
@@ -59,11 +58,10 @@ if [ "$DRY_RUN" = "--dry-run" ]; then
 fi
 
 systemctl --user daemon-reload
-systemctl --user enable --now acompania-llama.service
 systemctl --user enable --now acompania-app.service
 
 printf '\nServicios activos. Comprobá con:\n'
-printf '  systemctl --user status acompania-llama acompania-app\n'
+printf '  systemctl --user status acompania-app\n'
 printf '  curl -s http://127.0.0.1:8010/api/health\n'
 printf '\nPara arrancar sin iniciar sesión gráfica:\n'
 printf '  loginctl enable-linger "$USER"\n'

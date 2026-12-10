@@ -38,7 +38,6 @@
     listenLabel: $("listen-label"),
     partial: $("partial"),
     listenStatus: $("listen-status"),
-    readText: $("read-text"),
     repeat: $("repeat"),
     stopAudio: $("stop-audio"),
     handsFree: $("hands-free"),
@@ -52,6 +51,10 @@
     countUndo: $("count-undo"),
     countReset: $("count-reset"),
     countAdd: $("count-add"),
+    walletTotal: $("wallet-total"),
+    walletDetail: $("wallet-detail"),
+    walletRefresh: $("wallet-refresh"),
+    walletReset: $("wallet-reset"),
     vad: $("vad"),
     vadLabel: $("vad-label"),
     vadLevel: $("vad-level"),
@@ -174,7 +177,7 @@
       return "dev";
     }
   })();
-  const MODEL_META = ["vision", "asr", "tts", "ocr", "agent"];
+  const MODEL_META = ["vision", "asr", "tts", "agent"];
   const MAX_FRAME_WAIT = 7000;
   const MAX_SPEECH_QUEUE = 6;
   const VAD_SILENCE_MS = 900;
@@ -520,12 +523,12 @@
   function viewSummary(name = state.view) {
     if (name === "chats") {
       const total = state.chats.items.length;
-      return `Estás en Chats. Hay ${total} ${total === 1 ? "llamada" : "llamadas"} guardadas. Cada llamada al agente está en un chat aparte. Puedes buscar, abrir, repetir o exportar.`;
+      return `Estás en Chats. Hay ${total} ${total === 1 ? "llamada" : "llamadas"} guardadas. Cada llamada al asistente está en un chat aparte. Puedes buscar, abrir, repetir o exportar.`;
     }
     if (name === "metrics") {
       const data = state.dashboard.data;
       const calls = data && data.totals ? data.totals.agent_calls : 0;
-      return `Estás en Métricas. ${calls} llamadas al agente registradas. Aquí ves el modelo, la interfaz y la mecánica de manos libres. Puedes ejecutar el autodiagnóstico y exportar los datos.`;
+      return `Estás en Métricas. ${calls} llamadas al asistente registradas. Aquí ves el modelo, la interfaz y la mecánica de manos libres. Puedes ejecutar el autodiagnóstico y exportar los datos.`;
     }
     if (name === "settings") {
       const threshold = Math.round(Number(state.settings.confidence_threshold || 0.9) * 100);
@@ -641,6 +644,26 @@
       if (response.ok) renderCount(await response.json());
     } catch (err) {
       /* the panel keeps its last known value */
+    }
+  }
+
+  async function refreshWallet() {
+    try {
+      const response = await fetchWithTimeout("/api/wallet", { cache: "no-store" }, 4000);
+      if (!response.ok) return;
+      const data = await response.json();
+      if (!dom.walletTotal || !dom.walletDetail) return;
+      if (!data.opened_at) {
+        dom.walletTotal.textContent = "Sin abrir";
+        dom.walletDetail.textContent = "Di: empecé el día con cien mil pesos.";
+        return;
+      }
+      dom.walletTotal.textContent = `${COP_FMT.format(data.opening_cash)} → ${COP_FMT.format(data.remaining)}`;
+      dom.walletDetail.textContent =
+        `Gastado ${COP_FMT.format(data.spent)} en ${data.purchases} compras. ` +
+        `Efectivo inicial ${COP_FMT.format(data.opening_cash)}.`;
+    } catch (err) {
+      /* keep the last known value */
     }
   }
 
@@ -1404,7 +1427,7 @@
       setStageRatio(1280, 720);
       showCameraIdle({
         title: "La cámara está apagada",
-        copy: "Enciéndela para reconocer billetes y leer texto.",
+        copy: "Enciéndela para reconocer billetes.",
         button: "Iniciar cámara",
       });
       setScene("Cámara apagada. Pulsa Iniciar cámara.", "idle");
@@ -1567,6 +1590,7 @@
       : [];
     state.camera.detections = detections;
     if (data && data.count) renderCount(data.count);
+    refreshWallet();
 
     const inference =
       data && data.inference_ms !== null && data.inference_ms !== undefined
@@ -1981,7 +2005,7 @@
       if (!state.camera.snapshotUrl) {
         showCameraIdle({
           title: "La cámara está apagada",
-          copy: "Enciéndela para reconocer billetes y leer texto.",
+          copy: "Enciéndela para reconocer billetes.",
           button: "Iniciar cámara",
         });
       }
@@ -3513,9 +3537,10 @@
     const action = data && typeof data.action === "string" ? data.action : "none";
     const speak = data && typeof data.speak === "string" ? data.speak.trim() : "";
     if (data && data.count) renderCount(data.count);
+    refreshWallet();
 
     if (dom.lastCallMeta && data && data.chat) {
-      const badgeStatus = data.status === "fallback" ? "Sin agente" : "OK";
+      const badgeStatus = data.status === "fallback" ? "Sin asistente" : "OK";
       dom.lastCallMeta.hidden = false;
       dom.lastCallMeta.textContent = `${formatDate(data.chat.created_at)} · ${sourceLabel(source)} · ${actionLabel(action)} · ${formatDuration(data.latency_ms)} · ${badgeStatus}`;
     }
@@ -3604,7 +3629,6 @@
   function actionLabel(action) {
     return {
       inspect_money: "Billete",
-      read_text: "Lectura",
       count_start: "Conteo",
       count_stop: "Conteo",
       count_total: "Conteo",
@@ -3621,6 +3645,15 @@
       expense_add: "Gasto",
       expense_total: "Gastos",
       expense_list: "Gastos",
+      wallet_open: "Billetera",
+      wallet_add: "Billetera",
+      wallet_summary: "Billetera",
+      wallet_history: "Billetera",
+      wallet_reset: "Billetera",
+      memory: "Memoria",
+      weather: "Clima",
+      news: "Noticias",
+      multi: "Varias órdenes",
       calc_sum: "Cálculo",
       calc_percent: "Cálculo",
       calc_math: "Cálculo",
@@ -3728,7 +3761,7 @@
       const statusBadge = document.createElement("span");
       statusBadge.className = "badge";
       statusBadge.dataset.tone = chat.status === "error" ? "error" : chat.status === "fallback" ? "warn" : "ok";
-      statusBadge.textContent = chat.status === "error" ? "Error" : chat.status === "fallback" ? "Sin agente" : "OK";
+      statusBadge.textContent = chat.status === "error" ? "Error" : chat.status === "fallback" ? "Sin asistente" : "OK";
       const latency = document.createElement("span");
       latency.textContent = chat.meta && chat.meta.latency_ms ? formatDuration(chat.meta.latency_ms) : "—";
       meta.append(sourceBadge, statusBadge, latency);
@@ -3773,7 +3806,7 @@
     if (layout) layout.dataset.selected = "true";
     dom.chatDetailTitle.textContent = chat.title;
     dom.chatDetailTitle.setAttribute("tabindex", "-1");
-    const status = chat.status === "error" ? "Error" : chat.status === "fallback" ? "Sin agente" : "Correcto";
+    const status = chat.status === "error" ? "Error" : chat.status === "fallback" ? "Sin asistente" : "Correcto";
     const latency = chat.meta && chat.meta.latency_ms ? formatDuration(chat.meta.latency_ms) : "—";
     const toolLabel = chat.meta && chat.meta.tool ? ` · ${chat.meta.tool}` : "";
     dom.chatDetailMeta.textContent = `${formatDate(chat.created_at)} · ${sourceLabel(chat.source)} · ${actionLabel(chat.action)} · ${status} · ${latency}${toolLabel}`;
@@ -4051,7 +4084,7 @@
     const agentRows = [
       ["Llamadas", String(totals.agent_calls || 0)],
       ["Latencia p50 / p95", `${formatDuration(data.agent && data.agent.p50_ms)} / ${formatDuration(data.agent && data.agent.p95_ms)}`],
-      ["Sin agente (fallback)", String((data.agent && data.agent.ok && data.agent.ok.false) || 0)],
+      ["Sin asistente (fallback)", String((data.agent && data.agent.ok && data.agent.ok.false) || 0)],
       ["Correctas", String((data.agent && data.agent.ok && data.agent.ok.true) || 0)],
     ];
     renderTable(dom.agentMetrics, ["Métrica", "Valor"], agentRows);
@@ -4089,7 +4122,7 @@
       ["Ajustes cambiados", String(uiNames.settings_change || 0)],
       ["Errores de cámara", String(uiNames.camera_error || 0)],
       ["Errores de voz", String(uiNames.voice_error || 0)],
-      ["Errores del agente", String(uiNames.agent_error || 0)],
+      ["Errores del asistente", String(uiNames.agent_error || 0)],
       ["Autodiagnósticos", String(totals.self_tests || 0)],
     ];
     renderTable(dom.uiMetrics, ["Métrica", "Valor"], uiRows);
@@ -4349,18 +4382,17 @@
     } else {
       const rows = MODEL_META.map((key) => {
         const item = health[key] || {};
-        const label = key === "vision" ? "Visión" : key === "asr" ? "Escucha" : key === "tts" ? "Voz" : key === "ocr" ? "Texto" : "Agente";
+        const label = key === "vision" ? "Visión" : key === "asr" ? "Escucha" : key === "tts" ? "Voz" : "Asistente";
         return [{ text: label }, { text: item.ready ? "Listo" : "No disponible" }];
       });
       renderTable(dom.settingsHealth, ["Servicio", "Estado"], rows);
       const extra = document.createElement("p");
       extra.className = "muted";
       extra.textContent =
-        `Agente: ${health.agent && health.agent.model ? health.agent.model : "—"} · ` +
+        `Asistente: ${health.agent && health.agent.model ? health.agent.model : "—"} · ` +
         `Visión: ${health.vision && health.vision.model ? health.vision.model : "—"} · ` +
         `Escucha: ${health.asr && health.asr.model ? health.asr.model : "—"} · ` +
         `Voz: ${health.tts && health.tts.model ? health.tts.model : "—"} · ` +
-        `Texto: ${health.ocr && health.ocr.model ? health.ocr.model : "—"}`;
       dom.settingsHealth.append(extra);
       const extra2 = document.createElement("p");
       extra2.className = "muted";
@@ -4596,7 +4628,7 @@
     {
       title: "Bienvenido a Acompaña",
       speak:
-        "Bienvenido a Acompaña. Soy un asistente local para personas con baja visión. Puedo decirte qué billete tienes, leer texto, contar billetes, poner recordatorios y conversar. Todo funciona sin internet. Pulsa Siguiente para aprender a usarme.",
+        "Bienvenido a Acompaña. Soy un asistente local para personas con baja visión. Puedo decirte qué billete tienes, contar billetes, llevar la billetera, poner recordatorios y conversar. Todo funciona sin internet. Pulsa Siguiente para aprender a usarme.",
       html:
         "<p>Estoy hecho para usarse con la voz. No necesitas ver la pantalla para empezar.</p>" +
         "<p class='onboard-callout'>Si prefieres oír esta guía, pulsa <strong>Escuchar</strong>. Puedes repetirla cuando quieras desde Ajustes.</p>" +
@@ -4912,9 +4944,6 @@
       else if (state.asr.phase === "listening") requestAsrStop();
     });
 
-    dom.readText.addEventListener("click", () => {
-      askAgent("Lee el texto que tengo frente a la cámara", { source: "quick" });
-    });
 
     dom.repeat.addEventListener("click", repeatLast);
     dom.stopAudio.addEventListener("click", stopAudio);
@@ -4923,6 +4952,11 @@
     if (dom.countAdd) dom.countAdd.addEventListener("click", countCurrentBill);
     dom.countUndo.addEventListener("click", undoCount);
     dom.countReset.addEventListener("click", resetCount);
+    if (dom.walletRefresh) dom.walletRefresh.addEventListener("click", refreshWallet);
+    if (dom.walletReset) dom.walletReset.addEventListener("click", async () => {
+      const response = await fetchWithTimeout("/api/wallet", { method: "DELETE" }, 5000);
+      if (response.ok) refreshWallet();
+    });
     dom.handsFree.addEventListener("click", toggleHandsFree);
 
     dom.composer.addEventListener("submit", (event) => {
@@ -5105,6 +5139,7 @@
     syncSettingsControls();
     refreshHealth();
     refreshLedger();
+    refreshWallet();
     pollReminders();
     loadSettingsPanel();
     loadChats();

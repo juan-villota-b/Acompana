@@ -78,8 +78,7 @@ def _model_files() -> list[dict]:
         config.CLASSIFIER_MODEL,
         config.VOSK_MODEL,
         config.PIPER_MODEL / "es_MX-ald-medium.onnx",
-        config.LLM_MODEL,
-        config.LLAMA_SERVER,
+        config.INTENT_MODEL,
     ):
         try:
             if path.is_dir():

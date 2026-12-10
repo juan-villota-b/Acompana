@@ -12,30 +12,30 @@ web
 
 ## Stack
 
-Python/FastAPI, ONNX Runtime, llama.cpp, Vosk, Piper, Tesseract y HTML/CSS/JS
-vanilla. Todo escucha en localhost; sin contenedores en la inferencia, CDN, analítica ni
+Python/FastAPI, ONNX Runtime, Vosk, Piper, Ollama y HTML/CSS/JS vanilla. Todo escucha en localhost; sin contenedores en la inferencia, CDN, analítica ni
 inferencia alojada.
 
 ## Users
 
 Personas con baja visión que necesitan identificar un billete colombiano por
-vez, oír texto impreso y usar un asistente de voz sin mirar una pantalla. El
+vez, contar efectivo, llevar su billetera y usar un asistente de voz sin mirar
+una pantalla. El
 primer evaluador es Juan David con la cámara, el micrófono y los altavoces de
 un PC; el segundo escenario es un quiosco embebido dedicado.
 
 ## Product Purpose
 
 Acompaña es un asistente local en español que identifica billetes, anuncia solo
-denominaciones de alta confianza, lee texto impreso, cuenta dinero, lleva
+denominaciones de alta confianza, cuenta dinero, lleva la billetera, pone
 recordatorios y cuentas simples, y responde por voz. Está pensado **manos libres
 primero**: un botón grande abre el micrófono, la persona habla y oye la
 respuesta. La página visual existe para acompañantes, evaluación y recuperación.
 
 ## Positioning
 
-El agente local dirige la interacción, pero los hechos financieros y temporales
-salen de rutas determinísticas y del pipeline de visión entrenado, no de la
-generación del LLM. Cada llamada queda trazada como su propio chat, y cada bucle
+El asistente local dirige la interacción, pero los hechos financieros y
+temporales salen de rutas determinísticas y del pipeline de visión entrenado, no
+de la generación de Ollama. Cada llamada queda trazada como su propio chat, y cada bucle
 importante tiene una métrica local y un autodiagnóstico cerrado.
 
 ## Operating Context
@@ -56,18 +56,20 @@ requiere internet.
 - Las cajas y la voz solo se emiten con confianza combinada **≥ 0,90**. Por
   debajo del umbral, la app pide acercarse; nunca afirma una denominación. Las
   cajas menores de 120 px no se anuncian.
-- La voz usa Vosk español (modelo grande cuando está descargado) y Piper
-  `es_MX-ald-medium`; el OCR usa Tesseract en español.
-- LFM2.5-1.2B-Instruct Q4_0 es el agente conversacional, con ejecución
-  determinística de herramientas, navegación, ajustes y rutas de respaldo.
+- La voz usa Vosk español y Piper `es_MX-ald-medium`.
+- Ollama (`eco-lfm2.5:latest`) es la conversación local; no decide acciones
+  críticas.
+- El router TF-IDF de 32 clases elige la tool, igual que Eco Android.
+- El OCR fue retirado: no hay Tesseract ni ruta “leer texto”.
+-   determinística de herramientas, navegación, ajustes y rutas de respaldo.
 - Conteo, contabilidad de bolsillo, registro de gastos, cálculo de vueltos y
   recordatorios locales son determinísticos y se guardan en `data/`.
-- **Una llamada, un chat:** cada llamada al agente crea un chat con pregunta,
+- **Una llamada, un chat:** cada llamada al asistente crea un chat con pregunta,
   respuesta, acción, fuente, latencia y estado. Un chat se puede continuar de
   forma explícita; el flujo nunca mezcla llamadas en silencio.
 - **Herramienta de hora:** la intención temporal se detecta de forma
   determinística, `system_time` lee el reloj y la zona horaria del servidor, y
-  el LLM solo redacta ese resultado; si el LLM se desvía o no está, se usa la
+  Ollama solo redacta ese resultado; si Ollama se desvía o no está, se usa la
   frase determinística.
 - **Detección de actividad de voz:** un filtro pasa-altos de 120 Hz y un VAD con
   piso de ruido adaptativo separan voz de ruido, muestran Voz/Ruido, cierran la
@@ -75,19 +77,19 @@ requiere internet.
   sin habla. Cada orden empieza con “Acompaña”; el micrófono sigue escuchando,
   la orden se procesa al detectar silencio y la respuesta se dice en voz alta.
   Para otra orden volvés a decir “Acompaña”. La cámara sigue en vivo mientras
-  hablás o el agente responde; la inferencia baja a 3 FPS durante la escucha
+  hablás o el asistente responde; la inferencia baja a 3 FPS durante la escucha
   para no competir con el ASR. “Termina de escuchar” procesa la orden pendiente
-  en vez de mandar esa frase al agente.
+  en vez de mandar esa frase al asistente.
 - **Modo conteo:** B activa/desactiva y Enter o “Contar este” suma el billete que
   está delante, incluidos dos billetes iguales seguidos. Los billetes iguales
   también cuentan tras una ausencia corta de 0,6 s. Al sumar, el anuncio dice
   solo la denominación y el total; el desglose por denominación se dice al
   terminar. Las frases claras de terminar se resuelven al instante y las
-  variantes ambiguas las clasifica el LLM local.
+  variantes ambiguas las resuelve el router determinístico o piden aclaración.
 - **Cinco vistas accesibles:** Ahora, Chats, Métricas, Ajustes y Ayuda. Las
   pestañas usan ARIA, foco móvil, regiones vivas, una guía hablada de 6 pasos y
   atajos de teclado.
-- **Métricas de evaluación:** visión, agente, ASR, TTS, activación de manos
+- **Métricas de evaluación:** visión, asistente, ASR, TTS, activación de manos
   libres, eventos de interfaz, recursos, eventos recientes, exportación JSON/CSV
   y autodiagnóstico cerrado.
 - **Navegación y configuración por voz:** abrir chats/métricas/ajustes/ayuda, leer

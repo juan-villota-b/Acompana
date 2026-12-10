@@ -87,12 +87,8 @@
             <span class="model__name">Voz</span>
             <span class="model__state"><span class="model__dot" aria-hidden="true"></span><span class="model__state-text">Comprobando</span></span>
           </span>
-          <span class="model" data-model="ocr" data-state="checking">
-            <span class="model__name">Texto</span>
-            <span class="model__state"><span class="model__dot" aria-hidden="true"></span><span class="model__state-text">Comprobando</span></span>
-          </span>
           <span class="model" data-model="agent" data-state="checking">
-            <span class="model__name">Agente</span>
+            <span class="model__name">Asistente</span>
             <span class="model__state"><span class="model__dot" aria-hidden="true"></span><span class="model__state-text">Comprobando</span></span>
           </span>
         </div>
@@ -130,7 +126,6 @@
               </button>
             </div>
             <div class="mic-dock__actions" role="group" aria-label="Acciones rápidas">
-              <button class="btn btn--accent" id="read-text" type="button">Leer texto</button>
               <button class="btn" id="repeat" type="button">Repetir</button>
               <button class="btn btn--stop" id="stop-audio" type="button">Detener audio</button>
             </div>
@@ -171,7 +166,7 @@
                         <circle cx="70" cy="44" r="7" fill="none" stroke="currentColor" stroke-width="1.5"/>
                       </svg>
                       <p class="camera-empty__title" id="camera-empty-title">La cámara está apagada</p>
-                      <p class="camera-empty__copy" id="camera-empty-copy">Enciéndela para reconocer billetes y leer texto.</p>
+                      <p class="camera-empty__copy" id="camera-empty-copy">Enciéndela para reconocer billetes.</p>
                       <button class="btn btn--primary btn--xl" id="camera-start" type="button">
                         <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/></svg>
                         <span id="camera-start-label">Iniciar cámara</span>
@@ -227,6 +222,21 @@
                 </div>
                 <p class="count-panel__hint">Pulsa <kbd>B</kbd> para activar el modo. Pulsa <kbd>Enter</kbd> o “Contar este” para sumar el billete que está delante, aunque sea del mismo valor.</p>
               </section>
+
+              <section class="panel count" aria-labelledby="wallet-title">
+                <header class="panel__head">
+                  <div>
+                    <p class="eyebrow">Billetera</p>
+                    <h2 id="wallet-title">Efectivo del día</h2>
+                  </div>
+                  <button class="btn btn--quiet" id="wallet-refresh" type="button">Actualizar</button>
+                </header>
+                <p class="count-panel__total" id="wallet-total" aria-live="polite">—</p>
+                <p class="count-panel__detail" id="wallet-detail">Abre la billetera diciendo “empecé el día con cien mil pesos”.</p>
+                <div class="count-panel__actions" role="group" aria-label="Controles de billetera">
+                  <button class="btn btn--stop" id="wallet-reset" type="button">Reiniciar billetera</button>
+                </div>
+              </section>
             </div>
           </div>
 
@@ -242,10 +252,10 @@
               </div>
             </header>
             <p class="last-call__meta" id="last-call-meta" hidden></p>
-            <div class="agent-log" id="agent-log" role="log" aria-live="polite" aria-relevant="additions" aria-label="Última llamada al agente" tabindex="0">
+            <div class="agent-log" id="agent-log" role="log" aria-live="polite" aria-relevant="additions" aria-label="Última llamada al asistente" tabindex="0">
               <article class="turn" data-role="assistant">
                 <p class="turn__role">Acompaña</p>
-                <p class="turn__text">Hola. Pulsa Manos libres y dime qué necesitas: un billete, la hora, un recordatorio, una alarma, una cuenta o que te lea un texto. También puedes escribir abajo.</p>
+                <p class="turn__text">Hola. Pulsa Manos libres y dime qué necesitas: un billete, la hora, un recordatorio, una alarma, una cuenta o tu billetera. También puedes escribir abajo.</p>
               </article>
             </div>
 
@@ -267,7 +277,7 @@
             <div>
               <p class="eyebrow">Historial</p>
               <h1 id="chats-title">Chats</h1>
-              <p>Cada llamada al agente queda en un chat aparte. Busca, repite, continúa o exporta para evaluar.</p>
+              <p>Cada llamada al asistente queda en un chat aparte. Busca, repite, continúa o exporta para evaluar.</p>
             </div>
             <div class="view-actions">
               <button class="btn" id="chats-refresh" type="button">Actualizar</button>
@@ -334,11 +344,11 @@
           <div id="self-test-result" class="panel self-test" role="status" aria-live="polite" hidden></div>
 
           <section class="stat-grid" aria-label="Resumen de métricas">
-            <article class="stat"><p class="stat__label">Llamadas al agente</p><p class="stat__value" id="metric-agent-calls">—</p><p class="stat__note">Cada llamada crea un chat</p></article>
+            <article class="stat"><p class="stat__label">Llamadas al asistente</p><p class="stat__value" id="metric-agent-calls">—</p><p class="stat__note">Cada llamada crea un chat</p></article>
             <article class="stat"><p class="stat__label">Manos libres</p><p class="stat__value" id="metric-handsfree">—</p><p class="stat__note">Activaciones registradas</p></article>
             <article class="stat"><p class="stat__label">Anuncios de billete</p><p class="stat__value" id="metric-success">—</p><p class="stat__note">Billetes por encima del umbral</p></article>
             <article class="stat"><p class="stat__label">Visión</p><p class="stat__value" id="metric-vision-ms">—</p><p class="stat__note">Mediana por fotograma</p></article>
-            <article class="stat"><p class="stat__label">Agente</p><p class="stat__value" id="metric-agent-ms">—</p><p class="stat__note">Mediana por llamada</p></article>
+            <article class="stat"><p class="stat__label">Asistente</p><p class="stat__value" id="metric-agent-ms">—</p><p class="stat__note">Mediana por llamada</p></article>
             <article class="stat"><p class="stat__label">Voz</p><p class="stat__value" id="metric-tts-ms">—</p><p class="stat__note">Síntesis local</p></article>
           </section>
 
@@ -348,7 +358,7 @@
               <div id="model-metrics"><p class="muted">Cargando…</p></div>
             </section>
             <section class="panel" aria-labelledby="agent-metrics-title">
-              <h2 id="agent-metrics-title">Llamadas al agente</h2>
+              <h2 id="agent-metrics-title">Llamadas al asistente</h2>
               <div id="agent-metrics"><p class="muted">Cargando…</p></div>
             </section>
             <section class="panel" aria-labelledby="voice-metrics-title">
@@ -505,7 +515,6 @@
                 <thead><tr><th scope="col">Di</th><th scope="col">Acompaña hace</th></tr></thead>
                 <tbody>
                   <tr><td>“¿Qué billete tengo?”</td><td>Mira la cámara y dice la denominación.</td></tr>
-                  <tr><td>“Lee el texto”</td><td>Hace OCR de lo que apunta la cámara.</td></tr>
                   <tr><td>“Empieza a contar”</td><td>Suma billetes de a uno.</td></tr>
                   <tr><td>“Cuenta este billete”</td><td>Suma el billete que está delante, aunque sea igual al anterior.</td></tr>
                   <tr><td>“¿Cuánto llevo?”</td><td>Dice total y desglose.</td></tr>
@@ -518,7 +527,7 @@
                   <tr><td>“Pon el umbral en 95”</td><td>Ajusta el umbral al 95 %.</td></tr>
                   <tr><td>“Lee la pantalla”</td><td>Resume por voz la sección actual.</td></tr>
                   <tr><td>“Estado del sistema”</td><td>Dice modelos, memoria y temperatura.</td></tr>
-                  <tr><td>“Autodiagnóstico”</td><td>Comprueba visión, voz, escucha, agente y datos.</td></tr>
+                  <tr><td>“Autodiagnóstico”</td><td>Comprueba visión, voz, escucha, asistente y datos.</td></tr>
                   <tr><td>“Ayuda”</td><td>Repite todo lo que puede hacer.</td></tr>
                 </tbody>
               </table>
@@ -551,13 +560,13 @@
                 <dt>La cámara no abre</dt><dd>Revisa el permiso de cámara en el candado de la barra de direcciones. Cierra otras aplicaciones que la estén usando.</dd>
                 <dt>No se oye la voz</dt><dd>Pulsa “Probar voz” en Ajustes. Revisa el volumen del equipo y que la salida sea la correcta.</dd>
                 <dt>Un billete sale como “acércate”</dt><dd>La confianza no llega al 90 %. Acerca el billete, mejora la luz y evita reflejos. También puedes bajarlo en Ajustes solo para evaluar.</dd>
-                <dt>El agente no responde</dt><dd>El servidor local de llama.cpp puede estar arrancando. Espera unos segundos; el sistema lo reinicia solo.</dd>
+                <dt>El asistente no responde</dt><dd>Ollama puede estar arrancando. Espera unos segundos y revisa que el modelo configurado exista.</dd>
               </dl>
             </section>
 
             <section class="panel" aria-labelledby="help-privacy-title">
               <h2 id="help-privacy-title">Privacidad y sin internet</h2>
-              <p>La cámara, la voz, el OCR y el agente corren en este equipo. No se envía audio, imagen ni texto a la nube. La interfaz no carga fuentes, scripts ni anuncios externos.</p>
+              <p>La cámara, la voz y el asistente corren en este equipo. No se envía audio, imagen ni texto a la nube. La interfaz no carga fuentes, scripts ni anuncios externos.</p>
               <p>En un equipo embebido se puede abrir en modo quiosco contra <code>127.0.0.1</code>, sin red. Los datos quedan en <code>data/</code>: chats, métricas, conteo, recordatorios y gastos.</p>
             </section>
 
