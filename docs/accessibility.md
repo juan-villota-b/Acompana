@@ -46,8 +46,8 @@ su título y el foco queda en la guía.
 - No hay palabra de activación: cualquier orden dictada con la tecla se procesa.
 - La cámara sigue en vivo mientras hablás, para que “¿qué billetes hay?” use un
   frame actual y no una imagen congelada.
-- El VAD solo alimenta la onda y la detección visual de voz/ruido; no cierra la
-  captura. El cierre lo decide soltar la tecla.
+- El VAD solo alimenta la onda de nivel; no cierra la captura. El cierre lo
+  decide soltar la tecla.
 - Si se suelta antes de que el micrófono termine de abrir, la captura se cierra
   en cuanto queda lista y se avisa que no se escuchó nada.
 - Si la pestaña se oculta o se pierde el foco durante la captura, la orden se
